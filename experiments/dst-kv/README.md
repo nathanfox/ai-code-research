@@ -159,6 +159,41 @@ What pilot 2 adds:
 
 Harness issue (fixed after pilot 2, see Isolation under Threats to validity): agents hit permission denials trying to write scratch files outside the workspace or run `python3`/`git stash`/env-prefixed commands (0–7 per trial, in both arms).
 
+### Why the DST arm was faster
+
+Computed from each trial's `agent.json` (`duration_ms`, `duration_api_ms`, token usage) and, for pilot 2, from the full transcripts. "Waiting on tools" is `duration_ms − duration_api_ms`: time spent running commands rather than generating.
+
+| Mean per trial | Control | DST | Gap |
+|---|---|---|---|
+| **Pilot 1 (specific prompt)**: wall time | 116 s | 67 s | −49 s |
+| ↳ model generating (API time) | 59 s | 38 s | −21 s |
+| ↳ waiting on tools | 57 s | 29 s | −28 s |
+| **Pilot 2 (vague prompt)**: wall time | 126 s | 79 s | −46 s |
+| ↳ model generating (API time) | 73 s | 50 s | −22 s |
+| ↳ waiting on tools | 53 s | 29 s | −24 s |
+| Output tokens written | ~6,300 | ~3,600 | −43% |
+| Input tokens read (mostly cache reads) | ~450–510k | ~460–530k | about the same |
+| Tool output read (pilot 2) | ~20 KB | ~21 KB | about the same |
+| Test files written in `kv/` (pilot 2) | 1.0 | 0 | |
+| Simulator runs (pilot 2) | 0 | ~6 | |
+| Chaos-test runs (pilot 2, approximate count) | ~24 | ~6 | |
+| Turns | 16.2 / 13.0 | 11.2 / 12.2 | −5 / −1 |
+
+Two mechanisms explain the gap, about half each:
+
+1. **Reproduction is free with DST and expensive without it (the model-time half).** A DST agent gets a failing seed, the broken invariant and a full trace from one command, usually its 3rd tool call. A control agent has to build that reproduction itself: the chaos test never fails, so it writes its own deterministic test with a hand-scripted network. The extra ~2,700 output tokens per trial are mostly that test, and output generation is the slow part of model time.
+2. **Simulated time is nearly free; real time isn't (the tool-time half).** The simulator covers thousands of simulated seconds in under a second. Each chaos run takes 3 real seconds, and control agents ran about two dozen per trial because nothing failed.
+
+What is **not** the reason: DST agents did not read less. Input tokens and tool-output volume were about equal. DST agents read traces where control agents read harness code.
+
+Consequences:
+
+- **Turns aren't a reliable difference** (−5 in pilot 1, −1 in pilot 2). Control agents do more work per turn (long test files), not more turns.
+- **Cost fell much less than time** (~15% vs ~40%). Cost is dominated by input tokens, re-reading cached context every turn, which were about equal. The savings were in output tokens and tool wait.
+- **Prediction for [dst-raft](../dst-raft/README.md):** both mechanisms should grow with system size. A hand-scripted reproduction of a 5-server Raft interleaving is far harder than one for a 3-node register, and for R3–R5 the chaos test essentially never fails.
+
+Caveat: 5–6 trials per arm per pilot, one small system.
+
 ## Next iterations
 
 The fix rate is at ceiling, so the next version has to make code reading alone insufficient:
