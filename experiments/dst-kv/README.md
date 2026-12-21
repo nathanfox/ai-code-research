@@ -157,7 +157,7 @@ What pilot 2 adds:
 3. **Different verification artifacts.** Control agents left a permanent regression test in all 6 trials (all verified to fail on the original code). DST agents left none, since the simulator was their test. A full workflow probably wants both: DST to find the bug, and a pinned regression test (or a pinned seed) to keep it fixed.
 4. **The speed gap held:** DST trials took about 36% less time. Turns were similar under the vague prompt (12.2 vs 13.0).
 
-Harness issue to fix: agents still hit permission denials trying to write scratch files outside the workspace or run `python3`/`mkdir` (0–7 per trial, in both arms).
+Harness issue (fixed after pilot 2, see Isolation under Threats to validity): agents hit permission denials trying to write scratch files outside the workspace or run `python3`/`git stash`/env-prefixed commands (0–7 per trial, in both arms).
 
 ## Next iterations
 
@@ -180,7 +180,15 @@ The fix rate is at ceiling, so the next version has to make code reading alone i
 - **Agent environment leakage:** the user's global `CLAUDE.md` and settings
   load into headless sessions. Run trials under a clean user profile or
   container for comparability.
-- **Safety:** agents execute the code they write. `run-trial.sh` limits Bash to
+- **Isolation (from 2026-12-21, after pilot 2):** trial agents run in Claude Code's OS-level Bash sandbox, configured per trial by `scripts/trial-settings.py` via `--settings`:
+  - **Allowed:** any shell command, with no permission prompts and no unsandboxed fallback.
+  - **Writes:** only the workspace, the sandbox TMPDIR and the Go/NuGet caches.
+  - **Network:** package registries only.
+  - **Reads blocked**, for both Bash and the Read/Edit tools: the repo (answer key, results), Claude session data, and earlier trials' folders.
+  - **Finished runs** move into `results/runs/` (git-ignored) inside the repo.
+  - **Verified** with a smoke test: 0 permission denials, and the answer key, session data, network and home-folder writes all blocked.
+  - **Limits:** the docs say the sandbox is not a hard security boundary, and reads elsewhere in the home folder are still allowed. Use a VM or container for untrusted code.
+  - **Comparability:** pilots 1–2 ran before the sandbox, with an allowlist and 0–7 denials per trial.
   the toolchain and git read commands, but run it in a VM/container if that matters.
 
 ## Layout

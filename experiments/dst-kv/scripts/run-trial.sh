@@ -4,46 +4,52 @@
 #   scripts/run-trial.sh <go|dotnet> <B1..B5> <dst|control> [extra claude args...]
 #
 # Environment:
-#   RUNS_DIR     where workspaces go (default: $TMPDIR/dstkv-runs). Keep this
-#                OUTSIDE the repo so the agent cannot read bugs/.
-#   MODEL        model for the agent (default: claude's default)
-#   BUDGET_USD   per-trial spend cap (default: 5)
+#   RUNS_DIR      where the active workspace goes (default: $TMPDIR/dstkv-runs).
+#                 Must be OUTSIDE the repo.
+#   MODEL         model for the agent (default: claude's default)
+#   BUDGET_USD    per-trial spend cap (default: 5)
 #   TASK_TEMPLATE prompt variant: unset = templates/TASK.md, vague = templates/TASK-vague.md
 #
-# The agent runs headless with edits auto-accepted and Bash limited to the
-# toolchain. It still executes code it writes (go run / dotnet run), so run
-# trials in a VM or container if that matters to you.
+# Isolation. The agent runs headless inside Claude Code's OS-level Bash
+# sandbox (settings from scripts/trial-settings.py). It may run any shell
+# command without permission prompts, but:
+#   - writes are limited to its workspace, the sandbox TMPDIR and toolchain caches
+#   - network is limited to package registries
+#   - it cannot read the research repo (answer key, results, earlier
+#     transcripts) or Claude session data
+# Finished runs are moved into results/runs/ inside the repo, so later agents
+# can't read them, and only the active trial exists under RUNS_DIR.
+# This is defense in depth, not a hard security boundary: use a VM or
+# container if the agent must be fully contained.
 set -euo pipefail
 
 lang=${1:?lang}; bug=${2:?bug}; arm=${3:?arm}; shift 3
 root="$(cd "$(dirname "$0")/.." && pwd)"
+repo="$(cd "$root/../.." && pwd)"
 runs="${RUNS_DIR:-${TMPDIR:-/tmp}/dstkv-runs}"
 id="$(date -u +%Y%m%dT%H%M%SZ)-$lang-$bug-$arm-$RANDOM"
 dir="$runs/$id"
 work="$dir/work"
-mkdir -p "$dir" "$root/results"
+mkdir -p "$dir/tmp" "$root/results/runs"
 
 "$root/scripts/make-variant.sh" "$lang" "$bug" "$arm" "$work" >/dev/null
+python3 "$root/scripts/trial-settings.py" "$lang" "$repo" "$runs" "$dir/tmp" > "$dir/settings.json"
 
-# Same tools in both arms. Read-only text helpers let the agent save long
-# outputs (simulator traces, test logs) to a file in the workspace and search them.
-tools=(Read Edit Write Glob Grep "Bash(git diff*)" "Bash(git status*)"
-  "Bash(grep *)" "Bash(head *)" "Bash(tail *)" "Bash(wc *)" "Bash(sed -n *)" "Bash(sort *)" "Bash(uniq *)")
-if [ "$lang" = go ]; then
-  tools+=("Bash(go *)" "Bash(gofmt *)")
-else
-  tools+=("Bash(dotnet *)")
-fi
+tools=(Bash Read Edit Write Glob Grep)
+note="Scratch files: the session scratchpad directory is not available in this environment. Use \$TMPDIR or the workspace instead."
 
 model_args=()
 [ -n "${MODEL:-}" ] && model_args=(--model "$MODEL")
 
 start=$(date +%s)
 set +e
-(cd "$work" && claude -p "$(cat TASK.md)" \
+(cd "$work" && DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 \
+  claude -p "$(cat TASK.md)" \
   --output-format stream-json --verbose \
+  --settings "$dir/settings.json" \
   --permission-mode acceptEdits \
   --allowedTools "${tools[@]}" \
+  --append-system-prompt "$note" \
   --max-budget-usd "${BUDGET_USD:-5}" \
   --no-session-persistence \
   ${model_args[@]+"${model_args[@]}"} "$@") > "$dir/agent.jsonl" 2> "$dir/agent.stderr"
@@ -56,7 +62,11 @@ grep '"type":"result"' "$dir/agent.jsonl" | tail -n 1 > "$dir/agent.json" || tru
 python3 "$root/scripts/analyze_transcript.py" "$lang" "$dir/agent.jsonl" > "$dir/transcript.json" || true
 python3 "$root/scripts/evaluate.py" "$lang" "$work" > "$dir/eval.json" || true
 
-python3 -I - "$dir" "$lang" "$bug" "$arm" "$wall" "$agent_exit" "${TASK_TEMPLATE:-standard}" "${MODEL:-default}" >> "$root/results/results.jsonl" <<'EOF'
+# Move the finished run inside the repo so later agents can't read it.
+final="$root/results/runs/$id"
+mv "$dir" "$final"
+
+python3 -I - "$final" "$lang" "$bug" "$arm" "$wall" "$agent_exit" "${TASK_TEMPLATE:-standard}" "${MODEL:-default}" >> "$root/results/results.jsonl" <<'PYEOF'
 import json, sys
 d, lang, bug, arm, wall, agent_exit, prompt, model = sys.argv[1:]
 def load(p):
@@ -69,6 +79,7 @@ ev = load(f"{d}/eval.json")
 tr = load(f"{d}/transcript.json")
 print(json.dumps({
     "run": d, "lang": lang, "bug": bug, "arm": arm, "prompt": prompt, "model": model,
+    "sandboxed": True,
     "agent_exit": int(agent_exit), "wall_s": int(wall),
     "cost_usd": agent.get("total_cost_usd"), "turns": agent.get("num_turns"),
     "duration_ms": agent.get("duration_ms"),
@@ -81,5 +92,5 @@ print(json.dumps({
     "permission_denials": len(agent.get("permission_denials") or []),
     "agent_summary": (agent.get("result") or "")[:2000],
 }))
-EOF
+PYEOF
 tail -n 1 "$root/results/results.jsonl"

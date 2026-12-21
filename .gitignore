@@ -11,3 +11,6 @@ TestResults/
 # Python
 __pycache__/
 *.pyc
+
+# Full trial workspaces and transcripts (large); results.jsonl is the summary
+experiments/*/results/runs/
