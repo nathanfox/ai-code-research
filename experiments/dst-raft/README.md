@@ -1,6 +1,6 @@
 # Experiment: DST vs. chaos testing on a Raft-replicated store
 
-- **Status:** Scaffold built and validated; no agent trials yet
+- **Status:** Pilot 1 run (12 trials, 2026-12-21); every trial fixed its bug, so the ceiling from dst-kv persists
 - **Predecessor:** [dst-kv](../dst-kv/README.md). Its 23 pilot trials hit a ceiling: Opus 5.5 fixed every bug in both arms by reading 250 lines of code.
 - **Language:** Go 1.26 (no .NET port; dst-kv showed the two simulators can be made identical if needed)
 
@@ -74,4 +74,75 @@ harness, and the grader overlays a pristine copy of it.
 
 ## Pilot log
 
-(none yet)
+### Pilot 1: R3, R4, R5 × both arms × 2 repeats (2026-12-21)
+
+- **Model:** Opus 5.5 (`claude-opus-5-5`), vague support-ticket prompt, $5 budget cap per trial
+- **Isolation:** first trials run in the Claude Code sandbox; 0 permission denials, 0 harness edits
+- **Order:** arms alternated within each bug, and flipped for the second repeat
+- **Total cost:** $8.73 at API prices (drawn from Max usage), about 52 minutes
+
+Per trial (wall and API time in seconds; "shown first" means the agent ran
+something that exhibited the bug before its first edit):
+
+| Bug | Arm | Fixed | Shown first | Wall | API | Turns | Output tokens | Cost |
+|---|---|---|---|---|---|---|---|---|
+| R3 | DST | yes | simulator | 124 | 49 | 9 | 3,672 | $0.66 |
+| R3 | DST | yes | simulator | 168 | 72 | 16 | 5,264 | $0.63 |
+| R3 | control | yes | own test | 371 | 265 | 19 | 23,829 | $1.26 |
+| R3 | control | yes | no | 154 | 93 | 11 | 7,699 | $0.62 |
+| R4 | DST | yes | simulator | 134 | 63 | 12 | 4,970 | $0.53 |
+| R4 | DST | yes | simulator | 181 | 48 | 9 | 3,891 | $0.48 |
+| R4 | control | yes | no | 164 | 119 | 14 | 9,941 | $0.73 |
+| R4 | control | yes | no | 197 | 133 | 20 | 11,802 | $0.87 |
+| R5 | DST | yes | simulator | 213 | 87 | 16 | 5,987 | $0.77 |
+| R5 | DST | yes | simulator | 137 | 70 | 15 | 5,314 | $0.67 |
+| R5 | control | yes | own test | 170 | 129 | 17 | 10,824 | $0.80 |
+| R5 | control | yes | chaos (1 of 5 runs) | 662 | 105 | 15 | 9,467 | $0.71 |
+
+By arm (means unless marked):
+
+| | DST (6) | Control (6) |
+|---|---|---|
+| Fixed (0 of 5,000 held-out seeds fail) | 6 | 6 |
+| Bug shown before the first edit | 6 | 3 |
+| Left a test that fails on the original code | 0 | 6 |
+| Wall time, median / mean | 152 s / 160 s | 184 s / 286 s |
+| API time | 65 s | 141 s |
+| Time outside the model (tools, mostly), median | 85 s | 62 s |
+| Output tokens | 4,850 | 12,260 |
+| Turns | 12.8 | 16.0 |
+| Cost | $0.62 | $0.83 |
+| Lines changed in graded code | 8.0 | 12.2 |
+| Harness runs: simulator / chaos / other tests | 25 / 2 / 0 | 0 / 22 / 18 |
+
+Findings:
+
+- **The ceiling held.** Five times the code, bugs in five files and comments rewritten to match the bugs were not enough: every control agent fixed its bug with the correct root cause, and each fix matches the answer key. R4 (the up-to-date check) and R3 (sessions in the snapshot) were found by reading in 3 of 4 control trials. Both are textbook Raft rules, which Opus 5.5 knows; the bugs that fail on 9–21 of 2,000 seeds are rare to trigger but easy to recognize.
+- **DST changes process, as in dst-kv.** DST agents always ran the simulator first and saw the violation before editing (6 of 6). Control agents either read the code and fixed it (3), wrote a reproducing test first (2), or got one lucky chaos failure (1; a later 40-run baseline on the original code had 0 failures). Every control agent left a test behind that fails on the original code; no DST agent did, since the failing seed is the reproduction.
+- **The speed gap moved from tools to the model.** In dst-kv the DST arm saved time in both places. Here DST agents spent *more* time in tools (a 2,000-seed simulator run takes several seconds, and they ran it 25 times), but control agents wrote 2.5× the output tokens (reasoning about interleavings and writing tests) and so used twice the API time. The dst-kv prediction was half right: the cost of a hand-made reproduction grew; the simulated-versus-real-time saving did not.
+- **Chaos time dominates the outliers.** The 662 s control trial spent about 9 minutes in two 40-run chaos loops (6 s each) that never failed. Wall-time means are driven by such loops; medians differ by about 17%.
+- **Cost fell 25% with DST**, slightly more than in dst-kv (about 15%), because output tokens are the expensive part.
+
+A gap in the simulator, found by the agents: four agents (1 DST, 3 control,
+across R3, R4 and R5) added a `Disk().Sync()` in `raft/persist.go` before
+writing the state that refers to a new snapshot. They are right. `env.Disk`
+promises durability only after `Sync`, and real filesystems do not keep write
+order across files, so a crash can leave the compacted state on disk without
+the snapshot, and the restarted server has a gap in its log. The simulator's
+page cache flushes writes strictly in order, so it can never produce that
+crash and no seed fails. The simulated disk is stronger than its contract.
+This is the risk of DST in one example: it only finds bugs the model can
+produce. The agents found this by reading the contract, not by testing.
+
+Pipeline fix: an agent that runs a command in the background ends its turn
+and is woken when the command finishes, which emits a second `result` event.
+`run-trial.sh` kept only the last one, so one trial (R3 DST, repeat 2)
+recorded 2 turns instead of 16. Turns, duration and output tokens are now
+summed over all result events (fixed in both dst-raft and dst-kv; no dst-kv
+run was affected), and this pilot's rows were recomputed from the transcripts.
+
+### Next iterations
+
+- **Fix the disk model and the code.** Let pending writes reach the durable store in any order (each write flushes on its own timer, `Sync` flushes all), confirm the clean code then fails, add the `Sync` to the clean `persistSnapshot`, and add this as bug R6: a bug only DST with a faithful disk model can catch.
+- **Bugs that are hard to recognize by reading.** Every bug so far violates a rule found in the Raft paper or a well-known fix. Candidates: off-by-one in the snapshot/log boundary, a batching or flow-control bug, a ReadIndex race involving leadership transfer, a session-expiry interaction. The test is whether a control agent reading the code fails within budget.
+- **R1 and R2** were not run (chaos catches them, so they are the control arm's best case); run them to complete the matrix.

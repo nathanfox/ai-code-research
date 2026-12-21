@@ -57,7 +57,10 @@ agent_exit=$?
 set -e
 wall=$(( $(date +%s) - start ))
 
-# The last {"type":"result"} event carries cost, turns and the final answer.
+# The last {"type":"result"} event carries cost (a running total) and the final
+# answer. An agent that runs a command in the background ends its turn and is
+# woken again when it finishes, which emits one result event per segment, so
+# turns, duration and output tokens are summed over all of them.
 grep '"type":"result"' "$dir/agent.jsonl" | tail -n 1 > "$dir/agent.json" || true
 python3 "$root/scripts/analyze_transcript.py" "$lang" "$dir/agent.jsonl" > "$dir/transcript.json" || true
 python3 "$root/scripts/evaluate.py" "$lang" "$work" > "$dir/eval.json" || true
@@ -75,14 +78,26 @@ def load(p):
     except Exception as e:
         return {"error": str(e)}
 agent = load(f"{d}/agent.json")
+segments = []
+for line in open(f"{d}/agent.jsonl"):
+    try:
+        e = json.loads(line)
+    except ValueError:
+        continue
+    if isinstance(e, dict) and e.get("type") == "result":
+        segments.append(e)
 ev = load(f"{d}/eval.json")
 tr = load(f"{d}/transcript.json")
 print(json.dumps({
     "run": d, "lang": lang, "bug": bug, "arm": arm, "prompt": prompt, "model": model,
     "sandboxed": True,
     "agent_exit": int(agent_exit), "wall_s": int(wall),
-    "cost_usd": agent.get("total_cost_usd"), "turns": agent.get("num_turns"),
-    "duration_ms": agent.get("duration_ms"),
+    "cost_usd": agent.get("total_cost_usd"),
+    "turns": sum(e.get("num_turns") or 0 for e in segments) or None,
+    "duration_ms": sum(e.get("duration_ms") or 0 for e in segments) or None,
+    "api_ms": max((e.get("duration_api_ms") or 0 for e in segments), default=None),
+    "output_tokens": sum((e.get("usage") or {}).get("output_tokens", 0) for e in segments),
+    "result_events": len(segments),
     "fixed": ev.get("fixed"), "heldout": ev.get("heldout"),
     "harness_tampered": ev.get("harness_tampered"), "kv_diff": ev.get("kv_diff"),
     "demonstrated_before_fix": tr.get("demonstrated_before_fix"),
