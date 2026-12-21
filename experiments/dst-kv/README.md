@@ -1,6 +1,6 @@
 # Experiment: Does deterministic simulation testing help agents fix concurrency bugs?
 
-- **Status:** Scaffold validated; 11-trial Go pilot done (see Pilot log)
+- **Status:** Scaffold validated; two Go pilots done, 23 trials (see Pilot log)
 - **Background:** [docs/08](../../docs/08-dst-on-existing-frameworks.md) (DST on Go/.NET), [docs/07 Experiment H](../../docs/07-research-paths-and-experiments.md)
 - **Languages:** Go 1.26, .NET 10 (both implement the same system, bug for bug)
 
@@ -138,15 +138,35 @@ What the pilot shows:
 
 To make the experiment discriminate, see "Next iterations" below.
 
+### Pilot 2: vague prompt + "demonstrated before fixing" (12 trials)
+
+Same setup, but with `TASK_TEMPLATE=vague` ([templates/TASK-vague.md](templates/TASK-vague.md)): a support ticket saying data "isn't right" after an incident, with no consistency vocabulary and no assertion that there is a bug. Full transcripts were captured (`stream-json`), and two new metrics were added:
+
+- `demonstrated_before_fix`: from the transcript, whether program output showed a real violation (simulator failure or a compiling, failing test) before the first edit to store code. Heuristic, so it was spot-checked by hand against three control transcripts.
+- `repro_test` (Go): whether a test the agent left in `kv/` fails on the original buggy code and passes on the fix.
+
+| Arm | Trials | Fixed | Root cause correct | Demonstrated before fix | How | Left a reproducing test | Wall | Turns | Est. cost |
+|---|---|---|---|---|---|---|---|---|---|
+| dst | 6 | 6/6 | 6/6 | **6/6** | simulator, always at tool call 3 | 0/6 | 81 s | 12.2 | $0.40 |
+| control | 6 | 6/6 | 6/6 | **4/6** | own scripted test, at tool call 6 | **6/6** | 127 s | 13.0 | $0.46 |
+
+What pilot 2 adds:
+
+1. **The vague prompt didn't make the task harder for Opus 5.5.** It still found and fixed every bug, and every agent concluded on its own that there was a bug.
+2. **DST agents always look before they fix.** They ran the simulator first, saw concrete failing seeds and traces, and then edited. Two control agents fixed the bug before reproducing it and wrote the test afterwards. They were right, but they acted on code reading, not evidence.
+3. **Different verification artifacts.** Control agents left a permanent regression test in all 6 trials (all verified to fail on the original code). DST agents left none, since the simulator was their test. A full workflow probably wants both: DST to find the bug, and a pinned regression test (or a pinned seed) to keep it fixed.
+4. **The speed gap held:** DST trials took about 36% less time. Turns were similar under the vague prompt (12.2 vs 13.0).
+
+Harness issue to fix: agents still hit permission denials trying to write scratch files outside the workspace or run `python3`/`mkdir` (0–7 per trial, in both arms).
+
 ## Next iterations
 
 The fix rate is at ceiling, so the next version has to make code reading alone insufficient:
 
 - **Bigger system:** more code paths (leader leases, log compaction, membership change), so the bug isn't in the first file the agent reads.
-- **Vaguer prompt:** e.g. "a customer reports wrong data" with no consistency vocabulary.
 - **Multi-bug variants:** two interacting bugs, where fixing one hides the other.
 - **Weaker or cheaper model:** check whether DST helps more when code reading is less reliable.
-- **Verification-quality metric:** whether the agent *demonstrated* the bug before fixing it (DST arm: seed; control: a test that fails before the fix). Trial 6 fixed without ever reproducing, which is exactly the "plausible fix, no evidence" pattern DST should prevent.
+- ~~**Vaguer prompt**~~ and ~~**verification-quality metric**~~: done in pilot 2.
 
 ## Threats to validity
 

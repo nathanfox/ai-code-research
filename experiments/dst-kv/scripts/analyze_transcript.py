@@ -11,8 +11,9 @@ Heuristic, so the matching evidence snippet is included for manual review:
   - "store edit" = an Edit/Write/MultiEdit tool call on the store's non-test
     source (kv/*.go except *_test.go, or src/DstKv.Kv/*.cs)
   - "evidence" = the output of a shell command (not one that reads source or
-    docs), before that edit, that contains a checker invariant name or a
-    simulator/chaos violation marker together with a failure marker
+    docs), before that edit, that shows either a checker violation (invariant
+    name / simulator marker plus a failure marker) or a failing Go test that
+    compiled ("--- FAIL" without build errors)
 
 Also counts how the agent used the harness (simulator runs, chaos runs, other
 test runs).
@@ -67,6 +68,10 @@ def counts_as_evidence(name, inp):
     if name != "Bash":
         return False
     cmd = inp.get("command", "")
+    # Anything that runs code (tests, the simulator) counts, even if the
+    # command line also names a source file (e.g. gofmt -w x_test.go && go test).
+    if re.search(r"\b(go (test|run)|dotnet (test|run))\b", cmd):
+        return True
     if re.search(r"\.(go|cs|md|csproj|py)\b", cmd):
         return False
     if re.search(r"\b(grep|rg)\b[^|;&]*\s-[a-zA-Z]*[rR]", cmd):
@@ -74,7 +79,14 @@ def counts_as_evidence(name, inp):
     return True
 
 
+BUILD_FAILURE = ("[build failed]", "setup failed", "undefined:", "syntax error", "cannot use ", "declared and not used")
+
+
 def evidence_in(text):
+    # A test the agent wrote that fails (and compiles) also counts as a reproduction.
+    if "--- FAIL" in text and not any(m in text for m in BUILD_FAILURE):
+        i = text.find("--- FAIL")
+        return text[max(0, i - 200): i + 400]
     if not any(m in text for m in VIOLATION_MARKERS):
         return None
     if not any(m in text for m in FAILURE_MARKERS):
@@ -106,7 +118,9 @@ def analyze(lang, path):
                 ev = json.loads(line)
             except json.JSONDecodeError:
                 continue
-            msg = ev.get("message") or {}
+            msg = ev.get("message")
+            if not isinstance(msg, dict):
+                continue
             content = msg.get("content")
             if not isinstance(content, list):
                 continue
