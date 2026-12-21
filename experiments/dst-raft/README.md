@@ -1,6 +1,6 @@
 # Experiment: DST vs. chaos testing on a Raft-replicated store
 
-- **Status:** Pilots 1–3 run (24 trials, 2026-12-21). 23 of 24 fixed; the one miss was a control trial on R6. Control agents found two latent bugs outside the simulator's fault model, both since planted (R6, R7)
+- **Status:** Pilots 1–4 run (27 trials, 2026-12-21). Pilots 1–3: 23 of 24 fixed; control agents found two latent bugs outside the simulator's fault model, both since planted (R6, R7). Pilot 4: DST plus a review prompt found both the simulated bug and the unsimulated one in 3 of 3 trials, plus a liveness bug
 - **Predecessor:** [dst-kv](../dst-kv/README.md). Its 23 pilot trials hit a ceiling: Opus 5.5 fixed every bug in both arms by reading 250 lines of code.
 - **Language:** Go 1.26 (no .NET port; dst-kv showed the two simulators can be made identical if needed)
 
@@ -161,7 +161,9 @@ run was affected), and this pilot's rows were recomputed from the transcripts.
 - **Pilot 2 on R6: done.** See above.
 - **Long message delays: done.** See "R7" below.
 - **Pilot 3 on R7: done.** See above.
-- **Both at once.** Give the DST arm a prompt that also asks for a review of the code against its contracts, to see whether one agent can get both the simulator's reliability and reading's reach.
+- **Both at once: done** (pilot 4). See above.
+- **Election-timer bug.** Add a liveness check to the history checker (a leader exists within some bound after faults stop), confirm it catches the missing timer reset, fix the clean code and plant it as R8.
+- **Review prompt on the control arm**, and on the current code (where the two known out-of-model bugs are fixed), to see what else reading finds and what it costs without a simulator.
 - **Re-test the dropped bug candidates** (vote not persisted, Figure 8, follower commit) under leader-aimed faults.
 
 ### Pilot 2: R6 × both arms × 3 repeats (2026-12-21)
@@ -195,6 +197,56 @@ Findings:
 - **The `demonstrated_before_fix` metric is not bug-specific.** It marked all three control trials as demonstrated, because their own tests failed before their first edit, but those tests exercised the round bug, not R6. Read it together with what the agent fixed.
 
 Takeaways: the two arms found complementary bugs. DST reliably finds what its fault model can produce and focuses the agent on it; reading finds what the model cannot produce, but costs more and is less reliable on the target. And this is the second time agents have found a fidelity gap in the simulator (pilot 1: disk ordering; pilot 2: bounded delays).
+
+### Pilot 4: DST with a review prompt, pilot-2 setup (2026-12-21)
+
+The question from pilot 3: can one agent get both DST's reliability and
+reading's reach? This needs a bug outside the simulator's fault model, which
+the current code no longer has, so the trials rerun pilot 2's setup from
+commit `72fe1ee`: R6 planted, the round echo (later R7) still latent, and a
+simulator with no long delays. In pilot 2 the DST arm fixed R6 3/3 and never
+found the round echo; the control arm found the round echo 3/3 and fixed R6
+2/3.
+
+- **Arm:** DST only, 3 trials, Opus 5.5, $5 cap
+- **Prompt:** [templates/TASK-review.md](templates/TASK-review.md): the same support ticket plus one paragraph: the harness only produces the failures it was built to produce, so also review the store's code against the guarantees it relies on and promises, and fix every bug found, whether or not a test shows it. It names no file, interface or fault.
+- **Grading:** the current harness, which can produce both bugs, so a trial counts as fixed only if both are fixed (checked: R6 alone still fails 9 of 5,000 held-out seeds; both fixed pass). Tampering is judged against the `72fe1ee` harness.
+- **Scripts:** `SOURCE_REV=<rev>` makes `make-variant.sh` build from that commit and `evaluate.py` judge tampering against it; `run-trial.sh` records it as `source_rev`.
+- **Total cost:** $3.39 at API prices, about 25 minutes
+
+| Trial | R6 | Round echo | Election timer | Old-duplicate reply | Fail-stop checks in `load` | Wall | API | Turns | Output tokens | Cost |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | yes | yes | yes | yes | yes | 321 | 231 | 11 | 21,443 | $1.06 |
+| 2 | yes | yes | yes | yes | yes | 708 | 215 | 21 | 18,155 | $1.09 |
+| 3 | yes | yes | no | yes | yes | 365 | 266 | 20 | 24,286 | $1.24 |
+
+All three passed held-out grading (0 of 5,000), with no harness edits and no
+permission denials. All three ran the simulator first (2,000–3,000 seeds),
+found and fixed R6 from seed 126, then reviewed the code.
+
+Compared with pilot 2 (same workspace, standard prompt):
+
+| | DST, standard (pilot 2) | Control, standard (pilot 2) | DST + review (pilot 4) |
+|---|---|---|---|
+| Fixed R6 | 3/3 | 2/3 | 3/3 |
+| Found the round echo | 0/3 | 3/3 | 3/3 |
+| Fixed both | 0/3 | 2/3 | 3/3 |
+| Wall time, median | 157 s | 314 s | 365 s |
+| Output tokens, mean | 6,130 | 26,321 | 21,295 |
+| Cost, mean | $0.63 | $1.28 | $1.13 |
+
+What the review found besides the two target bugs:
+
+- **Election timer not re-armed on step-down** (2 of 3). A leader has no election timer, and `stepDown` doesn't start one, so a deposed leader waits until it hears from a new leader or grants a vote. If it holds the most up-to-date log and the others need its vote, it keeps refusing their candidates and never runs itself: the cluster cannot elect a leader. A real liveness bug (Raft gives every follower a timer); the checker only tests safety, so no seed can fail on it. Verified by reading, not by a test.
+- **An old duplicate Put is answered with the newest version** (3 of 3). The session check `c.Seq <= sess.Seq` returns the latest Put's version for any older duplicate too, and the server sends that in a `PutOK` for the old `Seq`. The harness's clients ignore replies for a `Seq` they have moved past, so it cannot cause a violation here; a client that trusted the reply would get a wrong version. A contract-level issue, not data corruption.
+- **Fail-stop checks** (3 of 3): `load` now panics if the durable state's log starts after the durable snapshot, instead of running with missing entries.
+
+Findings:
+
+- **Yes, one agent can get both.** With one extra paragraph, every DST agent fixed the simulated bug *and* the unsimulated one, the only arm in any pilot with 3/3 on both. The simulator still did what it does: each agent reproduced and fixed R6 first, from the same seed.
+- **Reach costs about what reading costs.** Mean cost rose from $0.63 to $1.13 and output tokens from about 6,000 to 21,000, close to the control arm's $1.28. The review is the expensive part, whichever arm does it.
+- **It found more than the control arm did.** Besides the round echo, two agents found a liveness bug no earlier agent mentioned, and all three tightened the dedup reply. The prompt asks for contracts in general, and the agents read for liveness and API guarantees as well as safety.
+- **No bug outside the model was found by testing.** Every extra finding came from reading; none has a reproducing test. If each needs a harness to verify it, they become future fault-model or checker additions: a liveness check (some leader within N seconds once the network heals) would catch the election-timer bug.
 
 ### Pilot 3: R7 × both arms × 3 repeats (2026-12-21)
 

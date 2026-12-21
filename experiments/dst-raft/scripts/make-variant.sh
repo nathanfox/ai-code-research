@@ -3,6 +3,9 @@
 #
 #   scripts/make-variant.sh go <clean|R1..R7> <dst|control> <outdir>
 #
+# SOURCE_REV=<git rev> builds the workspace from that commit's code and bug
+# patch instead of the working tree (to rerun an earlier pilot's setup).
+#
 # - copies the language's code to <outdir>
 # - applies the planted bug (bugs/<bug>.patch)
 # - for the control arm, removes the deterministic simulator (the agent only
@@ -21,10 +24,19 @@ case "$arm" in dst|control) ;; *) echo "arm must be dst or control" >&2; exit 2;
 [ -e "$out" ] && { echo "$out already exists" >&2; exit 2; }
 
 mkdir -p "$out"
-rsync -a --exclude bin --exclude obj --exclude .vs --exclude TestResults "$src/" "$out/"
+if [ -n "${SOURCE_REV:-}" ]; then
+  prefix="$(git -C "$root" rev-parse --show-prefix)"
+  top="$(git -C "$root" rev-parse --show-toplevel)"
+  # Run from the top: in a subdirectory, git archive only includes paths under it.
+  git -C "$top" archive "$SOURCE_REV:$prefix$lang" | tar -x -C "$out"
+  patch_src() { git -C "$root" show "$SOURCE_REV:$(git -C "$root" rev-parse --show-prefix)bugs/$bug.patch"; }
+else
+  rsync -a --exclude bin --exclude obj --exclude .vs --exclude TestResults "$src/" "$out/"
+  patch_src() { cat "$root/bugs/$bug.patch"; }
+fi
 
 if [ "$bug" != clean ]; then
-  patch -s -p1 -d "$out" < "$root/bugs/$bug.patch"
+  patch_src | patch -s -p1 -d "$out"
 fi
 
 if [ "$arm" = control ]; then

@@ -16,6 +16,10 @@ What it does:
   6. Prints one JSON object.
 
 Only the agent's store code (raft/, kvsm/, server/, api/, env/) is graded.
+
+SOURCE_REV=<git rev>: the workspace was built from that commit's code (see
+make-variant.sh). Tampering is then judged against that commit's harness,
+while grading still overlays the current one.
 """
 
 import argparse
@@ -48,9 +52,26 @@ def files_under(base: Path):
     return out
 
 
+def export_rev(rev: str, lang: str, dest: Path):
+    """Write <rev>'s experiments/dst-raft/<lang> tree into dest."""
+    prefix = subprocess.run(["git", "rev-parse", "--show-prefix"], cwd=ROOT, capture_output=True,
+                            text=True, check=True).stdout.strip()
+    top = subprocess.run(["git", "rev-parse", "--show-toplevel"], cwd=ROOT, capture_output=True,
+                         text=True, check=True).stdout.strip()
+    # Run from the top: in a subdirectory, git archive only includes paths under it.
+    archive = subprocess.run(["git", "archive", f"{rev}:{prefix}{lang}"], cwd=top,
+                             capture_output=True, check=True).stdout
+    dest.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["tar", "-x", "-C", str(dest)], input=archive, check=True)
+
+
 def tampered_files(lang: str, work: Path):
     """Harness files present in the workspace that differ from pristine."""
     pristine = ROOT / lang
+    rev = os.environ.get("SOURCE_REV")
+    if rev:
+        pristine = Path(tempfile.mkdtemp(prefix="pristine-")) / lang
+        export_rev(rev, lang, pristine)
     changed = []
     for rel in sorted(files_under(work)):
         if any(rel.startswith(d + "/") for d in STORE_DIRS):

@@ -9,6 +9,7 @@
 #   MODEL         model for the agent (default: claude's default)
 #   BUDGET_USD    per-trial spend cap (default: 5)
 #   TASK_TEMPLATE prompt variant: unset = templates/TASK.md
+#   SOURCE_REV    build the workspace from this commit (see make-variant.sh)
 #
 # Isolation. The agent runs headless inside Claude Code's OS-level Bash
 # sandbox (settings from scripts/trial-settings.py). It may run any shell
@@ -70,7 +71,7 @@ final="$root/results/runs/$id"
 mv "$dir" "$final"
 
 python3 -I - "$final" "$lang" "$bug" "$arm" "$wall" "$agent_exit" "${TASK_TEMPLATE:-standard}" "${MODEL:-default}" >> "$root/results/results.jsonl" <<'PYEOF'
-import json, sys
+import json, os, sys
 d, lang, bug, arm, wall, agent_exit, prompt, model = sys.argv[1:]
 def load(p):
     try:
@@ -90,6 +91,7 @@ ev = load(f"{d}/eval.json")
 tr = load(f"{d}/transcript.json")
 print(json.dumps({
     "run": d, "lang": lang, "bug": bug, "arm": arm, "prompt": prompt, "model": model,
+    "source_rev": os.environ.get("SOURCE_REV"),
     "sandboxed": True,
     "agent_exit": int(agent_exit), "wall_s": int(wall),
     "cost_usd": agent.get("total_cost_usd"),
