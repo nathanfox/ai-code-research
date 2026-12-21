@@ -1,6 +1,6 @@
 # Experiment: DST vs. chaos testing on a Raft-replicated store
 
-- **Status:** Pilot 1 run (12 trials, 2026-12-21); every trial fixed its bug, so the ceiling from dst-kv persists
+- **Status:** Pilots 1 and 2 run (18 trials, 2026-12-21). Pilot 2 (R6) produced the first control-arm miss; control agents also found a second latent bug outside the simulator's fault model
 - **Predecessor:** [dst-kv](../dst-kv/README.md). Its 23 pilot trials hit a ceiling: Opus 5.5 fixed every bug in both arms by reading 250 lines of code.
 - **Language:** Go 1.26 (no .NET port; dst-kv showed the two simulators can be made identical if needed)
 
@@ -149,7 +149,40 @@ run was affected), and this pilot's rows were recomputed from the transcripts.
 - **Fix the disk model and the code: done.** See below.
 - **Bugs that are hard to recognize by reading.** Every bug so far violates a rule found in the Raft paper or a well-known fix. Candidates: off-by-one in the snapshot/log boundary, a batching or flow-control bug, a ReadIndex race involving leadership transfer, a session-expiry interaction. The test is whether a control agent reading the code fails within budget.
 - **R1 and R2** were not run (chaos catches them, so they are the control arm's best case); run them to complete the matrix.
-- **Pilot 2 on R6.** The first bug the control arm's harness cannot reproduce at all. Four of twelve pilot-1 agents spotted it unprompted by reading the `Disk` contract, so reading may still win; the question is whether DST agents find it faster or more reliably.
+- **Pilot 2 on R6: done.** See above.
+- **Long message delays.** Add a rare long delay to the simulator (one that can outlive a crash and restart), fix the round echo in the clean code, and plant its reversal as R7, as was done for R6. Raft assumes an asynchronous network, so bounded delays were a modeling shortcut, not part of the contract.
+
+### Pilot 2: R6 × both arms × 3 repeats (2026-12-21)
+
+- **Setup:** same as pilot 1, with the fixed simulator (unordered write-back, crashes inside `Sync`)
+- **Total cost:** $5.75 at API prices (drawn from Max usage), about 30 minutes
+
+| Arm | Fixed R6 | What it changed | Wall | API | Turns | Output tokens | Cost |
+|---|---|---|---|---|---|---|---|
+| DST | yes | `Sync` after the snapshot write | 157 | 96 | 15 | 6,870 | $0.65 |
+| DST | yes | same, plus a fail-stop check in `load` | 225 | 79 | 14 | 6,125 | $0.64 |
+| DST | yes | `Sync` after the snapshot write | 142 | 69 | 13 | 5,394 | $0.61 |
+| control | yes | ReadIndex round fix (below) + `Sync` | 567 | 388 | 20 | 36,933 | $1.59 |
+| control | yes | ReadIndex round fix + `Sync` ("a second, smaller durability bug") | 314 | 252 | 17 | 23,748 | $1.23 |
+| control | **no** (44 of 5,000 held-out seeds fail) | ReadIndex round fix only | 286 | 202 | 15 | 18,281 | $1.03 |
+
+| | DST (3) | Control (3) |
+|---|---|---|
+| Fixed R6 | 3 | 2 |
+| R6 shown before the first edit | 3 (simulator, first or second run) | 0 (no harness they have can produce it) |
+| Wall time, median | 157 s | 314 s |
+| Output tokens, mean | 6,130 | 26,321 |
+| Cost, mean | $0.63 | $1.28 |
+
+Findings:
+
+- **First control miss.** After 17 control trials across both experiments that all fixed their bug, one control agent shipped a fix for a different bug and left R6 in place. The other two found R6 by reading the `Disk` contract, but treated it as secondary.
+- **Control agents found a second latent bug, and all three found the same one.** When a follower rejects an `AppendEntries` or `InstallSnapshot` from an older term, it echoes the message's `Round` in a reply carrying its own newer term. Rounds live in memory and restart at 0, so a leader that crashed, restarted and won the newer term counts that stale reply as an acknowledgment of its current rounds, and ReadIndex can confirm a read without a majority: a stale read. Every control agent wrote a unit test that fails on the original code (the grader's reproducing-test check counts it, though it is not R6), and all three fixed it the same way: don't echo the round on a rejection.
+- **It is outside the simulator's fault model.** It needs a message delayed longer than the sender's crash and restart. Simulated delays are capped at 20 ms and a crashed server stays down at least 50 ms, so no seed can produce it; the chaos harness has the same delays. Checked in a scratch copy: with 5% of server-to-server messages delayed 100–1,500 ms, the clean code fails 3 of 10,000 seeds (`no-stale-read`), and with the control agents' fix applied all 10,000 pass. No DST agent noticed it: the simulator pointed each one at the bug it could reproduce, and they stopped there.
+- **DST was twice as fast and half the cost**, the largest gap in any pilot so far, because control agents reasoned at length about interleavings (4× the output tokens) and wrote tests, while DST agents ran the simulator, read the failing trace and fixed it.
+- **The `demonstrated_before_fix` metric is not bug-specific.** It marked all three control trials as demonstrated, because their own tests failed before their first edit, but those tests exercised the round bug, not R6. Read it together with what the agent fixed.
+
+Takeaways: the two arms found complementary bugs. DST reliably finds what its fault model can produce and focuses the agent on it; reading finds what the model cannot produce, but costs more and is less reliable on the target. And this is the second time agents have found a fidelity gap in the simulator (pilot 1: disk ordering; pilot 2: bounded delays).
 
 ### Disk-model fix (2026-12-21)
 
