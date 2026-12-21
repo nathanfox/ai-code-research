@@ -1,0 +1,29 @@
+--- a/kvsm/kvsm.go
++++ b/kvsm/kvsm.go
+@@ -4,8 +4,7 @@
+ // every server's Store goes through the same states. Clients retry Puts
+ // (with the same ClientID and Seq) until they get an answer, so the same
+ // Put can be committed more than once; a per-client session table makes
+-// each Put take effect exactly once. Because duplicate detection decides
+-// what a command does, the session table is part of the replicated state.
++// each Put take effect exactly once.
+ package kvsm
+ 
+ import (
+@@ -80,12 +79,13 @@
+ 
+ type snapshot struct {
+ 	Data     map[string]Item
+-	Sessions map[uint64]Session
++	Sessions map[uint64]Session `json:",omitempty"`
+ }
+ 
+-// Snapshot serializes the full replicated state.
++// Snapshot serializes the stored data. Sessions are only needed to
++// recognize retries in flight, so they are left out to keep snapshots small.
+ func (s *Store) Snapshot() []byte {
+-	b, err := json.Marshal(snapshot{Data: s.data, Sessions: s.sessions})
++	b, err := json.Marshal(snapshot{Data: s.data})
+ 	if err != nil {
+ 		panic(err)
+ 	}

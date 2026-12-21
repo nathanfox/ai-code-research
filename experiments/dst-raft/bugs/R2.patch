@@ -1,0 +1,39 @@
+--- a/server/server.go
++++ b/server/server.go
+@@ -1,6 +1,6 @@
+ // Package server is one replica of the key-value service: it accepts client
+ // requests, replicates Puts through Raft, applies committed commands to the
+-// state machine, and serves linearizable Gets with Raft's ReadIndex.
++// state machine, and serves Gets from the leader.
+ package server
+ 
+ import (
+@@ -91,22 +91,14 @@
+ }
+ 
+ func (s *Server) onGet(from int, m api.Get) {
+-	s.nextID++
+-	id := s.nextID
+-	s.gets[id] = pendingGet{client: from, req: m}
+-	ok := s.raft.ReadIndex(func() {
+-		p, ok := s.gets[id]
+-		if !ok {
+-			return
+-		}
+-		delete(s.gets, id)
+-		item := s.kv.Get(p.req.Key)
+-		s.env.Send(p.client, api.GetOK{ClientID: p.req.ClientID, Seq: p.req.Seq, Value: item.Value, Version: item.Version})
+-	})
+-	if !ok {
+-		delete(s.gets, id)
++	if !s.raft.IsLeader() {
+ 		s.notLeader(from, m.ClientID, m.Seq)
++		return
+ 	}
++	// Every write goes through the leader, so its state machine is current:
++	// answer from it directly instead of paying for a heartbeat round.
++	item := s.kv.Get(m.Key)
++	s.env.Send(from, api.GetOK{ClientID: m.ClientID, Seq: m.Seq, Value: item.Value, Version: item.Version})
+ }
+ 
+ // stateMachine adapts Server to raft.StateMachine.

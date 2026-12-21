@@ -1,0 +1,31 @@
+--- a/raft/replicate.go
++++ b/raft/replicate.go
+@@ -60,23 +60,11 @@
+ 		return
+ 	}
+ 
+-	// Append new entries. An existing entry is only removed if it conflicts
+-	// with the leader's (same index, different term), together with
+-	// everything after it. Entries that match are kept: this message may be
+-	// a delayed duplicate, and entries after it may already be committed.
+-	changed := false
+-	for i, e := range entries {
+-		if t, ok := r.log.term(e.Index); ok {
+-			if t == e.Term {
+-				continue
+-			}
+-			r.log.truncateFrom(e.Index)
+-		}
+-		r.log.append(entries[i:]...)
+-		changed = true
+-		break
+-	}
+-	if changed {
++	// Our log now matches the leader's through prev: replace everything
++	// after it with the leader's entries.
++	if len(entries) > 0 {
++		r.log.truncateFrom(prev + 1)
++		r.log.append(entries...)
+ 		r.persist()
+ 	}
+ 

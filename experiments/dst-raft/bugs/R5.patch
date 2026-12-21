@@ -1,0 +1,12 @@
+--- a/raft/raft.go
++++ b/raft/raft.go
+@@ -64,8 +64,7 @@
+ 		return 0, 0, false
+ 	}
+ 	e := Entry{Term: r.term, Index: r.log.lastIndex() + 1, Command: command}
+-	r.log.append(e)
+-	r.persist()
++	r.log.append(e) // written to disk with the next persist; followers persist before acking
+ 	r.match[r.id] = e.Index
+ 	r.broadcastAppend()
+ 	r.advanceCommit()

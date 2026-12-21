@@ -1,0 +1,16 @@
+--- a/raft/election.go
++++ b/raft/election.go
+@@ -26,12 +26,8 @@
+ }
+ 
+ // logUpToDate reports whether a candidate whose log ends at (lastTerm,
+-// lastIndex) is at least as up to date as ours (Raft §5.4.1): compare the
+-// last terms first; only if they are equal does the longer log win.
++// lastIndex) is at least as up to date as ours: the longer log wins.
+ func (r *Raft) logUpToDate(lastTerm, lastIndex uint64) bool {
+-	if lastTerm != r.log.lastTerm() {
+-		return lastTerm > r.log.lastTerm()
+-	}
+ 	return lastIndex >= r.log.lastIndex()
+ }
+ 
