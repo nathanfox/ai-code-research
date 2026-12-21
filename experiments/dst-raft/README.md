@@ -1,6 +1,6 @@
 # Experiment: DST vs. chaos testing on a Raft-replicated store
 
-- **Status:** Pilots 1 and 2 run (18 trials, 2026-12-21). Pilot 2 (R6) produced the first control-arm miss; control agents also found a second latent bug outside the simulator's fault model
+- **Status:** Pilots 1 and 2 run (18 trials, 2026-12-21). Pilot 2 (R6) produced the first control-arm miss; control agents also found a second latent bug outside the simulator's fault model, now planted as R7 (no trials yet)
 - **Predecessor:** [dst-kv](../dst-kv/README.md). Its 23 pilot trials hit a ceiling: Opus 5.5 fixed every bug in both arms by reading 250 lines of code.
 - **Language:** Go 1.26 (no .NET port; dst-kv showed the two simulators can be made identical if needed)
 
@@ -28,8 +28,8 @@ A key-value service on Raft. Every message, timer and disk write goes through
 
 | Harness | Path | Used by |
 |---|---|---|
-| Deterministic simulator: one goroutine, virtual time; seeded delays, drops, duplicates, majority/minority partitions, crash/restart; page-cache disks that lose unsynced writes on crash, write back in any order across keys, and can crash a server inside `Sync` with only part of its writes stored; panics reported as violations | `go/sim`, `go/cmd/dst` | DST arm + hidden grader |
-| Chaos harness: real goroutines and timers, same fault rates, durable disks | `go/realenv` | both arms |
+| Deterministic simulator: one goroutine, virtual time; seeded delays, drops, duplicates, majority/minority partitions, crash/restart; page-cache disks that lose unsynced writes on crash, write back in any order across keys, and can crash a server inside `Sync` with only part of its writes stored; rare long delays (5% of server-to-server messages held 0.1–3 s); half of crashes and partitions aimed at the current leader; panics reported as violations | `go/sim`, `go/cmd/dst` | DST arm + hidden grader |
+| Chaos harness: real goroutines and timers, same network and crash faults (including long delays and leader-aimed faults), durable disks | `go/realenv` | both arms |
 | History checker: client histories plus protocol events reported through `Env.Observe` | `go/history` | all |
 
 The simulator reuses dst-kv's SplitMix64 generator and page-cache disk model.
@@ -37,8 +37,9 @@ The determinism linter (`go/tools/detlint`) is the same.
 
 Clean-code validation:
 
-- **Simulator:** 10,000 seeds pass (3.0M client operations, about 16 s on 8 cores). Half of all crashes happen inside the victim's next `Sync` (if it syncs within 300 ms), so a run has 1–2 of them.
+- **Simulator:** 20,000 seeds pass (4.7M client operations, about 42 s on 8 cores). Half of all crashes happen inside the victim's next `Sync` (if it syncs within 300 ms), so a run has 1–2 of them.
 - **Chaos harness:** passes under `-race`.
+- **Coverage note:** the trace numbers below are from the original simulator; leader-aimed faults and long delays add more elections and step-downs.
 - **Coverage, from one seed's trace:** 5 crashes, 3 partitions, 16 elections, 3 leader step-downs, 29 snapshots, 6 snapshot installs, about 180 drops and 260 partitioned messages.
 
 ## Planted bugs
@@ -52,12 +53,20 @@ The answer key is in [bugs/README.md](bugs/README.md); never show it to agents.
 | R3 | `kvsm/kvsm.go` | 15 (first at 16) | 0 |
 | R4 | `raft/election.go` | 16 (first at 14) | 0 |
 | R5 | `raft/raft.go` | 32 (first at 18) | 0 |
-| R6 | `raft/persist.go` | 12 (first at 126) | 0 (impossible: chaos disks are always durable) |
+| R6 | `raft/persist.go` | 6 (first at 301) | 0 (impossible: chaos disks are always durable) |
+| R7 | `raft/replicate.go`, `raft/snapshot.go` | 4 (19 of 10,000; first at 815) | 0 |
 
-Measured with the current simulator (after the disk-model fix below). The DST
-arm can find every bug within the default 1,000 seeds. The control arm's
-chaos test fails for R1 and sometimes R2, essentially never for R3–R5, and
-can never fail for R6.
+Measured with the current simulator (after the R7 changes below); the tables
+in [bugs/README.md](bugs/README.md) give the numbers each pilot ran with.
+Updated rows: R1 1065, R2 613, R3 36 (first at 106), R4 41 (first at 18),
+R5 58 (first at 1) failing seeds; chaos fails R1 4/10 and R2 3/10.
+
+The DST arm finds R1–R5 within the default 1,000 seeds. R6 and R7 are rare
+(0.3% and 0.2% of seeds): a 1,000-seed run misses R7 about 15% of the time,
+and an agent that runs a few thousand seeds finds both. The control arm's
+chaos test fails for R1 and R2, essentially never for R3–R5 and R7, and can
+never fail for R6. Held-out grading runs 5,000 seeds, enough to catch either
+with near certainty.
 
 ## Running
 
@@ -150,7 +159,9 @@ run was affected), and this pilot's rows were recomputed from the transcripts.
 - **Bugs that are hard to recognize by reading.** Every bug so far violates a rule found in the Raft paper or a well-known fix. Candidates: off-by-one in the snapshot/log boundary, a batching or flow-control bug, a ReadIndex race involving leadership transfer, a session-expiry interaction. The test is whether a control agent reading the code fails within budget.
 - **R1 and R2** were not run (chaos catches them, so they are the control arm's best case); run them to complete the matrix.
 - **Pilot 2 on R6: done.** See above.
-- **Long message delays.** Add a rare long delay to the simulator (one that can outlive a crash and restart), fix the round echo in the clean code, and plant its reversal as R7, as was done for R6. Raft assumes an asynchronous network, so bounded delays were a modeling shortcut, not part of the contract.
+- **Long message delays: done.** See "R7" below.
+- **Pilot 3 on R7.** Control agents found it unprompted in pilot 2 (3 of 3), so the question is reversed from R6: does DST, with a bug at 0.2% of seeds, still beat reading?
+- **Re-test the dropped bug candidates** (vote not persisted, Figure 8, follower commit) under leader-aimed faults.
 
 ### Pilot 2: R6 × both arms × 3 repeats (2026-12-21)
 
@@ -183,6 +194,29 @@ Findings:
 - **The `demonstrated_before_fix` metric is not bug-specific.** It marked all three control trials as demonstrated, because their own tests failed before their first edit, but those tests exercised the round bug, not R6. Read it together with what the agent fixed.
 
 Takeaways: the two arms found complementary bugs. DST reliably finds what its fault model can produce and focuses the agent on it; reading finds what the model cannot produce, but costs more and is less reliable on the target. And this is the second time agents have found a fidelity gap in the simulator (pilot 1: disk ordering; pilot 2: bounded delays).
+
+### R7: long delays and leader-aimed faults (2026-12-21)
+
+The round bug from pilot 2 needs a message to outlive its sender's crash and
+restart. Simulated delays were capped at 20 ms and a crashed server stays
+down at least 50 ms, so it was unreachable. Added to both the simulator and
+the chaos harness:
+
+- **Long delays:** 5% of server-to-server messages are held 100–3,000 ms (traced as `hold`).
+- **Leader-aimed faults:** half of all crashes hit the server that most recently became leader (if it is up), and half of all partitions put it in the minority. Partitions now last up to 3 s.
+
+Long delays alone made R7 fail on about 0.1% of seeds; leader-aimed faults
+doubled that. Instrumenting a scratch copy showed why it stays rare:
+poisoned acknowledgments are common (about 600 per 1,000 seeds, and
+thousands of reads confirmed only because of them), but those reads are
+still correct, because the leader really is leader. A stale read also needs
+that leader cut off in a minority while the majority commits a write, and a
+client reading from it before its rounds pass the poisoned value.
+
+The clean code now rejects stale-term messages without echoing the round
+(the control agents' fix) and passes 20,000 seeds; R7 restores the echo. The
+R7 workspace fails held-out grading (9 of 5,000 seeds) and passes with the
+patch reversed. All seven bugs were re-measured; see the tables above.
 
 ### Disk-model fix (2026-12-21)
 

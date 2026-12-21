@@ -1,0 +1,30 @@
+--- a/raft/replicate.go
++++ b/raft/replicate.go
+@@ -30,12 +30,9 @@
+ 
+ func (r *Raft) onAppendEntries(from int, m AppendEntries) {
+ 	if m.Term < r.term {
+-		// Reject without echoing m.Round. The reply carries our newer term,
+-		// and the leader of that term may be the sender's next incarnation,
+-		// whose rounds start again at zero after a restart: an old round
+-		// number would count as an answer to rounds we never saw, and let it
+-		// confirm a ReadIndex without a majority.
+-		r.env.Send(from, AppendReply{Term: r.term})
++		// Reject. Our newer term makes the sender step down; the round is
++		// echoed like on every other reply.
++		r.env.Send(from, AppendReply{Term: r.term, Round: m.Round})
+ 		return
+ 	}
+ 	if m.Term > r.term || r.role != follower {
+--- a/raft/snapshot.go
++++ b/raft/snapshot.go
+@@ -30,8 +30,7 @@
+ 
+ func (r *Raft) onInstallSnapshot(from int, m InstallSnapshot) {
+ 	if m.Term < r.term {
+-		// No Round: see the same case in onAppendEntries.
+-		r.env.Send(from, SnapshotReply{Term: r.term})
++		r.env.Send(from, SnapshotReply{Term: r.term, Round: m.Round})
+ 		return
+ 	}
+ 	if m.Term > r.term || r.role != follower {

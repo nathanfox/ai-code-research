@@ -30,7 +30,8 @@ func (r *Raft) sendSnapshot(p int) {
 
 func (r *Raft) onInstallSnapshot(from int, m InstallSnapshot) {
 	if m.Term < r.term {
-		r.env.Send(from, SnapshotReply{Term: r.term, Round: m.Round})
+		// No Round: see the same case in onAppendEntries.
+		r.env.Send(from, SnapshotReply{Term: r.term})
 		return
 	}
 	if m.Term > r.term || r.role != follower {

@@ -40,6 +40,12 @@ type Config struct {
 	Down             [2]time.Duration
 	PartitionGap     [2]time.Duration
 	PartitionLength  [2]time.Duration
+
+	// Same meaning as in the simulator's Config.
+	LongDelayProb       float64
+	LongDelay           [2]time.Duration
+	LeaderCrashProb     float64
+	LeaderPartitionProb float64
 }
 
 func DefaultConfig() Config {
@@ -59,14 +65,19 @@ func DefaultConfig() Config {
 		CrashGap:        [2]time.Duration{300 * ms, 1500 * ms},
 		Down:            [2]time.Duration{50 * ms, 600 * ms},
 		PartitionGap:    [2]time.Duration{500 * ms, 2000 * ms},
-		PartitionLength: [2]time.Duration{200 * ms, 1500 * ms},
+		PartitionLength: [2]time.Duration{200 * ms, 3000 * ms},
+
+		LongDelayProb:       0.05,
+		LongDelay:           [2]time.Duration{100 * ms, 3000 * ms},
+		LeaderCrashProb:     0.5,
+		LeaderPartitionProb: 0.5,
 	}
 }
 
 // Run starts a cluster, drives the workload with faults for cfg.Duration,
 // and returns the recorded history (times in microseconds).
 func Run(cfg Config) *history.History {
-	c := &cluster{cfg: cfg, start: time.Now(), hist: history.New(),
+	c := &cluster{cfg: cfg, start: time.Now(), hist: history.New(), leader: -1,
 		rng:  rand.New(rand.NewPCG(uint64(time.Now().UnixNano()), 0)),
 		side: make([]int, cfg.Servers)}
 	for i := 0; i < cfg.Servers; i++ {
@@ -110,6 +121,8 @@ type cluster struct {
 	servers []*incarnation
 	side    []int
 	rng     *rand.Rand
+
+	leader, leaderTerm int // most recent leader seen (guarded by mu)
 }
 
 func (c *cluster) micros() int64 { return time.Since(c.start).Microseconds() }
@@ -202,7 +215,11 @@ func (c *cluster) send(from, to int, m any) {
 		copies = 2
 	}
 	for i := 0; i < copies; i++ {
-		time.AfterFunc(c.randRange(c.cfg.MinDelay, c.cfg.MaxDelay), func() { c.deliver(from, to, m) })
+		delay := c.randRange(c.cfg.MinDelay, c.cfg.MaxDelay)
+		if isServer(from) && isServer(to) && c.chance(c.cfg.LongDelayProb) {
+			delay = c.randRange(c.cfg.LongDelay[0], c.cfg.LongDelay[1])
+		}
+		time.AfterFunc(delay, func() { c.deliver(from, to, m) })
 	}
 }
 
@@ -245,6 +262,13 @@ func sleepCtx(ctx context.Context, d time.Duration) bool {
 func (c *cluster) crashLoop(ctx context.Context) {
 	for sleepCtx(ctx, c.randRange(c.cfg.CrashGap[0], c.cfg.CrashGap[1])) {
 		id := c.intn(c.cfg.Servers)
+		if c.chance(c.cfg.LeaderCrashProb) {
+			c.mu.Lock()
+			if c.leader >= 0 && c.servers[c.leader] != nil {
+				id = c.leader
+			}
+			c.mu.Unlock()
+		}
 		c.stopServer(id)
 		ok := sleepCtx(ctx, c.randRange(c.cfg.Down[0], c.cfg.Down[1]))
 		c.startServer(id)
@@ -257,8 +281,14 @@ func (c *cluster) crashLoop(ctx context.Context) {
 func (c *cluster) partitionLoop(ctx context.Context) {
 	for sleepCtx(ctx, c.randRange(c.cfg.PartitionGap[0], c.cfg.PartitionGap[1])) {
 		size := 1 + c.intn((c.cfg.Servers-1)/2)
+		toLeader := c.chance(c.cfg.LeaderPartitionProb)
 		c.mu.Lock()
-		for n := 0; n < size; {
+		n := 0
+		if toLeader && c.leader >= 0 {
+			c.side[c.leader] = 1
+			n++
+		}
+		for n < size {
 			id := c.rng.IntN(c.cfg.Servers)
 			if c.side[id] == 0 {
 				c.side[id] = 1
@@ -304,6 +334,11 @@ func (e *realEnvImpl) Observe(ev env.Event) {
 	switch ev := ev.(type) {
 	case env.BecameLeader:
 		e.c.hist.ObserveLeader(e.inc.id, ev.Term)
+		e.c.mu.Lock()
+		if int(ev.Term) >= e.c.leaderTerm {
+			e.c.leader, e.c.leaderTerm = e.inc.id, int(ev.Term)
+		}
+		e.c.mu.Unlock()
 	case env.Applied:
 		e.c.hist.ObserveApplied(e.inc.id, ev.Index, ev.Term, ev.Command)
 	}

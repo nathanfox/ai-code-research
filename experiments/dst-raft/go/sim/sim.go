@@ -46,6 +46,19 @@ type Config struct {
 
 	FlushMaxMs int64 // max time before an unsynced disk write is written back
 
+	// LongDelayProb is the chance that a server-to-server message is held
+	// for LongDelayMs instead of the usual delay: long enough to outlive a
+	// crash and restart of its sender, as a real asynchronous network may.
+	LongDelayProb float64
+	LongDelayMs   [2]int64
+
+	// Faults aimed at the leader, where they do the most damage: the share
+	// of crashes that hit the current leader (if it is up) instead of a
+	// random server, and the share of partitions that put it in the
+	// minority.
+	LeaderCrashProb     float64
+	LeaderPartitionProb float64
+
 	// SyncCrashProb is the share of crashes that happen inside the victim's
 	// next Disk().Sync instead of between events: the sync stores a random
 	// part of the pending writes (in order per key) and the server dies
@@ -73,11 +86,16 @@ func DefaultConfig() Config {
 		CrashGapMs:       [2]int64{300, 1500},
 		DownMs:           [2]int64{50, 600},
 		PartitionGapMs:   [2]int64{500, 2000},
-		PartitionMs:      [2]int64{200, 1500},
+		PartitionMs:      [2]int64{200, 3000},
 		FlushMaxMs:       300,
-		SyncCrashProb:    0.5,
-		SyncCrashWaitMs:  300,
-		TraceLimit:       600,
+		LongDelayProb:    0.05,
+		LongDelayMs:      [2]int64{100, 3000},
+
+		LeaderCrashProb:     0.5,
+		LeaderPartitionProb: 0.5,
+		SyncCrashProb:       0.5,
+		SyncCrashWaitMs:     300,
+		TraceLimit:          600,
 	}
 }
 
@@ -161,13 +179,17 @@ type Sim struct {
 	hist    *history.History
 	side    []int // partition side per server (all 0 = no partition)
 
+	// leader is the server that most recently became leader (of the highest
+	// term seen), or -1. It may since have crashed or been deposed.
+	leader, leaderTerm int
+
 	hash  uint64
 	trace []string
 	head  int
 }
 
 func newSim(seed uint64, cfg Config) *Sim {
-	s := &Sim{cfg: cfg, rng: newRng(seed), hist: history.New(), side: make([]int, cfg.Servers)}
+	s := &Sim{cfg: cfg, rng: newRng(seed), hist: history.New(), side: make([]int, cfg.Servers), leader: -1}
 	s.hash = fnv.New64a().Sum64()
 	for i := 0; i < cfg.Servers; i++ {
 		s.peers = append(s.peers, i)
@@ -262,6 +284,9 @@ func (s *Sim) crashRandomServer() {
 		return
 	}
 	ss := s.servers[s.rng.Intn(int64(len(s.servers)))]
+	if s.rng.Chance(s.cfg.LeaderCrashProb) && s.leader >= 0 && s.servers[s.leader].up {
+		ss = s.servers[s.leader]
+	}
 	if s.rng.Chance(s.cfg.SyncCrashProb) {
 		ss.crashInSync = true
 		s.after(s.cfg.SyncCrashWaitMs, func() {
@@ -306,6 +331,10 @@ func (s *Sim) startPartition() {
 	}
 	size := 1 + int(s.rng.Intn(int64((len(s.servers)-1)/2)))
 	var minority []int
+	if s.rng.Chance(s.cfg.LeaderPartitionProb) && s.leader >= 0 {
+		s.side[s.leader] = 1
+		minority = append(minority, s.leader)
+	}
 	for len(minority) < size {
 		id := int(s.rng.Intn(int64(len(s.servers))))
 		if s.side[id] == 0 {
@@ -345,7 +374,12 @@ func (s *Sim) send(from, to int, m any) {
 		copies = 2
 	}
 	for i := 0; i < copies; i++ {
-		s.after(s.rng.Range(s.cfg.MinDelayMs, s.cfg.MaxDelayMs), func() { s.deliver(from, to, m) })
+		delay := s.rng.Range(s.cfg.MinDelayMs, s.cfg.MaxDelayMs)
+		if s.isServer(from) && s.isServer(to) && s.rng.Chance(s.cfg.LongDelayProb) {
+			delay = s.rng.Range(s.cfg.LongDelayMs[0], s.cfg.LongDelayMs[1])
+			s.tracef("hold %d->%d %s for %dms", from, to, describe(m), delay)
+		}
+		s.after(delay, func() { s.deliver(from, to, m) })
 	}
 }
 
@@ -386,6 +420,9 @@ func (e *simEnv) Observe(ev env.Event) {
 	switch ev := ev.(type) {
 	case env.BecameLeader:
 		e.s.hist.ObserveLeader(e.ss.id, ev.Term)
+		if int(ev.Term) >= e.s.leaderTerm {
+			e.s.leader, e.s.leaderTerm = e.ss.id, int(ev.Term)
+		}
 	case env.Applied:
 		e.s.hist.ObserveApplied(e.ss.id, ev.Index, ev.Term, ev.Command)
 	}

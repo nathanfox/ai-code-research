@@ -30,7 +30,12 @@ func (r *Raft) sendAppend(p int) {
 
 func (r *Raft) onAppendEntries(from int, m AppendEntries) {
 	if m.Term < r.term {
-		r.env.Send(from, AppendReply{Term: r.term, Round: m.Round})
+		// Reject without echoing m.Round. The reply carries our newer term,
+		// and the leader of that term may be the sender's next incarnation,
+		// whose rounds start again at zero after a restart: an old round
+		// number would count as an answer to rounds we never saw, and let it
+		// confirm a ReadIndex without a majority.
+		r.env.Send(from, AppendReply{Term: r.term})
 		return
 	}
 	if m.Term > r.term || r.role != follower {
