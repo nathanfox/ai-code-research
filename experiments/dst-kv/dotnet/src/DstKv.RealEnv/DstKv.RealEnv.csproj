@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\DstKv.Kv\DstKv.Kv.csproj" />
+    <ProjectReference Include="..\DstKv.History\DstKv.History.csproj" />
+  </ItemGroup>
+</Project>

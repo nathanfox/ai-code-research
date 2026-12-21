@@ -1,0 +1,14 @@
+--- a/kv/messages.go
++++ b/kv/messages.go
+@@ -16,10 +16,7 @@
+ 
+ // Less reports whether a is older than b.
+ func (a TS) Less(b TS) bool {
+-	if a.Counter != b.Counter {
+-		return a.Counter < b.Counter
+-	}
+-	return a.Writer < b.Writer
++	return a.Counter < b.Counter
+ }
+ 
+ func (a TS) IsZero() bool { return a.Counter == 0 && a.Writer == 0 }

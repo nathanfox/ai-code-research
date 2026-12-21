@@ -1,0 +1,13 @@
+# OS / editors
+.DS_Store
+.vs/
+.idea/
+
+# .NET build output
+bin/
+obj/
+TestResults/
+
+# Python
+__pycache__/
+*.pyc

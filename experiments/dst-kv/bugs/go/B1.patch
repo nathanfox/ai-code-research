@@ -1,0 +1,10 @@
+--- a/kv/node.go
++++ b/kv/node.go
+@@ -108,7 +108,6 @@
+ 	}
+ 	rec := record{ts: m.TS, value: m.Value}
+ 	n.env.Disk().Write(m.Key, encodeRecord(rec))
+-	n.env.Disk().Sync()
+ 	n.store[m.Key] = rec
+ }
+ 

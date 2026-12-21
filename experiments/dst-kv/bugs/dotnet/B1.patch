@@ -1,0 +1,10 @@
+--- a/src/DstKv.Kv/Node.cs
++++ b/src/DstKv.Kv/Node.cs
+@@ -120,7 +120,6 @@
+         }
+         var rec = new Record(m.TS, m.Value);
+         _env.Disk.Write(m.Key, rec.Encode());
+-        _env.Disk.Sync();
+         _store[m.Key] = rec;
+     }
+ 

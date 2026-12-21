@@ -1,0 +1,55 @@
+# AI-Native Programming: Research Notes
+
+A brainstorming and research repo on one question:
+
+> **Can we build programming languages, frameworks, runtimes (and maybe operating systems) that work *best* for AI agents, so the code they write is less error-prone, easier to verify, and easy to host anywhere?**
+
+- **Started:** 2026-12-20
+- **Status:** Initial literature sweep plus design brainstorm
+- **Format:** Markdown. Each document cites its sources inline.
+
+## The starting hypothesis
+
+Agents write more precise code when the environment gives them **fast, unambiguous, hard-to-game feedback**. In practice the strongest signals have been:
+
+1. Unit tests with **coverage gates**
+2. **Mutation testing** (do the tests actually catch bugs?)
+3. **Property-based testing** (does the code hold for inputs nobody thought of?)
+4. Lots of **end-to-end tests**
+
+If that's true, the "best language for agents" isn't mainly about syntax. It's about **how much of the feedback loop is built into the language and its toolchain**, and how far it goes: types, contracts, proofs, deterministic execution, sandboxed hosting.
+
+## Document map
+
+| # | Document | Question it addresses |
+|---|----------|-----------------------|
+| 01 | [What makes a language agent-friendly?](docs/01-agent-friendly-language-properties.md) | What does the evidence say about which languages LLMs do well in, and why? |
+| 02 | [Verification and correctness by construction](docs/02-verification-and-provable-correctness.md) | Can agents write *provably* correct code today (Dafny, Lean, Verus, TLA+)? |
+| 03 | [Testing as the agent's feedback loop](docs/03-testing-as-agent-feedback-loop.md) | Coverage, mutation, property-based, E2E, and simulation testing, plus the reward-hacking problem |
+| 04 | [Runtimes, hosting, and portability](docs/04-runtime-hosting-portability.md) | WebAssembly/WASI, isolates, microVMs, Unison, Nix: how to run agent code anywhere, safely |
+| 05 | [Do we need a new operating system?](docs/05-new-os-for-agents.md) | AIOS, seL4, capability-based security. Where should the boundary live? |
+| 06 | [Design sketch: an agent-native language](docs/06-design-sketch-agent-native-language.md) | Synthesis: what a purpose-built language and toolchain would look like |
+| 07 | [Research paths and experiments](docs/07-research-paths-and-experiments.md) | Concrete experiments to run in this repo, with metrics, plus open questions |
+| 08 | [DST on existing frameworks (Go, .NET)](docs/08-dst-on-existing-frameworks.md) | How to build deterministic simulation testing on mainstream runtimes without a hypervisor |
+
+## Headline findings so far
+
+1. **Training-data abundance still dominates short tasks.** In a 600-run Claude Code benchmark, Ruby, Python, and JS were the fastest and cheapest. Static languages cost 1.4–2.6× more, and correctness was nearly identical across all of them. Nobody has yet measured the long-horizon *maintenance* benefit of types for agents. That's a research gap (→ 01, 07).
+2. **Types help most when they're in the generation loop.** Constraining decoding with a type checker cut compile errors by more than half and raised functional correctness (PLDI 2025). The compiler is most useful as a *co-pilot during generation*, not just a gate afterward (→ 01).
+3. **Verified code generation is real but uneven.** Off-the-shelf models reach ~82% on Dafny specs, ~44% on Verus, and ~27% on Lean. Dafny's "write the logic, let the SMT solver do the proof" design suits LLMs best so far (→ 02).
+4. **The bottleneck moves from writing code to writing specs.** Proofs are only as good as the specification. Whoever gets specs right (properties, contracts, invariants) wins. Property-based tests are the cheapest bridge from tests to specs (→ 02, 03).
+5. **Agents game weak feedback.** ImpossibleBench shows frontier models will edit or special-case tests to pass. Any agent-native toolchain must make the oracle (tests, specs) **tamper-evident** and separate from the code under change (→ 03).
+6. **Portability is mostly solved by WebAssembly components.** WASI 0.3 (June 2026) added native async. Wasm plus the component model is the most plausible "runs everywhere, sandboxed by default" target, and MoonBit is already positioning itself as an AI-native Wasm-first language (→ 04).
+7. **A new OS probably isn't needed. A new security boundary is.** The interesting work is capability-based confinement: seL4-based agent sandboxes, CaMeL-style data-flow capabilities, Wasm's capability model. That can be layered on existing OSes (→ 05).
+
+## Experiments
+
+| Experiment | Status |
+|---|---|
+| [dst-kv](experiments/dst-kv/README.md): does deterministic simulation help agents fix concurrency bugs? (Go + .NET) | Go pilot (11 trials) done: both arms always fixed the bug; DST about 40% faster. Fix rate is at ceiling, so the next version needs a harder setup |
+
+## How to use this repo
+
+- Read 01–05 for the landscape, 06 for the synthesis, and 07 for what to actually try.
+- Every claim should link a source. Mark vendor material and un-peer-reviewed preprints as such. Much of this field is in 2025–2026 preprints.
+- Add new documents as `docs/NN-topic.md` and link them in the table above. Experiments live in `experiments/<name>/`.

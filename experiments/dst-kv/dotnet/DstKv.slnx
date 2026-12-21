@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DstKv.DetLint/DstKv.DetLint.csproj" />
+    <Project Path="src/DstKv.Dst/DstKv.Dst.csproj" />
+    <Project Path="src/DstKv.History/DstKv.History.csproj" />
+    <Project Path="src/DstKv.Kv/DstKv.Kv.csproj" />
+    <Project Path="src/DstKv.RealEnv/DstKv.RealEnv.csproj" />
+    <Project Path="src/DstKv.Sim/DstKv.Sim.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DstKv.ChaosTests/DstKv.ChaosTests.csproj" />
+    <Project Path="tests/DstKv.DetLintTests/DstKv.DetLintTests.csproj" />
+    <Project Path="tests/DstKv.SimTests/DstKv.SimTests.csproj" />
+  </Folder>
+</Solution>

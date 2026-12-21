@@ -1,0 +1,16 @@
+--- a/kv/node.go
++++ b/kv/node.go
+@@ -163,9 +163,11 @@
+ 			value: o.value,
+ 		}
+ 	} else {
+-		// Write the newest value back to a majority before answering, so no
+-		// later Get can observe an older value.
++		// The newest value is already stored on at least one replica, so
++		// there is nothing to write back.
+ 		o.write = o.best
++		n.finish(o)
++		return
+ 	}
+ 	o.phase = phaseStore
+ 	o.acked = map[int]bool{}

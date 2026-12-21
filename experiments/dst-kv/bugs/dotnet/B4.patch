@@ -1,0 +1,42 @@
+--- a/src/DstKv.Kv/Node.cs
++++ b/src/DstKv.Kv/Node.cs
+@@ -27,6 +27,7 @@
+         public string Value = "";
+         public Phase Phase;
+         public HashSet<int> Acked = new(); // replicas that answered the current phase
++        public int Answers;                // answers received in the current phase
+         public Record Best = Record.Empty;  // newest record seen during the query phase
+         public Record Write = Record.Empty; // record being stored during the store phase
+         public long Deadline;
+@@ -169,11 +170,12 @@
+             return;
+         }
+         o.Acked.Add(from);
++        o.Answers++;
+         if (o.Best.Ts.Less(m.TS))
+         {
+             o.Best = new Record(m.TS, m.Value);
+         }
+-        if (o.Acked.Count < Quorum)
++        if (o.Answers < Quorum)
+         {
+             return;
+         }
+@@ -190,6 +192,7 @@
+         }
+         o.Phase = Phase.Store;
+         o.Acked = new HashSet<int>();
++        o.Answers = 0;
+         Broadcast(o);
+     }
+ 
+@@ -200,7 +203,8 @@
+             return;
+         }
+         o.Acked.Add(from);
+-        if (o.Acked.Count < Quorum)
++        o.Answers++;
++        if (o.Answers < Quorum)
+         {
+             return;
+         }

@@ -1,0 +1,15 @@
+--- a/src/DstKv.Kv/Messages.cs
++++ b/src/DstKv.Kv/Messages.cs
+@@ -14,11 +14,7 @@
+     /// <summary>True if this timestamp is older than <paramref name="b"/>.</summary>
+     public bool Less(TS b)
+     {
+-        if (Counter != b.Counter)
+-        {
+-            return Counter < b.Counter;
+-        }
+-        return Writer < b.Writer;
++        return Counter < b.Counter;
+     }
+ 
+     public bool IsZero => Counter == 0 && Writer == 0;

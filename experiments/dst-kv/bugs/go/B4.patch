@@ -1,0 +1,41 @@
+--- a/kv/node.go
++++ b/kv/node.go
+@@ -26,6 +26,7 @@
+ 	value    string
+ 	phase    phase
+ 	acked    map[int]bool // replicas that answered the current phase
++	answers  int          // answers received in the current phase
+ 	best     record       // newest record seen during the query phase
+ 	write    record       // record being stored during the store phase
+ 	deadline int64
+@@ -150,10 +151,11 @@
+ 		return
+ 	}
+ 	o.acked[from] = true
++	o.answers++
+ 	if o.best.ts.Less(m.TS) {
+ 		o.best = record{ts: m.TS, value: m.Value}
+ 	}
+-	if len(o.acked) < n.quorum() {
++	if o.answers < n.quorum() {
+ 		return
+ 	}
+ 
+@@ -169,6 +171,7 @@
+ 	}
+ 	o.phase = phaseStore
+ 	o.acked = map[int]bool{}
++	o.answers = 0
+ 	n.broadcast(o)
+ }
+ 
+@@ -178,7 +181,8 @@
+ 		return
+ 	}
+ 	o.acked[from] = true
+-	if len(o.acked) < n.quorum() {
++	o.answers++
++	if o.answers < n.quorum() {
+ 		return
+ 	}
+ 	n.finish(o)

@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Inside the simulation boundary: the DetLint analyzer turns nondeterministic APIs into build errors. -->
+  <ItemGroup>
+    <ProjectReference Include="..\DstKv.DetLint\DstKv.DetLint.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\DstKv.Kv\DstKv.Kv.csproj" />
+    <ProjectReference Include="..\DstKv.History\DstKv.History.csproj" />
+  </ItemGroup>
+</Project>

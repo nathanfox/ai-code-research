@@ -1,0 +1,11 @@
+--- a/src/DstKv.Kv/Node.cs
++++ b/src/DstKv.Kv/Node.cs
+@@ -61,7 +61,7 @@
+         }
+     }
+ 
+-    private int Quorum => _env.Peers.Count / 2 + 1;
++    private int Quorum => _env.Peers.Count / 2;
+ 
+     /// <summary>Processes one incoming message.</summary>
+     public void Handle(int from, Message m)

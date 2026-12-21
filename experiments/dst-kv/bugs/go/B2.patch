@@ -1,0 +1,11 @@
+--- a/kv/node.go
++++ b/kv/node.go
+@@ -62,7 +62,7 @@
+ }
+ 
+ func (n *Node) quorum() int {
+-	return len(n.env.Peers())/2 + 1
++	return len(n.env.Peers()) / 2
+ }
+ 
+ // Handle processes one incoming message.
