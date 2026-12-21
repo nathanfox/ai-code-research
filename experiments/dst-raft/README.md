@@ -1,6 +1,6 @@
 # Experiment: DST vs. chaos testing on a Raft-replicated store
 
-- **Status:** Pilots 1 and 2 run (18 trials, 2026-12-21). Pilot 2 (R6) produced the first control-arm miss; control agents also found a second latent bug outside the simulator's fault model, now planted as R7 (no trials yet)
+- **Status:** Pilots 1–3 run (24 trials, 2026-12-21). 23 of 24 fixed; the one miss was a control trial on R6. Control agents found two latent bugs outside the simulator's fault model, both since planted (R6, R7)
 - **Predecessor:** [dst-kv](../dst-kv/README.md). Its 23 pilot trials hit a ceiling: Opus 5.5 fixed every bug in both arms by reading 250 lines of code.
 - **Language:** Go 1.26 (no .NET port; dst-kv showed the two simulators can be made identical if needed)
 
@@ -160,7 +160,8 @@ run was affected), and this pilot's rows were recomputed from the transcripts.
 - **R1 and R2** were not run (chaos catches them, so they are the control arm's best case); run them to complete the matrix.
 - **Pilot 2 on R6: done.** See above.
 - **Long message delays: done.** See "R7" below.
-- **Pilot 3 on R7.** Control agents found it unprompted in pilot 2 (3 of 3), so the question is reversed from R6: does DST, with a bug at 0.2% of seeds, still beat reading?
+- **Pilot 3 on R7: done.** See above.
+- **Both at once.** Give the DST arm a prompt that also asks for a review of the code against its contracts, to see whether one agent can get both the simulator's reliability and reading's reach.
 - **Re-test the dropped bug candidates** (vote not persisted, Figure 8, follower commit) under leader-aimed faults.
 
 ### Pilot 2: R6 × both arms × 3 repeats (2026-12-21)
@@ -194,6 +195,53 @@ Findings:
 - **The `demonstrated_before_fix` metric is not bug-specific.** It marked all three control trials as demonstrated, because their own tests failed before their first edit, but those tests exercised the round bug, not R6. Read it together with what the agent fixed.
 
 Takeaways: the two arms found complementary bugs. DST reliably finds what its fault model can produce and focuses the agent on it; reading finds what the model cannot produce, but costs more and is less reliable on the target. And this is the second time agents have found a fidelity gap in the simulator (pilot 1: disk ordering; pilot 2: bounded delays).
+
+### Pilot 3: R7 × both arms × 3 repeats (2026-12-21)
+
+- **Setup:** same as pilot 2, with the R7 simulator (long delays, leader-aimed faults)
+- **Total cost:** $5.75 at API prices (drawn from Max usage), about 28 minutes
+
+| Arm | Fixed | How it found R7 | What it changed | Wall | API | Turns | Output tokens | Cost |
+|---|---|---|---|---|---|---|---|---|
+| DST | yes | 2,000 seeds failed (first at 815), read the seed-815 trace | no round on stale-term rejections + leader ignores acks for rounds it hasn't started | 176 | 102 | 19 | 7,543 | $0.87 |
+| DST | yes | same (2,000 seeds, seed 815) | same two changes | 216 | 97 | 14 | 7,629 | $0.80 |
+| DST | yes | same (3,000 seeds, seed 815) | no round on stale-term rejections | 259 | 104 | 18 | 8,474 | $0.86 |
+| control | yes | reading; own unit test failed before the fix | no round on stale-term rejections | 274 | 198 | 15 | 18,490 | $0.98 |
+| control | yes | same | same | 241 | 184 | 23 | 16,369 | $1.12 |
+| control | yes | same | same | 266 | 215 | 19 | 19,508 | $1.12 |
+
+| | DST (3) | Control (3) |
+|---|---|---|
+| Fixed (0 of 5,000 held-out seeds fail) | 3 | 3 |
+| R7 shown before the first edit | 3 (simulator) | 3 (own unit test) |
+| Wall time, median | 216 s | 266 s |
+| Output tokens, mean | 7,882 | 18,122 |
+| Cost, mean | $0.84 | $1.07 |
+
+Findings:
+
+- **Rarity didn't stop DST.** At 0.2% of seeds a 1,000-seed run misses R7 15% of the time, but every DST agent started with 2,000 or 3,000 seeds (as in earlier pilots), and seed 815 fell inside. All three then replayed it with `-trace` and found the round bug from the trace. With an even rarer bug, the agent's habit of how many seeds to run would decide the outcome.
+- **Reading found R7 again, 3 of 3.** As in pilot 2, control agents reasoned their way to the same bug and wrote a unit test that fails on the original code. This time the test exercised the right bug, so `demonstrated_before_fix` means what it says.
+- **The gap was the smallest on raft so far.** DST was about 20% faster at the median and 21% cheaper, with 2.3× fewer output tokens: the same direction as every pilot, but small, because this bug is easy to recognize once the agent reads the ReadIndex code with "restarts" in mind.
+- **Two DST agents added defense in depth:** besides fixing the rejection path, the leader now ignores an acknowledgment for a round it hasn't started yet. That closes the same hole from the receiving side, so any other path that leaks an old round is covered too.
+- **No new gaps reported.** No agent in either arm reported another bug.
+
+### Across pilots 1–3
+
+| | DST | Control |
+|---|---|---|
+| Trials | 12 | 12 |
+| Fixed | 12 | 11 |
+| Target bug shown before the first edit | 12 | 6 (pilot 1: 3 of 6, pilot 2: 0 of 3, pilot 3: 3 of 3) |
+| Cost, mean | $0.68 | $1.00 |
+| Output tokens, mean | about 5,900 | about 17,200 |
+| Latent bugs found outside the simulator's model | 1 (pilot 1, the snapshot `Sync`) | 6 trials: 3 found the snapshot `Sync` (pilot 1), 3 the round echo (pilot 2) |
+
+DST was cheaper in every pilot and never missed. Reading missed once, but
+found every bug the simulator could not model. The pattern so far: DST is
+the reliable, cheap way to find bugs inside the fault model; the bugs
+outside it were found by agents reading the code against its contracts,
+mostly in the control arm, where there was no simulator to follow.
 
 ### R7: long delays and leader-aimed faults (2026-12-21)
 
