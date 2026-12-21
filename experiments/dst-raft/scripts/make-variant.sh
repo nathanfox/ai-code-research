@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build a self-contained workspace for one trial.
 #
-#   scripts/make-variant.sh go <clean|R1|R2|R3|R4|R5> <dst|control> <outdir>
+#   scripts/make-variant.sh go <clean|R1..R6> <dst|control> <outdir>
 #
 # - copies the language's code to <outdir>
 # - applies the planted bug (bugs/<bug>.patch)

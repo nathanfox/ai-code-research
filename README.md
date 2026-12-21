@@ -47,7 +47,7 @@ If that's true, the "best language for agents" isn't mainly about syntax. It's a
 | Experiment | Status |
 |---|---|
 | [dst-kv](experiments/dst-kv/README.md): does deterministic simulation help agents fix concurrency bugs? (Go + .NET) | Two Go pilots (23 trials): both arms always fixed the bug. DST was about 40% faster and always reproduced the bug before fixing (control: 4/6 under the vague prompt). Fix rate is at ceiling, so the next version needs a bigger system |
-| [dst-raft](experiments/dst-raft/README.md): the same question on a Raft-replicated store, about 5× the code, with bugs in different files | Pilot 1 (12 trials): every bug fixed in both arms; DST always reproduced first, cost 25% less; agents found a gap in the simulator's disk model |
+| [dst-raft](experiments/dst-raft/README.md): the same question on a Raft-replicated store, about 5× the code, with bugs in different files | Pilot 1 (12 trials): every bug fixed in both arms; DST always reproduced first, cost 25% less; agents found a gap in the simulator's disk model, now fixed and planted as bug R6 |
 
 ## How to use this repo
 

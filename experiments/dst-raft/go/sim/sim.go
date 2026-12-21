@@ -46,6 +46,14 @@ type Config struct {
 
 	FlushMaxMs int64 // max time before an unsynced disk write is written back
 
+	// SyncCrashProb is the share of crashes that happen inside the victim's
+	// next Disk().Sync instead of between events: the sync stores a random
+	// part of the pending writes (in order per key) and the server dies
+	// mid-handler. If the victim doesn't sync within SyncCrashWaitMs it
+	// crashes normally.
+	SyncCrashProb   float64
+	SyncCrashWaitMs int64
+
 	TraceLimit int // trace lines kept for reports (0 = keep all)
 }
 
@@ -67,6 +75,8 @@ func DefaultConfig() Config {
 		PartitionGapMs:   [2]int64{500, 2000},
 		PartitionMs:      [2]int64{200, 1500},
 		FlushMaxMs:       300,
+		SyncCrashProb:    0.5,
+		SyncCrashWaitMs:  300,
 		TraceLimit:       600,
 	}
 }
@@ -128,11 +138,14 @@ func (q *eventQueue) Pop() any {
 }
 
 type serverState struct {
-	id   int
-	inc  int // incarnation, bumped on every crash
-	up   bool
-	srv  *server.Server
-	disk *simDisk
+	id  int
+	inc int // incarnation, bumped on every crash
+	up  bool
+	srv *server.Server
+	// crashInSync: a crash is due and will happen inside this server's next
+	// Sync (see Config.SyncCrashProb).
+	crashInSync bool
+	disk        *simDisk
 }
 
 type Sim struct {
@@ -193,9 +206,25 @@ func (s *Sim) run() (v *history.Violation) {
 		}
 		s.now = e.at
 		s.events++
-		e.fn()
+		s.dispatch(e.fn)
 	}
 	return nil
+}
+
+// crashSignal unwinds a server's handler when it crashes inside Sync.
+type crashSignal struct{}
+
+// dispatch runs one event, absorbing the unwind of a crash inside Sync. Any
+// other panic propagates to run.
+func (s *Sim) dispatch(fn func()) {
+	defer func() {
+		if p := recover(); p != nil {
+			if _, ok := p.(crashSignal); !ok {
+				panic(p)
+			}
+		}
+	}()
+	fn()
 }
 
 func (s *Sim) after(delay int64, fn func()) {
@@ -233,11 +262,34 @@ func (s *Sim) crashRandomServer() {
 		return
 	}
 	ss := s.servers[s.rng.Intn(int64(len(s.servers)))]
+	if s.rng.Chance(s.cfg.SyncCrashProb) {
+		ss.crashInSync = true
+		s.after(s.cfg.SyncCrashWaitMs, func() {
+			if ss.crashInSync { // it never synced
+				ss.crashInSync = false
+				s.crash(ss, "")
+			}
+		})
+		return
+	}
+	s.crash(ss, "")
+}
+
+// crashInSync is called from the victim's Disk().Sync: it stores a random
+// part of the pending writes, crashes the server and unwinds its handler.
+func (s *Sim) crashInSync(ss *serverState) {
+	ss.crashInSync = false
+	kept, of := ss.disk.tornSync()
+	s.crash(ss, fmt.Sprintf(" during sync (%d of %d pending writes stored)", kept, of))
+	panic(crashSignal{})
+}
+
+func (s *Sim) crash(ss *serverState, how string) {
 	ss.up = false
 	ss.inc++
 	ss.srv = nil
 	lost := ss.disk.crash()
-	s.tracef("CRASH server %d (lost %d unsynced disk writes)", ss.id, lost)
+	s.tracef("CRASH server %d%s, lost %d unsynced disk writes", ss.id, how, lost)
 	s.after(s.rng.Range(s.cfg.DownMs[0], s.cfg.DownMs[1]), func() {
 		ss.up = true
 		s.startServer(ss)

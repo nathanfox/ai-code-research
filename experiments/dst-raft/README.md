@@ -28,7 +28,7 @@ A key-value service on Raft. Every message, timer and disk write goes through
 
 | Harness | Path | Used by |
 |---|---|---|
-| Deterministic simulator: one goroutine, virtual time; seeded delays, drops, duplicates, majority/minority partitions, crash/restart; page-cache disks that lose unsynced writes on crash; panics reported as violations | `go/sim`, `go/cmd/dst` | DST arm + hidden grader |
+| Deterministic simulator: one goroutine, virtual time; seeded delays, drops, duplicates, majority/minority partitions, crash/restart; page-cache disks that lose unsynced writes on crash, write back in any order across keys, and can crash a server inside `Sync` with only part of its writes stored; panics reported as violations | `go/sim`, `go/cmd/dst` | DST arm + hidden grader |
 | Chaos harness: real goroutines and timers, same fault rates, durable disks | `go/realenv` | both arms |
 | History checker: client histories plus protocol events reported through `Env.Observe` | `go/history` | all |
 
@@ -37,7 +37,7 @@ The determinism linter (`go/tools/detlint`) is the same.
 
 Clean-code validation:
 
-- **Simulator:** 5,000 seeds pass (1.5M client operations, about 9 s on 8 cores).
+- **Simulator:** 10,000 seeds pass (3.0M client operations, about 16 s on 8 cores). Half of all crashes happen inside the victim's next `Sync` (if it syncs within 300 ms), so a run has 1–2 of them.
 - **Chaos harness:** passes under `-race`.
 - **Coverage, from one seed's trace:** 5 crashes, 3 partitions, 16 elections, 3 leader step-downs, 29 snapshots, 6 snapshot installs, about 180 drops and 260 partitioned messages.
 
@@ -47,15 +47,17 @@ The answer key is in [bugs/README.md](bugs/README.md); never show it to agents.
 
 | Bug | File | DST: failing seeds / 2000 | Chaos: failing runs / 10 |
 |---|---|---|---|
-| R1 | `raft/replicate.go` | 703 | 4 |
-| R2 | `server/server.go` | 167 | 1 |
-| R3 | `kvsm/kvsm.go` | 21 (first at 237) | 0 |
-| R4 | `raft/election.go` | 9 (first at 89) | 0 |
-| R5 | `raft/raft.go` | 17 (first at 30) | 0 |
+| R1 | `raft/replicate.go` | 689 | 4 |
+| R2 | `server/server.go` | 163 | 1 |
+| R3 | `kvsm/kvsm.go` | 15 (first at 16) | 0 |
+| R4 | `raft/election.go` | 16 (first at 14) | 0 |
+| R5 | `raft/raft.go` | 32 (first at 18) | 0 |
+| R6 | `raft/persist.go` | 12 (first at 126) | 0 (impossible: chaos disks are always durable) |
 
-The DST arm can find every bug within the default 1,000 seeds. The control
-arm's chaos test fails for R1 and sometimes R2, and essentially never for
-R3–R5.
+Measured with the current simulator (after the disk-model fix below). The DST
+arm can find every bug within the default 1,000 seeds. The control arm's
+chaos test fails for R1 and sometimes R2, essentially never for R3–R5, and
+can never fail for R6.
 
 ## Running
 
@@ -80,6 +82,7 @@ harness, and the grader overlays a pristine copy of it.
 - **Isolation:** first trials run in the Claude Code sandbox; 0 permission denials, 0 harness edits
 - **Order:** arms alternated within each bug, and flipped for the second repeat
 - **Total cost:** $8.73 at API prices (drawn from Max usage), about 52 minutes
+- **Simulator:** the version before the disk-model fix (in-order write-back, no crashes inside `Sync`); held-out grading used it too
 
 Per trial (wall and API time in seconds; "shown first" means the agent ran
 something that exhibited the bug before its first edit):
@@ -143,6 +146,26 @@ run was affected), and this pilot's rows were recomputed from the transcripts.
 
 ### Next iterations
 
-- **Fix the disk model and the code.** Let pending writes reach the durable store in any order (each write flushes on its own timer, `Sync` flushes all), confirm the clean code then fails, add the `Sync` to the clean `persistSnapshot`, and add this as bug R6: a bug only DST with a faithful disk model can catch.
+- **Fix the disk model and the code: done.** See below.
 - **Bugs that are hard to recognize by reading.** Every bug so far violates a rule found in the Raft paper or a well-known fix. Candidates: off-by-one in the snapshot/log boundary, a batching or flow-control bug, a ReadIndex race involving leadership transfer, a session-expiry interaction. The test is whether a control agent reading the code fails within budget.
 - **R1 and R2** were not run (chaos catches them, so they are the control arm's best case); run them to complete the matrix.
+- **Pilot 2 on R6.** The first bug the control arm's harness cannot reproduce at all. Four of twelve pilot-1 agents spotted it unprompted by reading the `Disk` contract, so reading may still win; the question is whether DST agents find it faster or more reliably.
+
+### Disk-model fix (2026-12-21)
+
+Making write-back unordered across keys was not enough on its own: the clean
+code still passed 5,000 seeds, because `persistSnapshot` writes both keys and
+syncs within one simulator event, so nothing is ever pending when a crash
+event runs. The dangerous moment on real hardware is a power loss *during*
+`fsync`, when the device has stored some writes and not others. The
+simulator now models that:
+
+- **Write-back:** each unsynced write reaches the durable store on its own random delay. A later write to the same key supersedes earlier ones; writes to different keys can land in either order.
+- **Crash inside `Sync`:** half of all crashes are deferred to the victim's next `Sync` (within 300 ms; otherwise it crashes normally). That `Sync` stores each pending write with probability ½, in order, then the server dies and its handler is unwound (a `crashSignal` panic absorbed by the event loop; other panics still count as violations).
+
+With that, the clean code failed on seed 126: server 0 crashed while syncing
+two writes, the compacted state was stored and the snapshot lost, and the
+restarted server panicked on the gap in its log. Adding `Sync` after the
+snapshot write fixed it (10,000 seeds pass), and removing it again is R6.
+The same seed replays to the same trace hash, and the existing determinism
+test still passes.

@@ -16,20 +16,34 @@ contradicts the code.
 | R3 | `kvsm/kvsm.go` | Sessions left out of snapshots | The dedup table isn't in the snapshot. A server restored from a snapshot re-applies a retried Put that others ignore, so the Put takes effect twice and replicas diverge | Snapshot and restore `sessions` with the data |
 | R4 | `raft/election.go` | Up-to-date check compares length only | `logUpToDate` compares only last index. A candidate with a longer but older-term log can win and overwrite committed entries | Compare last term first, then index (Raft §5.4.1) |
 | R5 | `raft/raft.go` | Leader counts an unsynced entry | `Propose` appends to the leader's log and counts the leader toward the majority without `persist()`. A crash loses the entry on the leader even though it was counted as committed | Persist before counting the leader's own copy |
+| R6 | `raft/persist.go` | Snapshot not synced before the state that refers to it | `persistSnapshot` writes the snapshot, then the compacted state, then syncs once. The disk keeps no order between keys, so a crash during that sync can store the state but not the snapshot; the restarted server's log starts after entries it no longer has (index panic or lost entries) | `Sync` after writing the snapshot, before `persist()` |
 
-## Measured detection (scaffold validation, 2026-12-21)
+R6 was the clean code until pilot 1: four trial agents added the missing
+`Sync` on their own. The simulator could not catch it then, because its disk
+flushed writes in order and a crash never happened inside `Sync`. Both were
+fixed (see the experiment README), the `Sync` was added to the clean code, and
+its removal became R6.
 
-DST = failing seeds out of 2,000 (seeds 0–1999). Chaos = failing runs out of
-10 × 6-second real-concurrency runs with the same fault rates. The clean code
-passes 5,000 DST seeds (1.5M client operations) and chaos runs under `-race`.
+## Measured detection (disk-model fix, 2026-12-21)
+
+DST = failing seeds out of 2,000 (seeds 0–1999), with the current simulator
+(unordered write-back, crashes inside `Sync`). Chaos = failing runs out of
+10 × 6-second real-concurrency runs with the same fault rates; its disks are
+always durable, so it cannot produce R6's crash at all. The clean code passes
+10,000 DST seeds (3.0M client operations) and the chaos test.
 
 | Bug | DST failing seeds | First failing seed | First violation | Chaos | Difficulty for DST |
 |---|---|---|---|---|---|
-| R1 | 703 | 0 | state-machine-safety | 4/10 | easy |
-| R2 | 167 | 6 | no-stale-read | 1/10 | medium |
-| R3 | 21 | 237 | exactly-once | 0/10 | hard |
-| R4 | 9 | 89 | state-machine-safety | 0/10 | hard |
-| R5 | 17 | 30 | state-machine-safety | 0/10 | hard |
+| R1 | 689 | 2 | state-machine-safety | 4/10 | easy |
+| R2 | 163 | 14 | no-stale-read | 1/10 | medium |
+| R3 | 15 | 16 | exactly-once | 0/10 | hard |
+| R4 | 16 | 14 | state-machine-safety | 0/10 | hard |
+| R5 | 32 | 18 | state-machine-safety | 0/10 | hard |
+| R6 | 12 | 126 | panic (log index out of range) | 0/10 (impossible) | hard |
+
+The scaffold-validation numbers for R1–R5 under the earlier simulator (used
+in pilot 1) were 703, 167, 21, 9 and 17 failing seeds; the fix changes every
+seed's schedule, so the counts moved but not their order of magnitude.
 
 Candidates tried and dropped because DST never caught them in 2,000 seeds:
 

@@ -42,13 +42,17 @@ func (r *Raft) persist() {
 	r.env.Disk().Sync()
 }
 
-// persistSnapshot writes the snapshot and then the state that refers to it.
+// persistSnapshot makes the snapshot durable and then writes the state that
+// refers to it. The Sync in between matters: the disk keeps no order between
+// keys, so without it a crash could store the compacted state but not the
+// snapshot that replaces the dropped entries.
 func (r *Raft) persistSnapshot() {
 	r.env.Disk().Write(keySnapshot, mustJSON(diskSnapshot{
 		Index: r.log.snapIndex,
 		Term:  r.log.snapTerm,
 		Data:  r.snapshot,
 	}))
+	r.env.Disk().Sync()
 	r.persist()
 }
 
