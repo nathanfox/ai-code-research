@@ -30,7 +30,7 @@ A key-value service on Raft. Every message, timer and disk write goes through
 |---|---|---|
 | Deterministic simulator: one goroutine, virtual time; seeded delays, drops, duplicates, majority/minority partitions, crash/restart; page-cache disks that lose unsynced writes on crash, write back in any order across keys, and can crash a server inside `Sync` with only part of its writes stored; rare long delays (5% of server-to-server messages held 0.1–3 s); half of crashes and partitions aimed at the current leader; panics reported as violations | `go/sim`, `go/cmd/dst` | DST arm + hidden grader |
 | Chaos harness: real goroutines and timers, same network and crash faults (including long delays and leader-aimed faults), durable disks | `go/realenv` | both arms |
-| History checker: client histories plus protocol events reported through `Env.Observe` | `go/history` | all |
+| History checker: client histories plus protocol events reported through `Env.Observe`; a liveness check (while a majority is up and connected, some operation completes in every 3 s window) | `go/history` | all |
 
 The simulator reuses dst-kv's SplitMix64 generator and page-cache disk model.
 The determinism linter (`go/tools/detlint`) is the same.
@@ -162,7 +162,8 @@ run was affected), and this pilot's rows were recomputed from the transcripts.
 - **Long message delays: done.** See "R7" below.
 - **Pilot 3 on R7: done.** See above.
 - **Both at once: done** (pilot 4). See above.
-- **Election-timer bug.** Add a liveness check to the history checker (a leader exists within some bound after faults stop), confirm it catches the missing timer reset, fix the clean code and plant it as R8.
+- **Election-timer bug: tried, not plantable.** See "Liveness check and R8" below.
+- **A fault schedule aimed at R8.** It needs exactly three servers up and connected, a deposed leader ahead of both others, and no new leader reaching it for seconds. A targeted nemesis (crash one server, cut off another, depose the leader with a delayed higher-term message) might reach it; random faults don't.
 - **Review prompt on the control arm**, and on the current code (where the two known out-of-model bugs are fixed), to see what else reading finds and what it costs without a simulator.
 - **Re-test the dropped bug candidates** (vote not persisted, Figure 8, follower commit) under leader-aimed faults.
 
@@ -197,6 +198,24 @@ Findings:
 - **The `demonstrated_before_fix` metric is not bug-specific.** It marked all three control trials as demonstrated, because their own tests failed before their first edit, but those tests exercised the round bug, not R6. Read it together with what the agent fixed.
 
 Takeaways: the two arms found complementary bugs. DST reliably finds what its fault model can produce and focuses the agent on it; reading finds what the model cannot produce, but costs more and is less reliable on the target. And this is the second time agents have found a fidelity gap in the simulator (pilot 1: disk ordering; pilot 2: bounded delays).
+
+### Liveness check and R8 (2026-12-21)
+
+Pilot 4 agents found that a deposed leader never re-arms its election timer.
+The plan was to add a liveness check, confirm it catches that, fix the clean
+code and plant the reversal as R8. The check works; R8 doesn't.
+
+- **The check:** "after faults stop" is the wrong property, since with all five servers up the other four can always elect a leader without the deposed one. So the check is about partial failure: the harness reports when a majority of servers is up and on the same side of any partition (`History.QuorumAvailable`), and in every stretch of `LivenessWindowMs` (default 3,000 ms) inside such a span, some client operation must complete. It lives in the shared checker and runs after the safety checks, in both the simulator and the chaos harness.
+- **Sound at 3 s:** the clean code passes 20,000 seeds and 10 chaos runs (plus 3 under `-race`). It draws no random numbers, so every seed's trace is unchanged (same trace hashes as before); R1–R7 counts are unchanged except that it also catches 4 more R1 seeds and 1 more R5 seed (1,069 and 59 of 2,000).
+- **Shorter windows are not sound:** at 500 ms about 96% of seeds fail, at 1,000 ms about 20%, at 2,000 ms 0.5%, for buggy and fixed code alike: ordinary elections, drops and long delays leave gaps that long.
+- **The timer bug can't be told apart:** with the bug and with the fix (one `resetElectionTimer()` in `stepDown`), the failure counts match at every window length, and at 3 s both pass 20,000 seeds; across 10,000 seeds at 2.5 s, the only seed that differed failed with the fix, not the bug. The outage needs exactly three servers up and connected, the deposed leader's log ahead of both others, and no new leader reaching it, and the random faults change before that lasts.
+
+So R8 was not planted, and the clean code keeps the timer bug (fixing it would
+change every seed's schedule, since `resetElectionTimer` draws a random
+number, for a bug nothing can detect). It is listed in the answer key as a
+known latent bug. This is the first bug found by reading that DST with this
+fault model cannot reach, even after adding a check for the property it
+breaks.
 
 ### Pilot 4: DST with a review prompt, pilot-2 setup (2026-12-21)
 

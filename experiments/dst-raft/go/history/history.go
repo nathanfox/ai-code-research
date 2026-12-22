@@ -63,7 +63,14 @@ type History struct {
 	applied       map[uint64]appliedCommand // log index -> first command seen applied there
 	conflict      *Violation
 	appliedEvents int
+
+	// Liveness (see ConfigureLiveness): spans in which a majority of servers
+	// was up and could reach each other.
+	liveWindow, liveUntil int64
+	spans                 []span
 }
+
+type span struct{ from, to int64 } // to < 0: still open
 
 type appliedCommand struct {
 	server  int
@@ -160,6 +167,73 @@ func (h *History) Stats() Stats {
 	return s
 }
 
+// ConfigureLiveness enables the liveness check: while a majority of servers
+// is up and connected, some operation must complete in every stretch of
+// window time units, up to until (the end of the workload). A window of 0
+// disables it.
+func (h *History) ConfigureLiveness(window, until int64) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	h.liveWindow, h.liveUntil = window, until
+}
+
+// QuorumAvailable records whether, from time t on, a majority of servers is
+// up and can reach each other. Harnesses call it whenever that may change.
+func (h *History) QuorumAvailable(t int64, available bool) {
+	h.mu.Lock()
+	defer h.mu.Unlock()
+	open := len(h.spans) > 0 && h.spans[len(h.spans)-1].to < 0
+	switch {
+	case available && !open:
+		h.spans = append(h.spans, span{from: t, to: -1})
+	case !available && open:
+		h.spans[len(h.spans)-1].to = t
+	}
+}
+
+// checkLiveness finds a stretch of window time, inside a span where a
+// majority was available, in which no operation completed.
+func (h *History) checkLiveness(ops []Op) *Violation {
+	h.mu.Lock()
+	window, until, spans := h.liveWindow, h.liveUntil, slices.Clone(h.spans)
+	h.mu.Unlock()
+	if window <= 0 {
+		return nil
+	}
+	var done []int64
+	for _, op := range ops {
+		if op.Status == OK {
+			done = append(done, op.End)
+		}
+	}
+	slices.Sort(done)
+	for _, sp := range spans {
+		to := sp.to
+		if to < 0 || to > until {
+			to = until
+		}
+		last := sp.from
+		for _, t := range append(done, to) {
+			if t <= last {
+				continue
+			}
+			if t > to {
+				t = to
+			}
+			if t-last > window {
+				return &Violation{Invariant: "liveness",
+					Detail: fmt.Sprintf("a majority of servers was up and connected from %d to %d, but no operation completed between %d and %d",
+						sp.from, to, last, last+window)}
+			}
+			last = t
+			if t == to {
+				break
+			}
+		}
+	}
+	return nil
+}
+
 // Violation describes a broken invariant.
 type Violation struct {
 	Invariant string
@@ -193,6 +267,10 @@ func (v *Violation) String() string {
 //	valid-read        a get returns a value some client actually wrote (or nothing, at version 0)
 //	exactly-once      each put takes effect at one version: its value never shows up at two versions
 //	unique-version    one version holds one value
+//
+// Liveness (only if ConfigureLiveness was called), checked after safety:
+//
+//	liveness          while a majority is up and connected, some operation completes in every window
 func (h *History) Check() *Violation {
 	h.mu.Lock()
 	conflict := h.conflict
@@ -221,7 +299,7 @@ func (h *History) Check() *Violation {
 			return v
 		}
 	}
-	return nil
+	return h.checkLiveness(ops)
 }
 
 func checkKey(ops []Op) *Violation {

@@ -67,6 +67,11 @@ type Config struct {
 	SyncCrashProb   float64
 	SyncCrashWaitMs int64
 
+	// LivenessWindowMs: while a majority of servers is up and connected,
+	// some client operation must complete in every window of this length
+	// (0 disables the check).
+	LivenessWindowMs int64
+
 	TraceLimit int // trace lines kept for reports (0 = keep all)
 }
 
@@ -95,6 +100,7 @@ func DefaultConfig() Config {
 		LeaderPartitionProb: 0.5,
 		SyncCrashProb:       0.5,
 		SyncCrashWaitMs:     300,
+		LivenessWindowMs:    3000,
 		TraceLimit:          600,
 	}
 }
@@ -208,7 +214,23 @@ func newSim(seed uint64, cfg Config) *Sim {
 	}
 	s.after(s.rng.Range(cfg.CrashGapMs[0], cfg.CrashGapMs[1]), s.crashRandomServer)
 	s.after(s.rng.Range(cfg.PartitionGapMs[0], cfg.PartitionGapMs[1]), s.startPartition)
+	s.hist.ConfigureLiveness(cfg.LivenessWindowMs, cfg.DurationMs)
+	s.updateAvailability()
 	return s
+}
+
+// updateAvailability tells the checker whether a majority of servers is up
+// and on the same side of any partition. Call it after every crash, restart,
+// partition and heal.
+func (s *Sim) updateAvailability() {
+	up := map[int]int{}
+	for i, ss := range s.servers {
+		if ss.up {
+			up[s.side[i]]++
+		}
+	}
+	quorum := len(s.servers)/2 + 1
+	s.hist.QuorumAvailable(s.now, up[0] >= quorum || up[1] >= quorum)
 }
 
 // run executes events until the queue drains. A panic inside a server is
@@ -315,8 +337,10 @@ func (s *Sim) crash(ss *serverState, how string) {
 	ss.srv = nil
 	lost := ss.disk.crash()
 	s.tracef("CRASH server %d%s, lost %d unsynced disk writes", ss.id, how, lost)
+	s.updateAvailability()
 	s.after(s.rng.Range(s.cfg.DownMs[0], s.cfg.DownMs[1]), func() {
 		ss.up = true
+		s.updateAvailability()
 		s.startServer(ss)
 		s.tracef("RESTART server %d", ss.id)
 		s.after(s.rng.Range(s.cfg.CrashGapMs[0], s.cfg.CrashGapMs[1]), s.crashRandomServer)
@@ -343,11 +367,13 @@ func (s *Sim) startPartition() {
 		}
 	}
 	s.tracef("PARTITION servers %v cut off from the rest", minority)
+	s.updateAvailability()
 	s.after(s.rng.Range(s.cfg.PartitionMs[0], s.cfg.PartitionMs[1]), func() {
 		s.tracef("HEAL partition")
 		for i := range s.side {
 			s.side[i] = 0
 		}
+		s.updateAvailability()
 		s.after(s.rng.Range(s.cfg.PartitionGapMs[0], s.cfg.PartitionGapMs[1]), s.startPartition)
 	})
 }

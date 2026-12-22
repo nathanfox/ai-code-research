@@ -46,6 +46,7 @@ type Config struct {
 	LongDelay           [2]time.Duration
 	LeaderCrashProb     float64
 	LeaderPartitionProb float64
+	LivenessWindow      time.Duration // 0 disables the liveness check
 }
 
 func DefaultConfig() Config {
@@ -71,6 +72,7 @@ func DefaultConfig() Config {
 		LongDelay:           [2]time.Duration{100 * ms, 3000 * ms},
 		LeaderCrashProb:     0.5,
 		LeaderPartitionProb: 0.5,
+		LivenessWindow:      3 * time.Second,
 	}
 }
 
@@ -88,6 +90,8 @@ func Run(cfg Config) *history.History {
 	for i := 0; i < cfg.Servers; i++ {
 		c.startServer(i)
 	}
+	c.hist.ConfigureLiveness(cfg.LivenessWindow.Microseconds(), cfg.Duration.Microseconds())
+	c.updateAvailability()
 	ctx, cancel := context.WithTimeout(context.Background(), cfg.Duration)
 	defer cancel()
 
@@ -270,8 +274,10 @@ func (c *cluster) crashLoop(ctx context.Context) {
 			c.mu.Unlock()
 		}
 		c.stopServer(id)
+		c.updateAvailability()
 		ok := sleepCtx(ctx, c.randRange(c.cfg.Down[0], c.cfg.Down[1]))
 		c.startServer(id)
+		c.updateAvailability()
 		if !ok {
 			return
 		}
@@ -296,16 +302,33 @@ func (c *cluster) partitionLoop(ctx context.Context) {
 			}
 		}
 		c.mu.Unlock()
+		c.updateAvailability()
 		ok := sleepCtx(ctx, c.randRange(c.cfg.PartitionLength[0], c.cfg.PartitionLength[1]))
 		c.mu.Lock()
 		for i := range c.side {
 			c.side[i] = 0
 		}
 		c.mu.Unlock()
+		c.updateAvailability()
 		if !ok {
 			return
 		}
 	}
+}
+
+// updateAvailability tells the checker whether a majority of servers is up
+// and on the same side of any partition.
+func (c *cluster) updateAvailability() {
+	c.mu.Lock()
+	up := map[int]int{}
+	for i, inc := range c.servers {
+		if inc != nil {
+			up[c.side[i]]++
+		}
+	}
+	c.mu.Unlock()
+	quorum := c.cfg.Servers/2 + 1
+	c.hist.QuorumAvailable(c.micros(), up[0] >= quorum || up[1] >= quorum)
 }
 
 // ---- env ----

@@ -75,3 +75,7 @@ Candidates tried and dropped because DST never caught them in 2,000 seeds:
 
 All three are real bugs. They need more targeted fault schedules to surface.
 They were tried before leader-aimed faults existed; worth re-testing.
+
+A fourth, still present in the clean code and deliberately not planted:
+
+- **Election timer not re-armed when a leader steps down (R8 candidate):** `stepDown` doesn't call `resetElectionTimer`, and leaders don't keep one, so a deposed leader has no timer until it hears from a new leader or grants a vote. Found by two pilot-4 agents. It can block elections only if the deposed leader's vote is needed (exactly three servers up and connected), its log is ahead of both others, and no new leader reaches it, and faults change before that lasts. With the liveness check at a 3 s window, the buggy and the fixed code both pass 20,000 seeds; at shorter windows both fail equally often from ordinary slow periods (500 ms: 959 vs 958 of 1,000; 2,000 ms: 5 vs 6). DST with this fault model cannot tell them apart.
