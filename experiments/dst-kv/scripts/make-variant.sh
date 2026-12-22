@@ -26,6 +26,14 @@ rsync -a --exclude bin --exclude obj --exclude .vs --exclude TestResults "$src/"
 
 if [ "$bug" != clean ]; then
   patch -s -p1 -d "$out" < "$root/bugs/$lang/$bug.patch"
+  # patch keeps a backup (<file>.orig, the unpatched clean code) when a hunk
+  # applies at an offset or with fuzz; left in the workspace it hands the
+  # agent the answer (it happened in dst-raft pilot 6).
+  if [ -n "$(find "$out" -name '*.rej' -print -quit)" ]; then
+    echo "make-variant: $bug.patch did not apply cleanly (.rej files in $out)" >&2
+    exit 1
+  fi
+  find "$out" -name '*.orig' -delete
 fi
 
 if [ "$arm" = control ]; then

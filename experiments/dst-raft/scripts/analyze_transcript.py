@@ -86,8 +86,10 @@ def classify_command(lang, cmd):
 
 
 def counts_as_evidence(name, inp):
-    """Only program output counts. Reading source or docs (which mention the
-    invariant names) does not."""
+    """Only program output counts. Reading docs (which mention the invariant
+    names in prose) does not. Reading source is fine: evidence_in skips lines
+    that look like source, and agents often print a saved test log together
+    with source files (`cat $TMPDIR/out.txt server/server.go`)."""
     if name != "Bash":
         return False
     cmd = inp.get("command", "")
@@ -95,7 +97,7 @@ def counts_as_evidence(name, inp):
     # command line also names a source file (e.g. gofmt -w x_test.go && go test).
     if re.search(r"\b(go (test|run)|dotnet (test|run))\b", cmd):
         return True
-    if re.search(r"\.(go|cs|md|csproj|py)\b", cmd):
+    if re.search(r"\.(md|csproj|py)\b", cmd):
         return False
     if re.search(r"\b(grep|rg)\b[^|;&]*\s-[a-zA-Z]*[rR]", cmd):
         return False  # recursive grep over the source tree

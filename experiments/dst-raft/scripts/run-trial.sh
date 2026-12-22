@@ -70,9 +70,13 @@ python3 "$root/scripts/evaluate.py" "$lang" "$work" > "$dir/eval.json" || true
 final="$root/results/runs/$id"
 mv "$dir" "$final"
 
-python3 -I - "$final" "$lang" "$bug" "$arm" "$wall" "$agent_exit" "${TASK_TEMPLATE:-standard}" "${MODEL:-default}" >> "$root/results/results.jsonl" <<'PYEOF'
+# Wall time includes any time the machine slept (it pauses everything); record
+# it so wall times can be compared awake. null if the power log is unavailable.
+asleep=$(python3 "$root/scripts/asleep.py" "$id" "$wall" 2>/dev/null || echo null)
+
+python3 -I - "$final" "$lang" "$bug" "$arm" "$wall" "$agent_exit" "${TASK_TEMPLATE:-standard}" "${MODEL:-default}" "$asleep" >> "$root/results/results.jsonl" <<'PYEOF'
 import json, os, sys
-d, lang, bug, arm, wall, agent_exit, prompt, model = sys.argv[1:]
+d, lang, bug, arm, wall, agent_exit, prompt, model, asleep = sys.argv[1:]
 def load(p):
     try:
         return json.load(open(p))
@@ -93,7 +97,7 @@ print(json.dumps({
     "run": d, "lang": lang, "bug": bug, "arm": arm, "prompt": prompt, "model": model,
     "source_rev": os.environ.get("SOURCE_REV"),
     "sandboxed": True,
-    "agent_exit": int(agent_exit), "wall_s": int(wall),
+    "agent_exit": int(agent_exit), "wall_s": int(wall), "asleep_s": json.loads(asleep or "null"),
     "cost_usd": agent.get("total_cost_usd"),
     "turns": sum(e.get("num_turns") or 0 for e in segments) or None,
     "duration_ms": sum(e.get("duration_ms") or 0 for e in segments) or None,

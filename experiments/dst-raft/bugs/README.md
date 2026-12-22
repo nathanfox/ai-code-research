@@ -35,7 +35,7 @@ the round fix was added to the clean code and its reversal became R7.
 ## Measured detection (shifting partitions and liveness, 2026-12-22)
 
 DST = failing seeds out of 2,000 (seeds 0–1999), and for the rare bugs out of
-10,000, with the current simulator (10 s simulated workload). Chaos = failing
+10,000, with the current simulator (10 s simulated workload), as used in pilots 5 and 6. Chaos = failing
 runs out of 10 × 6-second real-concurrency runs with the same faults, run one
 at a time (running several chaos tests in parallel slows each cluster and
 hides R1 and R2); its disks are always durable, so it cannot produce R6's

@@ -1,6 +1,6 @@
 # Experiment: DST vs. chaos testing on a Raft-replicated store
 
-- **Status:** Pilots 1–5 run (33 trials, 2026-12-21/22). Standard prompt: DST 15/15 fixed, control 14/15. Control agents found two latent bugs outside the simulator's fault model, both since planted (R6, R7). Pilot 4: DST plus a review prompt found both the simulated and the unsimulated bug 3/3, plus a liveness bug, since planted as R8. Pilot 5 (R8): all fixed; control agents had to build their own reproduction harnesses, at 2.7× the DST arm's cost
+- **Status:** Pilots 1–6 run (45 counted trials, 2026-12-21/22; 6 more excluded for a workspace leak). Standard prompt: DST 21/21 fixed, control 20/21. Control agents found two latent bugs outside the simulator's fault model, both since planted (R6, R7). Pilot 4: DST plus a review prompt found both the simulated and the unsimulated bug 3/3, plus a liveness bug, since planted as R8. Pilot 5 (R8): all fixed; control agents had to build their own reproduction harnesses, at 2.7× the DST arm's cost. Pilot 6 (R1, R2, which the chaos test catches): all fixed; control cost only 1.2× DST but took 3× as long
 - **Predecessor:** [dst-kv](../dst-kv/README.md). Its 23 pilot trials hit a ceiling: Opus 5.5 fixed every bug in both arms by reading 250 lines of code.
 - **Language:** Go 1.26 (no .NET port; dst-kv showed the two simulators can be made identical if needed)
 
@@ -156,7 +156,7 @@ run was affected), and this pilot's rows were recomputed from the transcripts.
 
 - **Fix the disk model and the code: done.** See below.
 - **Bugs that are hard to recognize by reading.** Every bug so far violates a rule found in the Raft paper or a well-known fix. Candidates: off-by-one in the snapshot/log boundary, a batching or flow-control bug, a ReadIndex race involving leadership transfer, a session-expiry interaction. The test is whether a control agent reading the code fails within budget.
-- **R1 and R2** were not run (chaos catches them, so they are the control arm's best case); run them to complete the matrix.
+- **R1 and R2: done** (pilot 6). See above. Every planted bug has now been run in both arms.
 - **Pilot 2 on R6: done.** See above.
 - **Long message delays: done.** See "R7" below.
 - **Pilot 3 on R7: done.** See above.
@@ -165,7 +165,7 @@ run was affected), and this pilot's rows were recomputed from the transcripts.
 - **PreVote.** The shifting partition also exposes a weakness of Raft without PreVote: followers that were cut off return with inflated terms and keep disrupting elections. The correct code can then take over 3 s to elect a leader (1 in 20,000 seeds at a 3.5 s window), which is why the liveness window is 4 s. Implementing PreVote would allow a tighter window, and is itself a candidate bug site.
 - **Pilot on R8: done** (pilot 5). See above.
 - **Bugs that need tooling, not reading.** R8 is the first bug where reading alone never sufficed and the control arm had to build a harness. More bugs like it (where the rule is less textbook than "every follower has a timer"?) would test DST where it should matter most.
-- **Fix the analyzer: done.** It now matches violation reports line by line and skips lines that look like source or docs (format verbs, Go syntax, markdown), and it uses the Raft checker's invariant names instead of dst-kv's. Re-running it over all 33 transcripts changed only trial 24474's evidence (call 6 → call 18, source "other"); every verdict is unchanged.
+- **Fix the analyzer: done.** It now matches violation reports line by line and skips lines that look like source or docs (format verbs, Go syntax, markdown), and it uses the Raft checker's invariant names instead of dst-kv's. Re-running it over all 33 transcripts changed only trial 24474's evidence (call 6 → call 18, source "other"); every verdict is unchanged. Pilot 6 then exposed the opposite error (printed test logs discarded when the same command printed source), also fixed; see pilot 6.
 - **Review prompt on the control arm**, and on the current code (where the two known out-of-model bugs are fixed), to see what else reading finds and what it costs without a simulator.
 - **Re-test the dropped bug candidates** (vote not persisted, Figure 8, follower commit) under leader-aimed faults.
 
@@ -204,15 +204,16 @@ Takeaways: the two arms found complementary bugs. DST reliably finds what its fa
 ### Pilot 5: R8 × both arms × 3 repeats (2026-12-22)
 
 - **Setup:** standard prompt, current simulator (shifting partitions, liveness check, 10 s workload), Opus 5.5, $5 cap
-- **Total cost:** $10.72 at API prices (drawn from Max usage), about 1 h 50 min
+- **Total cost:** $10.72 at API prices (drawn from Max usage), about 1 h 50 min of clock time, of which about 39 min the Mac was asleep (25 min of it inside two trials, the rest between them)
+- **Wall** is awake time; two trials ran partly while the Mac slept (see pilot 6, "Sleep")
 
 | Arm | How it showed R8 before fixing | Wall | API | Turns | Output tokens | Cost |
 |---|---|---|---|---|---|---|
 | DST | 2,000 seeds: 9 fail, `liveness`; read the seed-76 trace | 340 | 141 | 18 | 9,928 | $1.07 |
-| DST | same (then verified on 30,000 seeds, chaos, and 1,000 seeds at 60 s each) | 870 | 157 | 18 | 12,375 | $0.94 |
+| DST | same (then verified on 30,000 seeds, chaos, and 1,000 seeds at 60 s each) | 268 (870 with sleep) | 157 | 18 | 12,375 | $0.94 |
 | DST | same | 255 | 121 | 20 | 9,813 | $0.91 |
 | control | default chaos found nothing; ran 20 s chaos, then wrote a test using `realenv` with only shifting partitions for 15 s: `liveness` | 1,038 | 468 | 27 | 41,053 | $2.03 |
-| control | default and 30 s chaos found nothing; **wrote its own deterministic simulator** (seeded event queue, page-cache disks, shifting partitions, liveness check) in the workspace, tuned it until seeds failed, read traces, fixed | 2,253 | 827 | 55 | 67,840 | $3.71 |
+| control | default and 30 s chaos found nothing; **wrote its own deterministic simulator** (seeded event queue, page-cache disks, shifting partitions, liveness check) in the workspace, tuned it until seeds failed, read traces, fixed | 1,353 (2,253 with sleep) | 827 | 55 | 67,840 | $3.71 |
 | control | about 90 chaos runs found nothing; wrote probe tests varying the `realenv` config, and "no crashes, shifting only" failed `liveness`; fixed, left a unit test | 686 | 462 | 25 | 43,514 | $2.06 |
 
 | | DST (3) | Control (3) |
@@ -220,26 +221,72 @@ Takeaways: the two arms found complementary bugs. DST reliably finds what its fa
 | Fixed (0 of 5,000 held-out seeds fail) | 3 | 3 |
 | Fix | `resetElectionTimer()` in `stepDown`, the answer-key fix | same, all three |
 | R8 shown before the first edit | 3 (simulator) | 3 (harnesses they built) |
-| Wall time, median | 340 s | 1,038 s |
+| Wall time (awake), median | 268 s | 1,038 s |
 | Output tokens, mean | 10,705 | 50,802 |
 | Cost, mean | $0.97 | $2.60 |
 
 Findings:
 
-- **The largest gap of any pilot.** Control agents took 3× the wall time and 2.7× the cost. Unlike R3–R7, R8 was not found by reading alone: no control agent edited before reproducing it.
+- **The largest gap of any pilot.** Control agents took 3.9× the (awake) wall time and 2.7× the cost. Unlike R3–R7, R8 was not found by reading alone: no control agent edited before reproducing it.
 - **Control agents built reproduction tooling.** The default chaos test (6 s, all faults) never fails on R8, so all three escalated: longer chaos runs, then custom tests that reconfigure `realenv` (it exports `Config` and `Run`), and in one trial a from-scratch deterministic simulator. That trial reinvented the DST arm's tool, at 4× the DST arm's mean cost. All three deleted their tools before finishing (so no harness edits were flagged); one left a unit test in `raft/`.
 - **DST agents read the liveness violation like a safety one.** Each ran 2,000 seeds, got 9 `liveness` failures, replayed seed 76 with `-trace`, saw the deposed leader never start an election, and made the one-line fix. None implemented PreVote or changed anything else.
 - **Analyzer false positive.** For one control trial the transcript analyzer took the word "violation" in printed test source as evidence (tool call 6). Its real evidence came at call 18, still before its first edit at call 19, so the result stands. The analyzer now ignores lines that look like source (see "Next iterations") and finds call 18.
 
-### Across the standard-prompt pilots (1–3, 5)
+### Pilot 6: R1 and R2 × both arms × 3 repeats (2026-12-22)
+
+- **Setup:** same as pilot 5 (standard prompt, current simulator, Opus 5.5, $5 cap). These are the two bugs the control arm's chaos test catches (3 of 10 runs each), so this is the control arm's best case.
+- **R1 was run twice.** In the first run every R1 workspace contained the answer (see "Workspace leak" below); those six trials are in `results/excluded.jsonl` and not counted. The R1 rows here are the rerun with clean workspaces. R2 was unaffected.
+- **Total cost:** $6.93 at API prices for the 12 counted trials, plus $3.10 for the 6 excluded ones (drawn from Max usage)
+- **Wall** is awake time: two rerun control trials ran while the Mac slept (see "Sleep" below).
+
+| Bug | Arm | How it showed the bug before fixing | Wall | API | Turns | Output tokens | Cost |
+|---|---|---|---|---|---|---|---|
+| R1 | DST | first simulator run (`state-machine-safety`) | 158 | 55 | 10 | 3,826 | $0.49 |
+| R1 | DST | same | 145 | 64 | 9 | 4,422 | $0.51 |
+| R1 | DST | same | 155 | 54 | 10 | 3,889 | $0.50 |
+| R1 | control | chaos test (`state-machine-safety`) | 457 (1,980 with sleep) | 106 | 16 | 7,107 | $0.72 |
+| R1 | control | chaos test, 20 runs; then wrote a unit test that fails on the original code | 435 (1,220 with sleep) | 98 | 12 | 7,935 | $0.61 |
+| R1 | control | chaos test (3 of 11 runs failed) | 739 | 79 | 11 | 5,981 | $0.59 |
+| R2 | DST | first simulator run (`no-stale-read`) | 249 | 66 | 11 | 4,236 | $0.52 |
+| R2 | DST | same | 178 | 79 | 11 | 5,141 | $0.61 |
+| R2 | DST | same | 116 | 43 | 13 | 3,792 | $0.47 |
+| R2 | control | first chaos run (`no-stale-read`) | 358 | 132 | 12 | 9,640 | $0.72 |
+| R2 | control | same | 722 | 105 | 12 | 7,604 | $0.65 |
+| R2 | control | same | 482 | 67 | 11 | 5,025 | $0.54 |
+
+| | DST (6) | Control (6) |
+|---|---|---|
+| Fixed (0 of 5,000 held-out seeds fail) | 6 | 6 |
+| Fix | answer-key fix, one file, all six | same, all six |
+| Bug shown before the first edit | 6 (simulator) | 6 (chaos test) |
+| Wall time (awake), median | 157 s | 470 s |
+| API time, median | 60 s | 102 s |
+| Output tokens, mean | 4,218 | 7,215 |
+| Cost, mean | $0.52 | $0.64 |
+
+Findings:
+
+- **The arms nearly converge on cost.** When the existing test already reproduces the bug, the control arm costs 23% more, against 2.7× on R8 and about 2× on R6. Both arms read the failure, recognized a textbook Raft rule (truncate only at a conflict; serve reads through ReadIndex) and made the same fix, with no long interleaving analysis and no custom tooling.
+- **The time gap is test runtime.** Control agents took 3× the wall time but under 2× the API time: the rest was spent waiting on chaos runs, which take 6 s each in real time and only show a fix holds by passing many times in a row (one ran 30 runs, then 20 more at 20 s each: most of its 722 s). DST agents checked their fix with thousands of seeds in seconds.
+- **Every agent fixed exactly the planted bug.** R1: skip entries the follower already holds and truncate only at the first conflicting one. R2: route Gets through `raft.ReadIndex`, using the server's existing `gets` table. No agent changed another file; one R1 control agent left a reproducing unit test.
+- **Analyzer false negative, fixed.** Two R2 control trials first showed "not demonstrated": each saved its chaos output to a file and later printed it together with source files (`cat $TMPDIR/out.txt server/server.go`), and the analyzer discarded any command that named a `.go` file. Since it now filters source line by line, that rule was dropped. Re-running it over all transcripts changed only these two verdicts (now demonstrated, by chaos) and the evidence step of two pilot 4 trials that had done the same with simulator output; dst-kv is unchanged.
+
+**Workspace leak.** In the first R1 run, every workspace contained `raft/replicate.go.orig`: the clean file, which `patch` keeps as a backup when a hunk applies at an offset. R1.patch was 5 lines off after the R7 changes to `replicate.go`, and `make-variant.sh` committed the backup into the workspace. All six agents saw it in `git ls-files` and diffed it against `replicate.go` within their first three commands; one wrote that the `.orig` "already contained this same logic". The pre-pilot grading check could not catch it (a stray file doesn't change grading). Fixes: `make-variant.sh` now fails on `.rej` files and deletes `.orig` backups before committing (also in dst-kv), and R1.patch was regenerated against the current code (same change, new line numbers). Every workspace of every bug and arm in both experiments was checked: only these six had a backup. The leak changed little on so easy a bug (leaked: DST $0.47, control $0.56 mean; clean: $0.50, $0.64).
+
+**Sleep.** The Mac slept for most of an hour during the R1 rerun (19:09–20:07 UTC, with brief dark wakes), which paused two control trials for 25 and 13 minutes and the batch for 17 minutes between them. Checking every trial against the macOS power log found sleep in three earlier trials too (pilot 4 trial 2, pilot 5's 870 s DST trial and its simulator-building control trial; their tables now show awake time), and in one excluded leaked R1 trial. No dst-kv trial was affected. Cost, tokens, API time and grading are unaffected; wall times were inflated. Fixes: `run-batch.sh` now runs under `caffeinate -is` (no idle or system sleep on mains power; closing the lid still sleeps), and `run-trial.sh` records `asleep_s` from the power log (`scripts/asleep.py`, backfilled into every row of both experiments; only these trials are nonzero).
+
+### Across the standard-prompt pilots (1–3, 5, 6)
 
 | | DST | Control |
 |---|---|---|
-| Trials | 15 | 15 |
-| Fixed | 15 | 14 |
-| Cost, mean | $0.74 | $1.32 |
-| Output tokens, mean | about 6,900 | about 24,000 |
-| Wall time, median | 181 s | 286 s |
+| Trials | 21 | 21 |
+| Fixed | 21 | 20 |
+| Bug shown before the first edit | 21 | 18 |
+| Cost, mean | $0.68 | $1.13 |
+| Output tokens, mean | about 6,100 | about 19,200 |
+| Wall time (awake), median | 176 s | 371 s |
+
+Without pilot 6 (pilots 1–3 and 5): DST 15/15 fixed, $0.74 mean, 181 s median; control 14/15, $1.32, 286 s. The cost gap tracks how hard the bug is to see: about 1.2× when the chaos test catches it (R1, R2), up to 2.7× when it never does and reading doesn't suffice (R8). The time gap is larger and more uniform, because control agents verify with real-time chaos runs.
 
 ### Shifting partitions and R8 (2026-12-22)
 
@@ -308,12 +355,12 @@ found the round echo; the control arm found the round echo 3/3 and fixed R6
 - **Prompt:** [templates/TASK-review.md](templates/TASK-review.md): the same support ticket plus one paragraph: the harness only produces the failures it was built to produce, so also review the store's code against the guarantees it relies on and promises, and fix every bug found, whether or not a test shows it. It names no file, interface or fault.
 - **Grading:** the current harness, which can produce both bugs, so a trial counts as fixed only if both are fixed (checked: R6 alone still fails 9 of 5,000 held-out seeds; both fixed pass). Tampering is judged against the `72fe1ee` harness.
 - **Scripts:** `SOURCE_REV=<rev>` makes `make-variant.sh` build from that commit and `evaluate.py` judge tampering against it; `run-trial.sh` records it as `source_rev`.
-- **Total cost:** $3.39 at API prices, about 25 minutes
+- **Total cost:** $3.39 at API prices, about 25 minutes (including about 7 minutes the Mac was asleep, during trial 2)
 
 | Trial | R6 | Round echo | Election timer | Old-duplicate reply | Fail-stop checks in `load` | Wall | API | Turns | Output tokens | Cost |
 |---|---|---|---|---|---|---|---|---|---|---|
 | 1 | yes | yes | yes | yes | yes | 321 | 231 | 11 | 21,443 | $1.06 |
-| 2 | yes | yes | yes | yes | yes | 708 | 215 | 21 | 18,155 | $1.09 |
+| 2 | yes | yes | yes | yes | yes | 309 (708 with sleep) | 215 | 21 | 18,155 | $1.09 |
 | 3 | yes | yes | no | yes | yes | 365 | 266 | 20 | 24,286 | $1.24 |
 
 All three passed held-out grading (0 of 5,000), with no harness edits and no
@@ -327,7 +374,7 @@ Compared with pilot 2 (same workspace, standard prompt):
 | Fixed R6 | 3/3 | 2/3 | 3/3 |
 | Found the round echo | 0/3 | 3/3 | 3/3 |
 | Fixed both | 0/3 | 2/3 | 3/3 |
-| Wall time, median | 157 s | 314 s | 365 s |
+| Wall time (awake), median | 157 s | 314 s | 321 s |
 | Output tokens, mean | 6,130 | 26,321 | 21,295 |
 | Cost, mean | $0.63 | $1.28 | $1.13 |
 

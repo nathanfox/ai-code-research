@@ -12,6 +12,13 @@
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 
+# Keep the Mac awake for the whole batch: sleep pauses agents and real-time
+# chaos tests and inflates wall times (it happened in dst-raft pilots 4-6).
+# -i: no idle sleep; -s: no system sleep on mains power. Closing the lid still sleeps.
+if [ -z "${BATCH_CAFFEINATED:-}" ] && command -v caffeinate >/dev/null 2>&1; then
+  BATCH_CAFFEINATED=1 exec caffeinate -is "$0" "$@"
+fi
+
 n=0
 for spec in "$@"; do
   IFS=: read -r lang bug arm <<<"$spec"

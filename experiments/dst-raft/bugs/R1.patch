@@ -1,6 +1,6 @@
 --- a/raft/replicate.go
 +++ b/raft/replicate.go
-@@ -60,23 +60,11 @@
+@@ -65,23 +65,11 @@
  		return
  	}
  

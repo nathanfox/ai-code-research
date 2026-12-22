@@ -37,6 +37,14 @@ fi
 
 if [ "$bug" != clean ]; then
   patch_src | patch -s -p1 -d "$out"
+  # patch keeps a backup (<file>.orig, the unpatched clean code) when a hunk
+  # applies at an offset or with fuzz. Left in the workspace, it hands the
+  # agent the answer: in pilot 6 every R1 agent diffed replicate.go.orig.
+  if [ -n "$(find "$out" -name '*.rej' -print -quit)" ]; then
+    echo "make-variant: $bug.patch did not apply cleanly (.rej files in $out)" >&2
+    exit 1
+  fi
+  find "$out" -name '*.orig' -delete
 fi
 
 if [ "$arm" = control ]; then
