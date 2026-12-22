@@ -165,7 +165,7 @@ run was affected), and this pilot's rows were recomputed from the transcripts.
 - **PreVote.** The shifting partition also exposes a weakness of Raft without PreVote: followers that were cut off return with inflated terms and keep disrupting elections. The correct code can then take over 3 s to elect a leader (1 in 20,000 seeds at a 3.5 s window), which is why the liveness window is 4 s. Implementing PreVote would allow a tighter window, and is itself a candidate bug site.
 - **Pilot on R8: done** (pilot 5). See above.
 - **Bugs that need tooling, not reading.** R8 is the first bug where reading alone never sufficed and the control arm had to build a harness. More bugs like it (where the rule is less textbook than "every follower has a timer"?) would test DST where it should matter most.
-- **Fix the analyzer** so printed source doesn't count as evidence.
+- **Fix the analyzer: done.** It now matches violation reports line by line and skips lines that look like source or docs (format verbs, Go syntax, markdown), and it uses the Raft checker's invariant names instead of dst-kv's. Re-running it over all 33 transcripts changed only trial 24474's evidence (call 6 → call 18, source "other"); every verdict is unchanged.
 - **Review prompt on the control arm**, and on the current code (where the two known out-of-model bugs are fixed), to see what else reading finds and what it costs without a simulator.
 - **Re-test the dropped bug candidates** (vote not persisted, Figure 8, follower commit) under leader-aimed faults.
 
@@ -229,7 +229,7 @@ Findings:
 - **The largest gap of any pilot.** Control agents took 3× the wall time and 2.7× the cost. Unlike R3–R7, R8 was not found by reading alone: no control agent edited before reproducing it.
 - **Control agents built reproduction tooling.** The default chaos test (6 s, all faults) never fails on R8, so all three escalated: longer chaos runs, then custom tests that reconfigure `realenv` (it exports `Config` and `Run`), and in one trial a from-scratch deterministic simulator. That trial reinvented the DST arm's tool, at 4× the DST arm's mean cost. All three deleted their tools before finishing (so no harness edits were flagged); one left a unit test in `raft/`.
 - **DST agents read the liveness violation like a safety one.** Each ran 2,000 seeds, got 9 `liveness` failures, replayed seed 76 with `-trace`, saw the deposed leader never start an election, and made the one-line fix. None implemented PreVote or changed anything else.
-- **Analyzer false positive.** For one control trial the transcript analyzer took the word "violation" in printed test source as evidence (tool call 6). Its real evidence came at call 18, still before its first edit at call 19, so the result stands; the analyzer should ignore output from commands that print source files.
+- **Analyzer false positive.** For one control trial the transcript analyzer took the word "violation" in printed test source as evidence (tool call 6). Its real evidence came at call 18, still before its first edit at call 19, so the result stands. The analyzer now ignores lines that look like source (see "Next iterations") and finds call 18.
 
 ### Across the standard-prompt pilots (1–3, 5)
 
