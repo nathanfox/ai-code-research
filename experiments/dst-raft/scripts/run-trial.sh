@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Run one agent trial end to end and append the outcome to results/results.jsonl.
 #
-#   scripts/run-trial.sh go <R1..R7> <dst|control> [extra claude args...]
+#   scripts/run-trial.sh go <R1..R8> <dst|control> [extra claude args...]
 #
 # Environment:
 #   RUNS_DIR      where the active workspace goes (default: $TMPDIR/dstraft-runs).

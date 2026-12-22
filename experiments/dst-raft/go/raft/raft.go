@@ -141,6 +141,11 @@ func (r *Raft) stepDown(term uint64) {
 		r.env.Logf("server %d: stepping down in term %d", r.id, r.term)
 		r.failReads()
 		r.sm.LostLeadership()
+		// A leader keeps no election timer, so start one: a follower must
+		// eventually stand for election if it hears from no leader, or a
+		// deposed leader whose vote the others need (because its log is
+		// ahead of theirs) would block every election.
+		r.resetElectionTimer()
 	}
 }
 

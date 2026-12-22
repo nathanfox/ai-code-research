@@ -1,6 +1,6 @@
 # Experiment: DST vs. chaos testing on a Raft-replicated store
 
-- **Status:** Pilots 1–4 run (27 trials, 2026-12-21). Pilots 1–3: 23 of 24 fixed; control agents found two latent bugs outside the simulator's fault model, both since planted (R6, R7). Pilot 4: DST plus a review prompt found both the simulated bug and the unsimulated one in 3 of 3 trials, plus a liveness bug
+- **Status:** Pilots 1–4 run (27 trials, 2026-12-21). Pilots 1–3: 23 of 24 fixed; control agents found two latent bugs outside the simulator's fault model, both since planted (R6, R7). Pilot 4: DST plus a review prompt found both the simulated bug and the unsimulated one in 3 of 3 trials, plus a liveness bug, since planted as R8 with a targeted fault (2026-12-22)
 - **Predecessor:** [dst-kv](../dst-kv/README.md). Its 23 pilot trials hit a ceiling: Opus 5.5 fixed every bug in both arms by reading 250 lines of code.
 - **Language:** Go 1.26 (no .NET port; dst-kv showed the two simulators can be made identical if needed)
 
@@ -28,16 +28,16 @@ A key-value service on Raft. Every message, timer and disk write goes through
 
 | Harness | Path | Used by |
 |---|---|---|
-| Deterministic simulator: one goroutine, virtual time; seeded delays, drops, duplicates, majority/minority partitions, crash/restart; page-cache disks that lose unsynced writes on crash, write back in any order across keys, and can crash a server inside `Sync` with only part of its writes stored; rare long delays (5% of server-to-server messages held 0.1–3 s); half of crashes and partitions aimed at the current leader; panics reported as violations | `go/sim`, `go/cmd/dst` | DST arm + hidden grader |
-| Chaos harness: real goroutines and timers, same network and crash faults (including long delays and leader-aimed faults), durable disks | `go/realenv` | both arms |
-| History checker: client histories plus protocol events reported through `Env.Observe`; a liveness check (while a majority is up and connected, some operation completes in every 3 s window) | `go/history` | all |
+| Deterministic simulator: one goroutine, virtual time; seeded delays, drops, duplicates, majority/minority partitions, crash/restart; page-cache disks that lose unsynced writes on crash, write back in any order across keys, and can crash a server inside `Sync` with only part of its writes stored; rare long delays (5% of server-to-server messages held 0.1–3 s); half of crashes and partitions aimed at the current leader; half of partitions shift (two followers cut off, then the cut moves to the other two); 10 s simulated workload; panics reported as violations | `go/sim`, `go/cmd/dst` | DST arm + hidden grader |
+| Chaos harness: real goroutines and timers, same network and crash faults (including long delays, leader-aimed faults and shifting partitions), durable disks, 6 s runs | `go/realenv` | both arms |
+| History checker: client histories plus protocol events reported through `Env.Observe`; a liveness check (while a majority is up and connected, some operation completes in every 4 s window) | `go/history` | all |
 
 The simulator reuses dst-kv's SplitMix64 generator and page-cache disk model.
 The determinism linter (`go/tools/detlint`) is the same.
 
 Clean-code validation:
 
-- **Simulator:** 20,000 seeds pass (4.7M client operations, about 42 s on 8 cores). Half of all crashes happen inside the victim's next `Sync` (if it syncs within 300 ms), so a run has 1–2 of them.
+- **Simulator:** 20,000 seeds pass (7.2M client operations, about 47 s on 8 cores, so about 2.4 s per 1,000 seeds). Half of all crashes happen inside the victim's next `Sync` (if it syncs within 300 ms).
 - **Chaos harness:** passes under `-race`.
 - **Coverage note:** the trace numbers below are from the original simulator; leader-aimed faults and long delays add more elections and step-downs.
 - **Coverage, from one seed's trace:** 5 crashes, 3 partitions, 16 elections, 3 leader step-downs, 29 snapshots, 6 snapshot installs, about 180 drops and 260 partitioned messages.
@@ -48,25 +48,24 @@ The answer key is in [bugs/README.md](bugs/README.md); never show it to agents.
 
 | Bug | File | DST: failing seeds / 2000 | Chaos: failing runs / 10 |
 |---|---|---|---|
-| R1 | `raft/replicate.go` | 689 | 4 |
-| R2 | `server/server.go` | 163 | 1 |
-| R3 | `kvsm/kvsm.go` | 15 (first at 16) | 0 |
-| R4 | `raft/election.go` | 16 (first at 14) | 0 |
-| R5 | `raft/raft.go` | 32 (first at 18) | 0 |
-| R6 | `raft/persist.go` | 6 (first at 301) | 0 (impossible: chaos disks are always durable) |
-| R7 | `raft/replicate.go`, `raft/snapshot.go` | 4 (19 of 10,000; first at 815) | 0 |
+| R1 | `raft/replicate.go` | 762 | 3 |
+| R2 | `server/server.go` | 1151 | 3 |
+| R3 | `kvsm/kvsm.go` | 83 (first at 37) | 0 |
+| R4 | `raft/election.go` | 40 (first at 114) | 0 |
+| R5 | `raft/raft.go` | 557 (first at 1) | 0 |
+| R6 | `raft/persist.go` | 28 (130 of 10,000; first at 43) | 0 (impossible: chaos disks are always durable) |
+| R7 | `raft/replicate.go`, `raft/snapshot.go` | 4 (34 of 10,000; first at 145) | 0 |
+| R8 | `raft/raft.go` | 9 (21 of 10,000; first at 76) | 0 |
 
-Measured with the current simulator (after the R7 changes below); the tables
+Measured with the current simulator (after the R8 changes below); the tables
 in [bugs/README.md](bugs/README.md) give the numbers each pilot ran with.
-Updated rows: R1 1065, R2 613, R3 36 (first at 106), R4 41 (first at 18),
-R5 58 (first at 1) failing seeds; chaos fails R1 4/10 and R2 3/10.
 
-The DST arm finds R1–R5 within the default 1,000 seeds. R6 and R7 are rare
-(0.3% and 0.2% of seeds): a 1,000-seed run misses R7 about 15% of the time,
-and an agent that runs a few thousand seeds finds both. The control arm's
-chaos test fails for R1 and R2, essentially never for R3–R5 and R7, and can
-never fail for R6. Held-out grading runs 5,000 seeds, enough to catch either
-with near certainty.
+The DST arm finds R1–R6 within the default 1,000 seeds. R7 and R8 are rare
+(0.34% and 0.21% of seeds): a 1,000-seed run misses R7 about 3% and R8 about
+12% of the time, and a few thousand seeds find both. The control arm's chaos
+test fails for R1 and R2, essentially never for R3–R5, R7 and R8, and can
+never fail for R6. Held-out grading runs 5,000 seeds (expected failures: R7
+about 17, R8 about 10), enough to catch every bug with near certainty.
 
 ## Running
 
@@ -162,8 +161,9 @@ run was affected), and this pilot's rows were recomputed from the transcripts.
 - **Long message delays: done.** See "R7" below.
 - **Pilot 3 on R7: done.** See above.
 - **Both at once: done** (pilot 4). See above.
-- **Election-timer bug: tried, not plantable.** See "Liveness check and R8" below.
-- **A fault schedule aimed at R8.** It needs exactly three servers up and connected, a deposed leader ahead of both others, and no new leader reaching it for seconds. A targeted nemesis (crash one server, cut off another, depose the leader with a delayed higher-term message) might reach it; random faults don't.
+- **Election-timer bug: planted as R8** with a targeted fault. See "Shifting partitions and R8" below.
+- **PreVote.** The shifting partition also exposes a weakness of Raft without PreVote: followers that were cut off return with inflated terms and keep disrupting elections. The correct code can then take over 3 s to elect a leader (1 in 20,000 seeds at a 3.5 s window), which is why the liveness window is 4 s. Implementing PreVote would allow a tighter window, and is itself a candidate bug site.
+- **Pilot on R8.** The first liveness bug: the checker reports no wrong data, only an outage. Does the DST arm read a `liveness` violation as well as a safety one?
 - **Review prompt on the control arm**, and on the current code (where the two known out-of-model bugs are fixed), to see what else reading finds and what it costs without a simulator.
 - **Re-test the dropped bug candidates** (vote not persisted, Figure 8, follower commit) under leader-aimed faults.
 
@@ -198,6 +198,41 @@ Findings:
 - **The `demonstrated_before_fix` metric is not bug-specific.** It marked all three control trials as demonstrated, because their own tests failed before their first edit, but those tests exercised the round bug, not R6. Read it together with what the agent fixed.
 
 Takeaways: the two arms found complementary bugs. DST reliably finds what its fault model can produce and focuses the agent on it; reading finds what the model cannot produce, but costs more and is less reliable on the target. And this is the second time agents have found a fidelity gap in the simulator (pilot 1: disk ordering; pilot 2: bounded delays).
+
+### Shifting partitions and R8 (2026-12-22)
+
+The targeted fault for the election-timer bug is a **shifting partition**
+(five servers, leader A):
+
+1. **Phase 1** (0.5–2 s): two followers, B and C, are cut off. A keeps committing with D and E, so B and C fall behind, while their election timers keep firing and their terms climb.
+2. **Phase 2** (1–8 s): in one step, B and C rejoin and D and E are cut off. The majority side is exactly {A, B, C}. B and C's higher terms depose A, and with the bug A gets no election timer. A refuses their votes because its log is ahead, and neither can win without it.
+
+With the fix, A times out within 600 ms and wins. Half of all partitions now
+shift (in the simulator and the chaos harness alike).
+
+Tuning, in a scratch copy with and without the fix (failing seeds):
+
+| Setting | Bug | Fix |
+|---|---|---|
+| 30% shifting, phase 2 ≤ 5 s, 3 s window, 6 s workload | 8 / 2,000 | 0 / 2,000 |
+| 50% shifting, same | 12 / 2,000 | 3 / 20,000 |
+| 50%, phase 2 ≤ 6 s, 4 s window, 8 s workload | 3 / 2,000 | 0 / 20,000 |
+| 50%, phase 2 ≤ 8 s, 3.5 s window, 10 s workload | 16 / 2,000 | 1 / 20,000 |
+| **50%, phase 2 ≤ 8 s, 4 s window, 10 s workload (chosen)** | **9 / 2,000** | **0 / 20,000** |
+
+The fixed code's failures at a 3 s window were real slow elections, not
+harness errors: in seed 2055 the cut-off followers returned with inflated
+terms, and each time the one up-to-date server ran for election one of them
+had already moved to a newer term or voted for itself, so a leader was
+elected only 3.5 s after the shift. This is the disruption that Raft's PreVote extension prevents; the
+store doesn't implement it, so the window had to grow to 4 s (and the
+workload to 10 s so a 4 s gap fits).
+
+The clean code now resets the election timer when a leader steps down;
+R8 removes that. The R8 workspace fails held-out grading (13 of 5,000 seeds,
+all `liveness`) and passes with the patch reversed. Every bug was
+re-measured (tables above): the longer workload and shifting partitions made
+R5 and R6 much easier to hit and moved the others.
 
 ### Liveness check and R8 (2026-12-21)
 

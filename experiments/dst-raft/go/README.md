@@ -85,6 +85,6 @@ reproducible.
 | `valid-read` | a get returns a value some client actually wrote |
 | `exactly-once` | each put takes effect at one version |
 | `unique-version` | one version holds one value |
-| `liveness` | while a majority of servers is up and can reach each other, some operation completes in every 3-second window |
+| `liveness` | while a majority of servers is up and can reach each other, some operation completes in every 4-second window |
 
 A put's *version* is the log index at which it took effect.

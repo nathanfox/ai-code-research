@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Build a self-contained workspace for one trial.
 #
-#   scripts/make-variant.sh go <clean|R1..R7> <dst|control> <outdir>
+#   scripts/make-variant.sh go <clean|R1..R8> <dst|control> <outdir>
 #
 # SOURCE_REV=<git rev> builds the workspace from that commit's code and bug
 # patch instead of the working tree (to rerun an earlier pilot's setup).

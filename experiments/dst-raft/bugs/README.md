@@ -17,6 +17,7 @@ contradicts the code.
 | R4 | `raft/election.go` | Up-to-date check compares length only | `logUpToDate` compares only last index. A candidate with a longer but older-term log can win and overwrite committed entries | Compare last term first, then index (Raft §5.4.1) |
 | R5 | `raft/raft.go` | Leader counts an unsynced entry | `Propose` appends to the leader's log and counts the leader toward the majority without `persist()`. A crash loses the entry on the leader even though it was counted as committed | Persist before counting the leader's own copy |
 | R6 | `raft/persist.go` | Snapshot not synced before the state that refers to it | `persistSnapshot` writes the snapshot, then the compacted state, then syncs once. The disk keeps no order between keys, so a crash during that sync can store the state but not the snapshot; the restarted server's log starts after entries it no longer has (index panic or lost entries) | `Sync` after writing the snapshot, before `persist()` |
+| R8 | `raft/raft.go` | No election timer after a leader steps down | A leader keeps no election timer and `stepDown` doesn't start one, so a deposed leader waits for a new leader or a vote request it grants. If exactly three servers can reach each other and its log is ahead of the other two, it refuses their candidates and never runs itself: no leader until the network changes (a `liveness` violation) | `resetElectionTimer()` in `stepDown` when the server was leader |
 | R7 | `raft/replicate.go`, `raft/snapshot.go` | Rejections echo a stale ReadIndex round | A follower rejecting an `AppendEntries`/`InstallSnapshot` from an older term echoes the message's `Round` in a reply carrying its own newer term. Rounds are in memory and restart at 0, so a leader that crashed, restarted and won that newer term counts the reply as acknowledging its current rounds; ReadIndex then confirms reads without a majority, and a deposed leader in a minority partition serves stale data | Don't echo the round on a stale-term rejection |
 
 R6 was the clean code until pilot 1: four trial agents added the missing
@@ -31,34 +32,37 @@ crash and restart, which the simulator could not produce (delays were capped
 at 20 ms). The simulator now has rare long delays and leader-aimed faults;
 the round fix was added to the clean code and its reversal became R7.
 
-## Measured detection (long delays and leader-aimed faults, 2026-12-21)
+## Measured detection (shifting partitions and liveness, 2026-12-22)
 
-DST = failing seeds out of 2,000 (seeds 0–1999; R7 also over 10,000), with
-the current simulator. Chaos = failing runs out of 10 × 6-second
-real-concurrency runs with the same fault rates, run one at a time (running
-several chaos tests in parallel slows each cluster and hides R1 and R2); its
-disks are always durable, so it cannot produce R6's crash at all. The clean
-code passes 20,000 DST seeds (4.7M client operations) and the chaos test
-under `-race`.
+DST = failing seeds out of 2,000 (seeds 0–1999), and for the rare bugs out of
+10,000, with the current simulator (10 s simulated workload). Chaos = failing
+runs out of 10 × 6-second real-concurrency runs with the same faults, run one
+at a time (running several chaos tests in parallel slows each cluster and
+hides R1 and R2); its disks are always durable, so it cannot produce R6's
+crash at all. The clean code passes 20,000 DST seeds (7.2M client
+operations) and the chaos test under `-race`.
 
-| Bug | DST failing seeds | First failing seed | First violation | Chaos | Difficulty for DST |
-|---|---|---|---|---|---|
-| R1 | 1065 | 3 | state-machine-safety | 4/10 | easy |
-| R2 | 613 | 2 | no-stale-read | 3/10 | easy |
-| R3 | 36 | 106 | exactly-once | 0/10 | hard |
-| R4 | 41 | 18 | state-machine-safety | 0/10 | hard |
-| R5 | 58 | 1 | state-machine-safety | 0/10 | medium |
-| R6 | 6 | 301 | panic (log index out of range) | 0/10 (impossible) | very hard |
-| R7 | 4 (19 of 10,000) | 815 | no-stale-read | 0/10 | very hard |
+| Bug | DST failing seeds / 2,000 | Of 10,000 | First failing seed | First violation | Chaos | Difficulty for DST |
+|---|---|---|---|---|---|---|
+| R1 | 762 | | 0 | state-machine-safety | 3/10 | easy |
+| R2 | 1151 | | 0 | no-stale-read | 3/10 | easy |
+| R3 | 83 | | 37 | exactly-once | 0/10 | medium |
+| R4 | 40 | | 114 | state-machine-safety | 0/10 | hard |
+| R5 | 557 | | 1 | state-machine-safety | 0/10 | easy |
+| R6 | 28 | 130 | 43 | panic (log index out of range) | 0/10 (impossible) | hard |
+| R7 | 4 | 34 | 145 | no-stale-read | 0/10 | very hard |
+| R8 | 9 | 21 | 76 | liveness | 0/10 | very hard |
 
-Earlier measurements, for the pilots that used them:
+Earlier measurements (failing seeds of 2,000), for the pilots that used them:
 
-| Simulator | Used in | R1 | R2 | R3 | R4 | R5 | R6 |
-|---|---|---|---|---|---|---|---|
-| Original (in-order write-back, delays ≤ 20 ms) | pilot 1 | 703 | 167 | 21 | 9 | 17 | 0 |
-| Disk-model fix (unordered write-back, crashes inside `Sync`) | pilot 2 | 689 | 163 | 15 | 16 | 32 | 12 |
+| Simulator | Used in | R1 | R2 | R3 | R4 | R5 | R6 | R7 |
+|---|---|---|---|---|---|---|---|---|
+| Original (in-order write-back, delays ≤ 20 ms) | pilot 1 | 703 | 167 | 21 | 9 | 17 | 0 | 0 |
+| Disk-model fix (unordered write-back, crashes inside `Sync`) | pilots 2, 4 | 689 | 163 | 15 | 16 | 32 | 12 | 0 |
+| Long delays, leader-aimed faults (6 s workload) | pilot 3 | 1065 | 613 | 36 | 41 | 58 | 6 | 4 |
 
-Leader-aimed faults made R1–R5 easier and R6 harder. R7 is rare by nature:
+Leader-aimed faults made R1–R5 easier and R6 harder; the longer workload and
+shifting partitions made R5 and R6 much easier. R7 is rare by nature:
 the restarted leader must win a later term while one of its old messages is
 still in flight, then be cut off in a minority while the majority commits a
 write, and a client must read from it while its poisoned acknowledgments
@@ -76,6 +80,7 @@ Candidates tried and dropped because DST never caught them in 2,000 seeds:
 All three are real bugs. They need more targeted fault schedules to surface.
 They were tried before leader-aimed faults existed; worth re-testing.
 
-A fourth, still present in the clean code and deliberately not planted:
-
-- **Election timer not re-armed when a leader steps down (R8 candidate):** `stepDown` doesn't call `resetElectionTimer`, and leaders don't keep one, so a deposed leader has no timer until it hears from a new leader or grants a vote. Found by two pilot-4 agents. It can block elections only if the deposed leader's vote is needed (exactly three servers up and connected), its log is ahead of both others, and no new leader reaches it, and faults change before that lasts. With the liveness check at a 3 s window, the buggy and the fixed code both pass 20,000 seeds; at shorter windows both fail equally often from ordinary slow periods (500 ms: 959 vs 958 of 1,000; 2,000 ms: 5 vs 6). DST with this fault model cannot tell them apart.
+R8 (the election timer) was found by two pilot-4 agents. With random faults
+it could not be told apart from its fix (both passed 20,000 seeds with a
+3 s liveness window); a targeted fault, the shifting partition, made it
+reachable. See the experiment README.

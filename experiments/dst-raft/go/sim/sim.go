@@ -59,6 +59,15 @@ type Config struct {
 	LeaderCrashProb     float64
 	LeaderPartitionProb float64
 
+	// ShiftPartitionProb is the share of partitions that shift: first two
+	// followers are cut off from the leader and the other two for
+	// ShiftFirstMs, then in one step the cut moves, so the leader is left
+	// with the two followers that fell behind while the other two are cut
+	// off for ShiftSecondMs.
+	ShiftPartitionProb float64
+	ShiftFirstMs       [2]int64
+	ShiftSecondMs      [2]int64
+
 	// SyncCrashProb is the share of crashes that happen inside the victim's
 	// next Disk().Sync instead of between events: the sync stores a random
 	// part of the pending writes (in order per key) and the server dies
@@ -80,7 +89,7 @@ func DefaultConfig() Config {
 		Servers:          5,
 		Clients:          5,
 		Keys:             []string{"x", "y"},
-		DurationMs:       6000,
+		DurationMs:       10000,
 		AttemptTimeoutMs: 250,
 		OpTimeoutMs:      2000,
 		MaxThinkMs:       20,
@@ -98,9 +107,12 @@ func DefaultConfig() Config {
 
 		LeaderCrashProb:     0.5,
 		LeaderPartitionProb: 0.5,
+		ShiftPartitionProb:  0.5,
+		ShiftFirstMs:        [2]int64{500, 2000},
+		ShiftSecondMs:       [2]int64{1000, 8000},
 		SyncCrashProb:       0.5,
 		SyncCrashWaitMs:     300,
-		LivenessWindowMs:    3000,
+		LivenessWindowMs:    4000,
 		TraceLimit:          600,
 	}
 }
@@ -353,6 +365,10 @@ func (s *Sim) startPartition() {
 	if s.now >= s.cfg.DurationMs {
 		return
 	}
+	if s.rng.Chance(s.cfg.ShiftPartitionProb) && s.leader >= 0 && len(s.servers) == 5 {
+		s.startShiftingPartition()
+		return
+	}
 	size := 1 + int(s.rng.Intn(int64((len(s.servers)-1)/2)))
 	var minority []int
 	if s.rng.Chance(s.cfg.LeaderPartitionProb) && s.leader >= 0 {
@@ -368,13 +384,47 @@ func (s *Sim) startPartition() {
 	}
 	s.tracef("PARTITION servers %v cut off from the rest", minority)
 	s.updateAvailability()
-	s.after(s.rng.Range(s.cfg.PartitionMs[0], s.cfg.PartitionMs[1]), func() {
-		s.tracef("HEAL partition")
+	s.after(s.rng.Range(s.cfg.PartitionMs[0], s.cfg.PartitionMs[1]), s.healPartition)
+}
+
+func (s *Sim) healPartition() {
+	s.tracef("HEAL partition")
+	for i := range s.side {
+		s.side[i] = 0
+	}
+	s.updateAvailability()
+	s.after(s.rng.Range(s.cfg.PartitionGapMs[0], s.cfg.PartitionGapMs[1]), s.startPartition)
+}
+
+// startShiftingPartition (5 servers): cut off two of the leader's followers,
+// then move the cut to the other two (see Config.ShiftPartitionProb).
+func (s *Sim) startShiftingPartition() {
+	var followers []int
+	for i := range s.servers {
+		if i != s.leader {
+			followers = append(followers, i)
+		}
+	}
+	for i := len(followers) - 1; i > 0; i-- { // seeded shuffle
+		j := int(s.rng.Intn(int64(i + 1)))
+		followers[i], followers[j] = followers[j], followers[i]
+	}
+	first, second := followers[:2], followers[2:]
+	for _, id := range first {
+		s.side[id] = 1
+	}
+	s.tracef("PARTITION servers %v cut off from the rest (shifting)", first)
+	s.updateAvailability()
+	s.after(s.rng.Range(s.cfg.ShiftFirstMs[0], s.cfg.ShiftFirstMs[1]), func() {
 		for i := range s.side {
 			s.side[i] = 0
 		}
+		for _, id := range second {
+			s.side[id] = 1
+		}
+		s.tracef("SHIFT partition: servers %v rejoin, servers %v cut off", first, second)
 		s.updateAvailability()
-		s.after(s.rng.Range(s.cfg.PartitionGapMs[0], s.cfg.PartitionGapMs[1]), s.startPartition)
+		s.after(s.rng.Range(s.cfg.ShiftSecondMs[0], s.cfg.ShiftSecondMs[1]), s.healPartition)
 	})
 }
 

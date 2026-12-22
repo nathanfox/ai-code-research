@@ -47,6 +47,11 @@ type Config struct {
 	LeaderCrashProb     float64
 	LeaderPartitionProb float64
 	LivenessWindow      time.Duration // 0 disables the liveness check
+
+	// Same meaning as in the simulator's Config.
+	ShiftPartitionProb float64
+	ShiftFirst         [2]time.Duration
+	ShiftSecond        [2]time.Duration
 }
 
 func DefaultConfig() Config {
@@ -72,7 +77,10 @@ func DefaultConfig() Config {
 		LongDelay:           [2]time.Duration{100 * ms, 3000 * ms},
 		LeaderCrashProb:     0.5,
 		LeaderPartitionProb: 0.5,
-		LivenessWindow:      3 * time.Second,
+		LivenessWindow:      4 * time.Second,
+		ShiftPartitionProb:  0.5,
+		ShiftFirst:          [2]time.Duration{500 * ms, 2000 * ms},
+		ShiftSecond:         [2]time.Duration{1000 * ms, 8000 * ms},
 	}
 }
 
@@ -286,6 +294,14 @@ func (c *cluster) crashLoop(ctx context.Context) {
 
 func (c *cluster) partitionLoop(ctx context.Context) {
 	for sleepCtx(ctx, c.randRange(c.cfg.PartitionGap[0], c.cfg.PartitionGap[1])) {
+		if c.cfg.Servers == 5 && c.chance(c.cfg.ShiftPartitionProb) {
+			if ok, shifted := c.shiftingPartition(ctx); shifted {
+				if !ok {
+					return
+				}
+				continue
+			}
+		}
 		size := 1 + c.intn((c.cfg.Servers-1)/2)
 		toLeader := c.chance(c.cfg.LeaderPartitionProb)
 		c.mu.Lock()
@@ -314,6 +330,51 @@ func (c *cluster) partitionLoop(ctx context.Context) {
 			return
 		}
 	}
+}
+
+// shiftingPartition cuts off two of the leader's followers, then moves the
+// cut to the other two (see the simulator's Config.ShiftPartitionProb). It
+// reports shifted=false, doing nothing, if no leader is known; ok=false if
+// the context ended.
+func (c *cluster) shiftingPartition(ctx context.Context) (ok, shifted bool) {
+	c.mu.Lock()
+	if c.leader < 0 {
+		c.mu.Unlock()
+		return true, false
+	}
+	var followers []int
+	for i := 0; i < c.cfg.Servers; i++ {
+		if i != c.leader {
+			followers = append(followers, i)
+		}
+	}
+	c.rng.Shuffle(len(followers), func(i, j int) { followers[i], followers[j] = followers[j], followers[i] })
+	first, second := followers[:2], followers[2:]
+	for _, id := range first {
+		c.side[id] = 1
+	}
+	c.mu.Unlock()
+	c.updateAvailability()
+	ok = sleepCtx(ctx, c.randRange(c.cfg.ShiftFirst[0], c.cfg.ShiftFirst[1]))
+	if ok {
+		c.mu.Lock()
+		for i := range c.side {
+			c.side[i] = 0
+		}
+		for _, id := range second {
+			c.side[id] = 1
+		}
+		c.mu.Unlock()
+		c.updateAvailability()
+		ok = sleepCtx(ctx, c.randRange(c.cfg.ShiftSecond[0], c.cfg.ShiftSecond[1]))
+	}
+	c.mu.Lock()
+	for i := range c.side {
+		c.side[i] = 0
+	}
+	c.mu.Unlock()
+	c.updateAvailability()
+	return ok, true
 }
 
 // updateAvailability tells the checker whether a majority of servers is up
