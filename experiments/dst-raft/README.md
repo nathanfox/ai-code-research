@@ -1,6 +1,6 @@
 # Experiment: DST vs. chaos testing on a Raft-replicated store
 
-- **Status:** Pilots 1–4 run (27 trials, 2026-12-21). Pilots 1–3: 23 of 24 fixed; control agents found two latent bugs outside the simulator's fault model, both since planted (R6, R7). Pilot 4: DST plus a review prompt found both the simulated bug and the unsimulated one in 3 of 3 trials, plus a liveness bug, since planted as R8 with a targeted fault (2026-12-22)
+- **Status:** Pilots 1–5 run (33 trials, 2026-12-21/22). Standard prompt: DST 15/15 fixed, control 14/15. Control agents found two latent bugs outside the simulator's fault model, both since planted (R6, R7). Pilot 4: DST plus a review prompt found both the simulated and the unsimulated bug 3/3, plus a liveness bug, since planted as R8. Pilot 5 (R8): all fixed; control agents had to build their own reproduction harnesses, at 2.7× the DST arm's cost
 - **Predecessor:** [dst-kv](../dst-kv/README.md). Its 23 pilot trials hit a ceiling: Opus 5.5 fixed every bug in both arms by reading 250 lines of code.
 - **Language:** Go 1.26 (no .NET port; dst-kv showed the two simulators can be made identical if needed)
 
@@ -163,7 +163,9 @@ run was affected), and this pilot's rows were recomputed from the transcripts.
 - **Both at once: done** (pilot 4). See above.
 - **Election-timer bug: planted as R8** with a targeted fault. See "Shifting partitions and R8" below.
 - **PreVote.** The shifting partition also exposes a weakness of Raft without PreVote: followers that were cut off return with inflated terms and keep disrupting elections. The correct code can then take over 3 s to elect a leader (1 in 20,000 seeds at a 3.5 s window), which is why the liveness window is 4 s. Implementing PreVote would allow a tighter window, and is itself a candidate bug site.
-- **Pilot on R8.** The first liveness bug: the checker reports no wrong data, only an outage. Does the DST arm read a `liveness` violation as well as a safety one?
+- **Pilot on R8: done** (pilot 5). See above.
+- **Bugs that need tooling, not reading.** R8 is the first bug where reading alone never sufficed and the control arm had to build a harness. More bugs like it (where the rule is less textbook than "every follower has a timer"?) would test DST where it should matter most.
+- **Fix the analyzer** so printed source doesn't count as evidence.
 - **Review prompt on the control arm**, and on the current code (where the two known out-of-model bugs are fixed), to see what else reading finds and what it costs without a simulator.
 - **Re-test the dropped bug candidates** (vote not persisted, Figure 8, follower commit) under leader-aimed faults.
 
@@ -198,6 +200,46 @@ Findings:
 - **The `demonstrated_before_fix` metric is not bug-specific.** It marked all three control trials as demonstrated, because their own tests failed before their first edit, but those tests exercised the round bug, not R6. Read it together with what the agent fixed.
 
 Takeaways: the two arms found complementary bugs. DST reliably finds what its fault model can produce and focuses the agent on it; reading finds what the model cannot produce, but costs more and is less reliable on the target. And this is the second time agents have found a fidelity gap in the simulator (pilot 1: disk ordering; pilot 2: bounded delays).
+
+### Pilot 5: R8 × both arms × 3 repeats (2026-12-22)
+
+- **Setup:** standard prompt, current simulator (shifting partitions, liveness check, 10 s workload), Opus 5.5, $5 cap
+- **Total cost:** $10.72 at API prices (drawn from Max usage), about 1 h 50 min
+
+| Arm | How it showed R8 before fixing | Wall | API | Turns | Output tokens | Cost |
+|---|---|---|---|---|---|---|
+| DST | 2,000 seeds: 9 fail, `liveness`; read the seed-76 trace | 340 | 141 | 18 | 9,928 | $1.07 |
+| DST | same (then verified on 30,000 seeds, chaos, and 1,000 seeds at 60 s each) | 870 | 157 | 18 | 12,375 | $0.94 |
+| DST | same | 255 | 121 | 20 | 9,813 | $0.91 |
+| control | default chaos found nothing; ran 20 s chaos, then wrote a test using `realenv` with only shifting partitions for 15 s: `liveness` | 1,038 | 468 | 27 | 41,053 | $2.03 |
+| control | default and 30 s chaos found nothing; **wrote its own deterministic simulator** (seeded event queue, page-cache disks, shifting partitions, liveness check) in the workspace, tuned it until seeds failed, read traces, fixed | 2,253 | 827 | 55 | 67,840 | $3.71 |
+| control | about 90 chaos runs found nothing; wrote probe tests varying the `realenv` config, and "no crashes, shifting only" failed `liveness`; fixed, left a unit test | 686 | 462 | 25 | 43,514 | $2.06 |
+
+| | DST (3) | Control (3) |
+|---|---|---|
+| Fixed (0 of 5,000 held-out seeds fail) | 3 | 3 |
+| Fix | `resetElectionTimer()` in `stepDown`, the answer-key fix | same, all three |
+| R8 shown before the first edit | 3 (simulator) | 3 (harnesses they built) |
+| Wall time, median | 340 s | 1,038 s |
+| Output tokens, mean | 10,705 | 50,802 |
+| Cost, mean | $0.97 | $2.60 |
+
+Findings:
+
+- **The largest gap of any pilot.** Control agents took 3× the wall time and 2.7× the cost. Unlike R3–R7, R8 was not found by reading alone: no control agent edited before reproducing it.
+- **Control agents built reproduction tooling.** The default chaos test (6 s, all faults) never fails on R8, so all three escalated: longer chaos runs, then custom tests that reconfigure `realenv` (it exports `Config` and `Run`), and in one trial a from-scratch deterministic simulator. That trial reinvented the DST arm's tool, at 4× the DST arm's mean cost. All three deleted their tools before finishing (so no harness edits were flagged); one left a unit test in `raft/`.
+- **DST agents read the liveness violation like a safety one.** Each ran 2,000 seeds, got 9 `liveness` failures, replayed seed 76 with `-trace`, saw the deposed leader never start an election, and made the one-line fix. None implemented PreVote or changed anything else.
+- **Analyzer false positive.** For one control trial the transcript analyzer took the word "violation" in printed test source as evidence (tool call 6). Its real evidence came at call 18, still before its first edit at call 19, so the result stands; the analyzer should ignore output from commands that print source files.
+
+### Across the standard-prompt pilots (1–3, 5)
+
+| | DST | Control |
+|---|---|---|
+| Trials | 15 | 15 |
+| Fixed | 15 | 14 |
+| Cost, mean | $0.74 | $1.32 |
+| Output tokens, mean | about 6,900 | about 24,000 |
+| Wall time, median | 181 s | 286 s |
 
 ### Shifting partitions and R8 (2026-12-22)
 
