@@ -142,7 +142,7 @@ To make the experiment discriminate, see "Next iterations" below.
 
 Same setup, but with `TASK_TEMPLATE=vague` ([templates/TASK-vague.md](templates/TASK-vague.md)): a support ticket saying data "isn't right" after an incident, with no consistency vocabulary and no assertion that there is a bug. Full transcripts were captured (`stream-json`), and two new metrics were added:
 
-- `demonstrated_before_fix`: from the transcript, whether program output showed a real violation (simulator failure or a compiling, failing test) before the first edit to store code. Heuristic, so it was spot-checked by hand against three control transcripts.
+- `demonstrated_before_fix`: from the transcript, whether program output showed a real violation (simulator failure or a compiling, failing test) before the first edit to store code. Heuristic, so it was spot-checked by hand against three control transcripts. (2026-12-22: the analyzer now matches violation reports line by line and skips lines that look like Go or C# source or docs, after a false positive in dst-raft on printed test source. Re-running it gives the same result for all 12 pilot 2 trials.)
 - `repro_test` (Go): whether a test the agent left in `kv/` fails on the original buggy code and passes on the fix.
 
 | Arm | Trials | Fixed | Root cause correct | Demonstrated before fix | How | Left a reproducing test | Wall | Turns | Est. cost |

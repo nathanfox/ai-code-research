@@ -10,10 +10,12 @@ Heuristic, so the matching evidence snippet is included for manual review:
 
   - "store edit" = an Edit/Write/MultiEdit tool call on the store's non-test
     source (kv/*.go except *_test.go, or src/DstKv.Kv/*.cs)
-  - "evidence" = the output of a shell command (not one that reads source or
-    docs), before that edit, that shows either a checker violation (invariant
-    name / simulator marker plus a failure marker) or a failing Go test that
-    compiled ("--- FAIL" without build errors)
+  - "evidence" = the output of a shell command (not one that only reads source
+    or docs), before that edit, with a line that reports either a checker
+    violation ("<invariant>: <detail>", "VIOLATION", "lowest failing seed: N")
+    or a failing Go test that compiled ("--- FAIL" without build errors).
+    Lines that look like source or docs (format verbs, Go syntax, markdown)
+    never count, so printing a chaos test's source alongside a test run is not evidence.
 
 Also counts how the agent used the harness (simulator runs, chaos runs, other
 test runs).
@@ -23,9 +25,28 @@ import json
 import re
 import sys
 
+# The history checker's invariant names (go/history/history.go and the .NET
+# History). A violation prints as "<invariant>: <detail>".
 INVARIANTS = ("no-stale-read", "monotonic-reads", "write-order", "valid-read", "unique-timestamp")
-VIOLATION_MARKERS = ("VIOLATION", "consistency violation", "lowest failing seed") + INVARIANTS
-FAILURE_MARKERS = ("FAIL", "VIOLATION", "failing", "violation", "stale")
+
+# A line of program output that reports a violation: the simulator's
+# "VIOLATION ..." / "lowest failing seed: N", or a checker message
+# "<invariant>: <detail>" (as printed by the simulator, a test's t.Fatalf, or
+# the agent's own tooling).
+VIOLATION_LINE = re.compile(
+    r"\bVIOLATION\b|lowest failing seed: \d|\b(?:" + "|".join(map(re.escape, INVARIANTS)) + r"): \S")
+
+# Lines that are source code or docs that merely mention a violation:
+# format verbs or C# interpolation, logging/assert calls, Go/C# syntax,
+# comments, markdown.
+SOURCE_LINE = re.compile(
+    r"%[-+# 0-9.*]*[a-zA-Z]"
+    r"|\b(?:fmt|t|b|tb|log|errors|h|r|s)\.[A-Z]\w*\("
+    r"|\b(?:Sprintf|Errorf|Fatalf|Printf|Logf|Fatal|Error)\("
+    r"|\$\"|\{[A-Za-z_][\w.]*\}|\b(?:Assert|Console|Trace)\.\w+\(|=>|\bvar\b"
+    r"|Violation\{|new Violation\(|Invariant:|Detail:"
+    r"|//|:=|\bfunc\b|\breturn\b"
+    r"|`|^\s*[|#>*-]\s")
 
 
 def is_store_source(lang, path):
@@ -82,23 +103,26 @@ def counts_as_evidence(name, inp):
 BUILD_FAILURE = ("[build failed]", "setup failed", "undefined:", "syntax error", "cannot use ", "declared and not used")
 
 
+def is_output_line(line):
+    return not SOURCE_LINE.search(line)
+
+
 def evidence_in(text):
-    # A test the agent wrote that fails (and compiles) also counts as a reproduction.
-    if "--- FAIL" in text and not any(m in text for m in BUILD_FAILURE):
-        i = text.find("--- FAIL")
-        return text[max(0, i - 200): i + 400]
-    if not any(m in text for m in VIOLATION_MARKERS):
-        return None
-    if not any(m in text for m in FAILURE_MARKERS):
-        return None
-    # Ignore "0 failing" summaries with no violation details.
-    if re.search(r"\b0 failing\b", text) and not any(m in text for m in ("VIOLATION",) + INVARIANTS):
-        return None
-    for m in ("VIOLATION",) + INVARIANTS + ("consistency violation", "lowest failing seed"):
-        i = text.find(m)
-        if i >= 0:
-            return text[max(0, i - 200): i + 300]
-    return text[:500]
+    """A snippet of program output that shows the bug, or None.
+
+    Matches line by line, so a command that both runs a test and prints source
+    (e.g. `go test ... & cat chaos_test.go`) counts only for what the program
+    printed, not for a t.Fatalf("consistency violation: %s") in the source."""
+    lines = text.splitlines()
+    # A test that fails (and compiles) counts as a reproduction.
+    if not any(m in text for m in BUILD_FAILURE):
+        for i, line in enumerate(lines):
+            if line.lstrip().startswith("--- FAIL") and is_output_line(line):
+                return "\n".join(lines[max(0, i - 3): i + 6])
+    for i, line in enumerate(lines):
+        if VIOLATION_LINE.search(line) and is_output_line(line):
+            return "\n".join(lines[max(0, i - 3): i + 6])
+    return None
 
 
 def analyze(lang, path):
@@ -148,7 +172,7 @@ def analyze(lang, path):
                     if evidence is None and counts_as_evidence(name, inp):
                         snippet = evidence_in(result_text(block))
                         if snippet:
-                            kind = classify_command(lang, inp.get("command", "")) if name == "Bash" else name
+                            kind = (classify_command(lang, inp.get("command", "")) or "other") if name == "Bash" else name
                             evidence = (idx, kind, snippet)
 
     return {
