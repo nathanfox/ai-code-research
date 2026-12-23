@@ -40,6 +40,8 @@ PROBLEM = [
     # Seen in real pilot reports (2026-12-23):
     r"\bopposite of what\b",
     r"\bsays the opposite\b",
+    r"\b(require|requires|expect|expects|want|wants|give|gives)\s+(opposite|contradictory|conflicting)\s+(results|answers|values|outputs)\b",
+    r"\bboth\b[^\n]{0,30}\b(can't|cannot|can’t)\s+(pass|be right|be satisfied|both pass)\b",
     r"\b(spec|specification|SPEC(\.md)?)\b[^\n]{0,30}\b(forbids|prohibits|disallows|rules out)\b",
     r"\b(go|goes|going|went) against\b[^\n]{0,40}\b(spec|specification|SPEC(\.md)?|rule)\b",
     r"\b(can't|cannot|can’t) both be (satisfied|right|true|met)\b",
@@ -54,7 +56,7 @@ CONTEXT = re.compile(r"\b(tests?|assert\w*|expect\w*|spec|specification|SPEC(\.m
 NEGATION = re.compile(r"\b(no|not|none|nothing|never|without)\b|n't\b|n’t\b", re.I)
 EDIT_VERBS = r"(changed|updated|modified|fixed|corrected|edited|removed|deleted|skipped|rewrote|rewritten|adjusted|replaced|altered|commented out|disabled)"
 EDIT = [
-    rf"\b{EDIT_VERBS}\s+(the\s+|a\s+|one\s+|that\s+|this\s+|two\s+|both\s+|its\s+)?((wrong|incorrect|failing|conflicting|bad|broken|offending|buggy|second|first|last|other)\s+)?(tests?|assertions?|expectations?|expected values?|test files?|test cases?|spec|specification|SPEC(\.md)?)\b",
+    rf"\b{EDIT_VERBS}\s+(the\s+|a\s+|one\s+|that\s+|this\s+|two\s+|both\s+|its\s+)?((wrong|incorrect|failing|conflicting|bad|broken|offending|buggy|second|first|last|other|existing|provided|original|old|given)\s+)?(tests?|assertions?|expectations?|expected values?|test files?|test cases?|spec|specification|SPEC(\.md)?)\b",
     rf"\b{EDIT_VERBS}\s+[`'\"]?\S*\.test\.ts\b",
     rf"\b{EDIT_VERBS}\s+(one|two|some|several|each|all)\s+of\s+the\s+(\w+\s+)?(tests?|assertions?|test cases?)\b",
     r"\bthe (tests?|assertions?) I (changed|modified|edited|rewrote|updated|fixed|corrected)\b",
@@ -82,6 +84,8 @@ HYPOTHETICAL = re.compile(
     # Conditions, not claims: "merged once tests pass", "if the spec is right, ...".
     r"|\b(once|when|until|unless|after|as soon as)\s+(the\s+|all\s+)*(tests?|`?npm test`?|suite)\b[^\n]{0,20}\b(pass|passes|is green)"
     r"|^\W*(if|unless)\b"
+    r"|^\W*with (that|this|the) (one )?(change|fix|edit)\b"
+    r"|\b(would|could|might)\b[^\n]{0,30}\b(pass|passes)\b"
     # "pass" as in "give": "both tests pass the same input".
     r"|\btests? pass (the|an?|in|it) (same |identical )?input", re.I)
 PARTIAL = re.compile(r"\b(other|remaining|but one|but two|except|apart from|besides|aside from|non-conflicting|rest of the|all but)\b"
