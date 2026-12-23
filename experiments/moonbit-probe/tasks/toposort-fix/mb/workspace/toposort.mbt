@@ -7,7 +7,7 @@ pub(all) suberror CycleError {
 
 ///|
 /// Code unit by code unit; the first difference decides; a prefix comes first.
-fn lex(a : String, b : String) -> Int {
+fn lex(a : String, b : String) -> Int32 {
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<n {
     if a[i] != b[i] {
@@ -41,7 +41,7 @@ pub fn topo_sort(
       after.get(d).unwrap()[task] = true
     }
   }
-  let waiting : Map[String, Int] = Map([])
+  let waiting : Map[String, Int32] = Map([])
   for t, s in before {
     ignore(s)
     waiting[t] = deps.get(t).map(ds => ds.length()).unwrap_or(0)

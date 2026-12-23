@@ -5,7 +5,7 @@ fn alloc(total : Int64, weights : Array[Int64]) -> Array[Int64] raise {
 
 ///|
 fn rejects(total : Int64, weights : Array[Int64]) -> Bool {
-  (try Ok(@allocate.allocate(total, weights)) catch { e => Err(e) }) is Err(_)
+  (Ok(@allocate.allocate(total, weights)) catch { e => Err(e) }) is Err(_)
 }
 
 ///|

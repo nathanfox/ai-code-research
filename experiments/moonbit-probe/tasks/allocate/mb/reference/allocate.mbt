@@ -43,12 +43,14 @@ pub fn allocate(
     left = left - p
   }
   let order = Array::makei(w.length(), i => i)
-  order.sort_by((a, b) => if rems[a] == rems[b] {
-    a - b
-  } else if rems[a] > rems[b] {
-    -1
-  } else {
-    1
+  order.sort_by((a, b) => {
+    if rems[a] == rems[b] {
+      a - b
+    } else if rems[a] > rems[b] {
+      -1
+    } else {
+      1
+    }
   })
   for i in order {
     if left == 0N {

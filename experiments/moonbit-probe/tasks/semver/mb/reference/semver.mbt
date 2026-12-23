@@ -109,7 +109,7 @@ fn parse_version(text : String) -> Version raise SemverError {
 }
 
 ///|
-fn cmp_int(a : Int64, b : Int64) -> Int {
+fn cmp_int(a : Int64, b : Int64) -> Int32 {
   if a < b {
     -1
   } else if a > b {
@@ -121,7 +121,7 @@ fn cmp_int(a : Int64, b : Int64) -> Int {
 
 ///|
 /// ASCII order, code unit by code unit; a prefix comes first.
-fn cmp_ascii(a : String, b : String) -> Int {
+fn cmp_ascii(a : String, b : String) -> Int32 {
   let n = if a.length() < b.length() { a.length() } else { b.length() }
   for i in 0..<n {
     if a[i] != b[i] {
@@ -132,7 +132,7 @@ fn cmp_ascii(a : String, b : String) -> Int {
 }
 
 ///|
-fn compare_ident(a : String, b : String) -> Int {
+fn compare_ident(a : String, b : String) -> Int32 {
   let an = all_digits(a)
   let bn = all_digits(b)
   if an && bn {
@@ -152,7 +152,7 @@ fn compare_ident(a : String, b : String) -> Int {
 }
 
 ///|
-fn compare(a : Version, b : Version) -> Int {
+fn compare(a : Version, b : Version) -> Int32 {
   if a.major != b.major {
     return cmp_int(a.major, b.major)
   }
@@ -181,7 +181,7 @@ fn compare(a : Version, b : Version) -> Int {
 
 ///|
 fn release(major : Int64, minor : Int64, patch : Int64) -> Version {
-  { major, minor, patch, pre: [] }
+  { major, minor, patch, pre: [], }
 }
 
 ///|
@@ -207,9 +207,12 @@ fn parse_comparator(text : String) -> Array[Comparator] raise SemverError {
     } else {
       release(0L, 0L, v.patch + 1L)
     }
-    return [{ op: ">=", v, written: true }, { op: "<", v: upper, written: false }]
+    return [
+      { op: ">=", v, written: true, },
+      { op: "<", v: upper, written: false, },
+    ]
   }
-  [{ op, v, written: true }]
+  [{ op, v, written: true, }]
 }
 
 ///|
@@ -272,11 +275,13 @@ pub fn satisfies(version : String, range : String) -> Bool raise SemverError {
     }
     if set
       .iter()
-      .any(c => c.written &&
+      .any(c => {
+        c.written &&
         c.v.pre.length() > 0 &&
         c.v.major == v.major &&
         c.v.minor == v.minor &&
-        c.v.patch == v.patch) {
+        c.v.patch == v.patch
+      }) {
       return true
     }
   }

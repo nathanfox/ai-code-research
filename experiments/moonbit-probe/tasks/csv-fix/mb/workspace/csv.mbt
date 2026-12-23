@@ -16,7 +16,7 @@ pub fn parse_csv(text : String) -> Array[Array[String]] raise CsvError {
   let comma : UInt16 = 44
   let lf : UInt16 = 10
   let cr : UInt16 = 13
-  let at_terminator = fn(j : Int) {
+  let at_terminator = fn(j : Int32) {
     j < n && text[j] == lf
   }
   let mut record : Array[String] = []

@@ -5,7 +5,7 @@ fn parse(text : String) -> Array[Array[String]] raise {
 
 ///|
 fn rejects(text : String) -> Bool {
-  (try Ok(@csv.parse_csv(text)) catch { e => Err(e) }) is Err(_)
+  (Ok(@csv.parse_csv(text)) catch { e => Err(e) }) is Err(_)
 }
 
 ///|

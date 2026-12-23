@@ -5,7 +5,7 @@ fn sat(version : String, range : String) -> Bool raise {
 
 ///|
 fn rejects(version : String, range : String) -> Bool {
-  (try Ok(@semver.satisfies(version, range)) catch { e => Err(e) }) is Err(_)
+  (Ok(@semver.satisfies(version, range)) catch { e => Err(e) }) is Err(_)
 }
 
 ///|

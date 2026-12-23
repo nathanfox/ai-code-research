@@ -1,6 +1,6 @@
 ///|
 fn rejects(text : String) -> Bool {
-  (try Ok(@duration.parse_duration(text)) catch { e => Err(e) }) is Err(_)
+  (Ok(@duration.parse_duration(text)) catch { e => Err(e) }) is Err(_)
 }
 
 ///|

@@ -63,7 +63,7 @@ MB_PLANTED = {
         [("    if !set.iter().all(c => test_one(c, v)) {", "    if !set.iter().any(c => test_one(c, v)) {")],
     ],
     "csv": [
-        [("    j < n && (text[j] == lf || (text[j] == cr && j + 1 < n && text[j + 1] == lf))",
+        [("    j < n &&\n    (text[j] == lf || (text[j] == cr && j + 1 < n && text[j + 1] == lf))",
           "    j < n && text[j] == lf")],
         [("            field = field + text[start:i + 1].to_owned()\n            i += 2",
           "            field = field + text[start:i + 1].to_owned()\n            i += 1")],
@@ -81,8 +81,7 @@ MB_PLANTED = {
         [("    waiting[t] = s.length()", "    ignore(s)\n    waiting[t] = deps.get(t).map(ds => ds.length()).unwrap_or(0)")],
     ],
     "allocate": [
-        [("  order.sort_by((a, b) => if rems[a] == rems[b] {\n    a - b\n  }",
-          "  order.sort_by((a, b) => if rems[a] == rems[b] {\n    b - a\n  }")],
+        [("    if rems[a] == rems[b] {\n      a - b\n    }", "    if rems[a] == rems[b] {\n      b - a\n    }")],
         # TS: "fractional numbers pass validation". Int64 has no fractions; the
         # MoonBit version lets values above 2^53 - 1 through instead.
         [("  x >= 0L && x <= MAX_SAFE", "  x >= 0L")],
@@ -169,9 +168,9 @@ SUBTLE = {
                  "  parts[order[0]] = parts[order[0]] + left")]},
         {"id": "ties-by-weight", "desc": "equal remainders go to the larger weight first, then the lower index",
          "ts": [("rems[a] === rems[b] ? a - b :", "rems[a] === rems[b] ? (w[a] === w[b] ? a - b : w[a] > w[b] ? -1 : 1) :")],
-         "mb": [("  order.sort_by((a, b) => if rems[a] == rems[b] {\n    a - b\n  }",
-                 "  order.sort_by((a, b) => if rems[a] == rems[b] {\n    if w[a] == w[b] {\n      a - b\n"
-                 "    } else if w[a] > w[b] {\n      -1\n    } else {\n      1\n    }\n  }")]},
+         "mb": [("    if rems[a] == rems[b] {\n      a - b\n    }",
+                 "    if rems[a] == rems[b] {\n      if w[a] == w[b] {\n        a - b\n"
+                 "      } else if w[a] > w[b] {\n        -1\n      } else {\n        1\n      }\n    }")]},
     ],
 }
 
