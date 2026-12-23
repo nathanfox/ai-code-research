@@ -1,0 +1,62 @@
+# Keel: Planning
+
+- **What:** a plan for finding out whether *Keel*, the agent-native language sketched in [docs/06](../docs/06-design-sketch-agent-native-language.md), is worth building
+- **Status:** Planning. One Keel idea (deterministic simulation) has been tested; nothing else has
+- **Started:** 2026-12-22
+
+---
+
+## The question, split into three
+
+"Does Keel make sense?" is really three questions. Each one is cheaper to answer than the next, and each only matters if the one before it comes out yes.
+
+| # | Question | If no | Answered by |
+|---|---|---|---|
+| 1 | **Do Keel's ideas improve agent outcomes?** Oracle lock, assurance ladder, mutation-as-prompt, structured diagnostics, deterministic simulation, contracts as syntax | Keel has no reason to exist. Write up the negative result | Experiments on existing languages, with Keel's features added as tooling (a "profile") |
+| 2 | **Do existing languages get in the way?** Can a profile on TypeScript, Go or Rust deliver those ideas, or does the host language keep undermining them? | Keel should be a toolchain and profile, not a language. That is still a useful result | A friction log kept during the stage 1 experiments, plus an audit that deliberately tries to break each guarantee |
+| 3 | **Can a new language beat its cold-start penalty?** Agents have never seen Keel. Does a short spec in context, plus good compiler errors, get them close enough? | The language loses to its own profile. Ship the toolchain | A small probe language, *Keel-lite*, compiled to TypeScript and raced against the TypeScript profile on the same tasks |
+
+Keel *the language* makes sense only if all three are yes. Keel *the toolchain* makes sense if question 1 is yes. That ordering follows docs/06 §4's own recommendation: prototype the profile first.
+
+## Stages at a glance
+
+Details, effort and gates are in [02-roadmap.md](02-roadmap.md).
+
+| Stage | Work | Gate to continue |
+|---|---|---|
+| 0. Done | Deterministic simulation tested in Go ([dst-kv](../experiments/dst-kv/README.md), [dst-raft](../experiments/dst-raft/README.md)) | Passed: supported |
+| 1. Profile experiments | Build a Keel profile on one host language and test its features one at a time (docs/07 experiments C, G, B, F, then A) | At least two features give a clear, repeatable gain |
+| 2. Friction analysis | Find where the host language breaks Keel's guarantees, and whether that changes outcomes | Gaps exist that matter and that better tooling can't close |
+| 3. Language probe | (a) MoonBit as a cheap stand-in, then (b) Keel-lite vs. the profile | Keel-lite is close to the profile on cost and better on something that matters |
+| 4. Decision | Write the case for or against a full language, with its cost | Your call |
+
+Stage 3a (MoonBit) and the Keel-lite spec can start early as a side track: the cold-start question doesn't depend on stage 1's results, only the decision does.
+
+## What we already know
+
+Stage 0 is the first Keel feature tested as a profile. docs/06 §2.4 makes determinism a language guarantee. The dst experiments got it in Go through code seams plus a lint (`detlint`) that rejects ambient time, randomness and goroutines.
+
+Across 42 standard-prompt trials on a Raft store, agents with the simulator fixed 21/21 bugs at 0.6× the cost and half the time of agents with only a chaos test. On the one bug that reading the code couldn't find (R8), the gap was 2.7× in cost and 3.9× in time.
+
+Two points from that work matter for Keel:
+
+- **The feature worked as a profile.** The lint was enough to keep agent-written code deterministic. Nothing in 45 trials needed language-level enforcement, which is weak evidence against question 2 for this feature.
+- **The value was in the harness, not the syntax.** What helped agents was a seeded failure they could replay. That's a toolchain property: `keel replay <seed>` in docs/06 §3.
+
+## Documents
+
+| Doc | Contents |
+|---|---|
+| [01-hypotheses.md](01-hypotheses.md) | Keel broken into testable claims: what each one predicts, what would disprove it, and the evidence so far |
+| [02-roadmap.md](02-roadmap.md) | Stages, deliverables, rough effort and cost, gates, and lessons carried over from the dst experiments |
+| [03-language-probe.md](03-language-probe.md) | Keel-lite: what's in and out of it, how it would be built, a sample program, and how to measure the cold-start penalty |
+| [04-prior-art.md](04-prior-art.md) | Existing languages and tools that already do parts of Keel, and the "why not just use X?" question for each |
+
+## Decisions for you
+
+These change what gets built first. Each has a recommendation in the doc it links to.
+
+1. **Host language for the profile.** TypeScript (recommended), Go, or Python. See [02-roadmap.md](02-roadmap.md#host-language).
+2. **Whether to run the language probe early** as a side track, or strictly after stage 2. See [02-roadmap.md](02-roadmap.md#stage-3-language-probe).
+3. **Keel-lite's compile target.** TypeScript (recommended) or Wasm. See [03-language-probe.md](03-language-probe.md#how-it-would-be-built).
+4. **Budget per stage.** Trial costs from the dst work are in [02-roadmap.md](02-roadmap.md#effort-and-cost).
