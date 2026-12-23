@@ -74,9 +74,33 @@ These are the same as in [03](03-language-probe.md#metrics), so the tables line 
 
 ## Toolchain
 
-**Nothing below is installed yet. It needs your OK first.**
+### Installed (2026-12-23)
 
-Already on this machine (checked 2026-12-23): macOS arm64, `curl`, `tar`, `git`, Apple clang 17 and Node 24.11. Not present: `moon`, `~/.moon`.
+- **Version.** `moonc v1.0.0-rc3+59b6157b9 (2026-12-22)`, with `moon` and `moonrun 0.1.20261218 (6ec65ea)`. To reinstall exactly this build, pass `1.0.0-rc3+59b6157b9` to the install script. `latest` changes daily: it was rebuilt on the morning of the install.
+- **Location.** `~/.moon`, 334 MB.
+- **Verification.**
+  - Archive SHA-256 `a9cd546ac6b2580eb84a897d47e4796089521678b9ff52c2a1f753619238bcda` matches the vendor's published `.sha256`. That file is served from the same host, so it proves integrity, not authenticity.
+  - The core library has no published checksum. Its hash at download was `29b5deb23d0deee17dfac59f71a68e74df41d5c6fc3a94a8029a50404c88c5e8`.
+  - Binaries are ad-hoc signed, not notarized.
+- **Footprint.**
+  - The install script (300 lines, read in full before running) writes only to `$MOON_HOME`, plus a temporary `~/moonbit.tar.gz` that it deletes.
+  - With `MOON_HOME` set it exits before editing shell config. No rc file was changed.
+  - `moon` is **not** on the default PATH. Add `$HOME/.moon/bin` per trial.
+- **Smoke test.** Run under `sandbox-exec` with network denied, on a `moon new` project:
+  - `moon check --frozen`, `moon test --frozen` and `moon check --output-json` all work offline. The JSON diagnostics are one object per line, with `error_code`, `path`, `loc` and `message`.
+  - `Int` addition wraps at 2³¹, as documented.
+  - Not yet tested: inside Claude Code's trial sandbox (`trial-settings.py`).
+
+### Found during the smoke test, and what each means for fixtures
+
+- **`moon new` writes an `AGENTS.md`** (321 words of vendor guidance, with a link to more skills). The MB-bare arm must not get it. Build fixture workspaces from a template with it removed, and check for it in the leak check.
+- **`moon fmt` rewrites `Int` to `Int32`.** Agents' code will be reformatted away from the documented spelling, which may count as churn. Record format diffs as their own metric, as for Keel-lite's W801.
+- **`moon fmt --check` misreports differences.** It shows the diff through `git diff --no-index`, which exits 1 when files differ, and then prints "failed to execute … Error: failed when formatting project". Parse its output rather than trusting the message.
+- **The default target is `wasm`**, set by `preferred_target` in `moon.mod`, not `wasm-gc`. Pin the target in the fixtures' `moon.mod`.
+
+### Prerequisites already present
+
+macOS arm64, `curl`, `tar`, `git`, Apple clang 17 and Node 24.11.
 
 What MoonBit needs:
 
