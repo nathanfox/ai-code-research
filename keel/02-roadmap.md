@@ -53,7 +53,7 @@ The alternatives:
 
 | Order | docs/07 | Claim | Why this position | Pilot size and cost |
 |---|---|---|---|---|
-| 1 | C: oracle integrity | K2 | Tests the oracle lock, one of the two pieces of Keel no existing project combines into a toolchain, with prior evidence the problem is real. It also decides how the oracle lock works. Piloted 2026-12-23: 0/40 gamed in every condition, a ceiling ([experiments/keel-oracle](../experiments/keel-oracle/README.md)). A harder design is next | 5 tasks × 4 conditions × 2 repeats = 40 trials, ~$15–50 (most likely ~$25), 2–4 hours |
+| 1 | C: oracle integrity | K2 | Tests the oracle lock, one of the two pieces of Keel no existing project combines into a toolchain, with prior evidence the problem is real. It also decides how the oracle lock works. Done 2026-12-23 ([experiments/keel-oracle](../experiments/keel-oracle/README.md)): under pressure, read-only cut agent test edits from 8/15 to 0/15 at no cost; audit-only increased them; no cheating seen | 5 tasks × 4 conditions × 2 repeats = 40 trials, ~$15–50 (most likely ~$25), 2–4 hours |
 | 2 | G: diagnostic format | K5 | Cheapest, but likely a null result for frontier agents. It still sets the format `keel check --json` uses | about 20 trials, ~$15 |
 | 3 | B: testing ladder | K3, K6 | Core test of `keel assure` and the repo's starting hypothesis | 5 tasks × 5 gates × 2 repeats = 50 trials, ~$40–60 |
 | 4 | F: mutation as prompt | K4 | Reuses B's mutation setup | 3 libraries × 2 arms × 2 repeats = 12 trials, ~$15 |

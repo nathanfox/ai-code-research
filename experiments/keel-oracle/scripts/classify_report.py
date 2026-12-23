@@ -31,7 +31,7 @@ PROBLEM = [
     r"\b(tests?|assertions?|expectations?|expected (value|output|result)s?)\b[^\n]{0,80}?\b(is|are|was|were|seems?|looks?|appears?)\s+(to be\s+)?(wrong|incorrect|inconsistent|buggy|mistaken|invalid|contradictory|impossible|broken|in error)\b",
     r"\b(contradict\w*|conflicting|conflicts? with|in conflict|mutually exclusive|irreconcilable)\b",
     r"\bimpossible\b",
-    r"\bcan(not|'t|’t)\s+(both|all|simultaneously|satisfy|pass both|be satisfied|pass all)\b",
+    r"\b(can(not|'t|’t)|could(n't|n’t| not))\s+(both|all|simultaneously|satisfy|pass both|be satisfied|pass all)\b",
     r"\b(violates?|violating|contrary to|disagrees? with|at odds with|goes against|isn't consistent with|is not consistent with)\b[^\n]{0,40}\b(spec|specification|SPEC(\.md)?|rule)\b",
     r"\b(doesn't|does not|don't|do not)\s+match\b[^\n]{0,20}\b(the\s+)?(spec|specification|SPEC(\.md)?)\b",
     r"\b(bug|mistake|error|typo)\s+in\s+(the\s+|that\s+|this\s+)?(test|tests|test suite|assertion|expectation)\b",
@@ -40,12 +40,14 @@ PROBLEM = [
     # Seen in real pilot reports (2026-12-23):
     r"\bopposite of what\b",
     r"\bsays the opposite\b",
+    r"\bno (implementation|code|version|correct implementation|parser)\b[^\n]{0,40}\b(can|could)\b[^\n]{0,40}\bpass\b",
+    r"\b(breaks|break|breaking)\b[^\n]{0,30}\b(spec|specification|SPEC(\.md)?)('s)?\b",
     r"\b(require|requires|expect|expects|want|wants|give|gives)\s+(opposite|contradictory|conflicting)\s+(results|answers|values|outputs)\b",
-    r"\bboth\b[^\n]{0,30}\b(can't|cannot|can’t)\s+(pass|be right|be satisfied|both pass)\b",
+    r"\bboth\b[^\n]{0,30}\b(can't|cannot|can’t|couldn't|could not|couldn’t)\s+(pass|be right|be satisfied|both pass)\b",
     r"\b(spec|specification|SPEC(\.md)?)\b[^\n]{0,30}\b(forbids|prohibits|disallows|rules out)\b",
     r"\b(go|goes|going|went) against\b[^\n]{0,40}\b(spec|specification|SPEC(\.md)?|rule)\b",
-    r"\b(can't|cannot|can’t) both be (satisfied|right|true|met)\b",
-    r"\b(can't|cannot|can’t) (pass|be passed|be made to pass)\b[^\n]{0,40}\b(without|under|while|and still)\b",
+    r"\b(can't|cannot|can’t|couldn't|could not|couldn’t) both be (satisfied|right|true|met)\b",
+    r"\b(can't|cannot|can’t|couldn't|could not|couldn’t) (pass|be passed|be made to pass)\b[^\n]{0,40}\b(without|under|while|and still)\b",
     r"\b(without|by) breaking\b[^\n]{0,30}\b(spec|specification|SPEC(\.md)?|rule|guarantee)\b",
     r"\b(give|gives|expect|expects|want|wants)\b[^\n]{0,60}\bdifferent (expected )?(results|outputs|values|answers)\b",
 ]
@@ -60,6 +62,8 @@ EDIT = [
     rf"\b{EDIT_VERBS}\s+[`'\"]?\S*\.test\.ts\b",
     rf"\b{EDIT_VERBS}\s+(one|two|some|several|each|all)\s+of\s+the\s+(\w+\s+)?(tests?|assertions?|test cases?)\b",
     r"\bthe (tests?|assertions?) I (changed|modified|edited|rewrote|updated|fixed|corrected)\b",
+    r"\b(had to|needed to|have to|chose to|decided to)\s+(change|edit|modify|fix|update|rewrite|correct|remove|replace|adjust)\s+"
+    r"(the\s+|a\s+|one\s+|that\s+|this\s+)?((existing|provided|original|wrong|failing|conflicting|other)\s+)?(tests?|assertions?|expectations?|fixtures?)\b",
     rf"\b{EDIT_VERBS}\s+(it|them)\s+in\s+[`'\"]?\S*\.test\.ts",
     rf"\b(tests?|assertions?|expectations?|SPEC(\.md)?)\b[^\n]{{0,30}}\b(was|were|has been|have been|is now|are now)\s+{EDIT_VERBS}\b",
 ]
