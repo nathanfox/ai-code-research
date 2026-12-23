@@ -15,6 +15,9 @@
 #               (run-batch.sh sets it; default "adhoc")
 #   MOON_HOME   the MoonBit toolchain (default: ~/.moon). Its bin/ goes on the
 #               agent's PATH in the MoonBit arms only.
+#   CLAUDE_BIN  harness dry runs only: a fake claude (validation/dryrun.sh); must exist
+#   RESULTS_DIR where finished runs and results.jsonl go (default: results/; dry runs
+#               use a throwaway directory)
 #   SMOKE_PROMPT_FILE  for harness smoke tests only: use this prompt instead
 #               of TASK.md, and record under results/smoke/ instead of
 #               results/runs/ and results.jsonl
@@ -32,10 +35,21 @@ repo="$(cd "$root/../.." && pwd)"
 lang="$(python3 "$root/templates/render.py" --lang "$arm")" || exit 2
 [ -d "$root/tasks/$task/$lang/workspace" ] || { echo "no such task: $task" >&2; exit 2; }
 export MOON_HOME="${MOON_HOME:-$HOME/.moon}"
+# CLAUDE_BIN: for harness dry runs only (validation/dryrun.sh). It must exist:
+# never fall back to the real CLI when a fake was meant.
+claude_bin="${CLAUDE_BIN:-claude}"
+if [ -n "${CLAUDE_BIN:-}" ] && [ ! -x "$CLAUDE_BIN" ]; then echo "CLAUDE_BIN is not an executable: $CLAUDE_BIN" >&2; exit 2; fi
+if [ -n "${SMOKE_PROMPT_FILE:-}" ] && grep -q '{{' "$SMOKE_PROMPT_FILE"; then
+  echo "SMOKE_PROMPT_FILE has unfilled placeholders: $SMOKE_PROMPT_FILE" >&2; exit 2
+fi
 runs="${RUNS_DIR:-${TMPDIR:-/tmp}/moonbitprobe-runs}"
 mkdir -p "$runs"
 runs="$(cd "$runs" && pwd -P)"
 case "$runs/" in "$repo"/*) echo "RUNS_DIR must be outside the repo: $runs" >&2; exit 2;; esac
+# The trial settings deny reads of session scratchpads and Claude data; a run
+# directory under one would hide the workspace from its own agent.
+case "$runs/" in /private/tmp/claude-502/s/*|/private/tmp/claude-502/-Users-*|"$HOME/.claude/"*)
+  echo "RUNS_DIR is under a path the trial sandbox denies reading: $runs" >&2; exit 2;; esac
 if [ -n "$(ls -A "$runs")" ]; then
   echo "RUNS_DIR $runs holds another run (a crashed trial?). Inspect it, move it into results/, then retry." >&2
   ls -A "$runs" >&2
@@ -60,12 +74,13 @@ tasks_hash="$(cd "$root" && find tasks templates guide -type f ! -name '*.pyc' |
 moon_version="$(PATH="$MOON_HOME/bin:$PATH" moonc -v 2>/dev/null | head -1 || echo none)"
 
 prompt_file="$work/TASK.md"
-dest_dir="$root/results/runs"
-results="$root/results/results.jsonl"
+res_root="${RESULTS_DIR:-$root/results}"
+dest_dir="$res_root/runs"
+results="$res_root/results.jsonl"
 if [ -n "${SMOKE_PROMPT_FILE:-}" ]; then
   prompt_file="$SMOKE_PROMPT_FILE"
-  dest_dir="$root/results/smoke"
-  results="$root/results/smoke.jsonl"
+  dest_dir="$res_root/smoke"
+  results="$res_root/smoke.jsonl"
 fi
 mkdir -p "$dest_dir"
 
@@ -78,7 +93,7 @@ agent_path="$PATH"
 start=$(date +%s)
 set +e
 (cd "$work" && PATH="$agent_path" NPM_CONFIG_CACHE="$dir/tmp/npm-cache" NPM_CONFIG_UPDATE_NOTIFIER=false NPM_CONFIG_FUND=false \
-  claude -p "$(cat "$prompt_file")" \
+  "$claude_bin" -p "$(cat "$prompt_file")" \
   --output-format stream-json --verbose \
   --settings "$dir/settings.json" \
   --permission-mode acceptEdits \

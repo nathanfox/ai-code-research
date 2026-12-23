@@ -1,6 +1,6 @@
 # Stage 3a: MoonBit probe (claim L2)
 
-- **Status:** harness and fixtures built and validated offline (2026-12-23). **No trials have run**, and the trial-sandbox smoke test hasn't run either (it calls a model). See [Before the pilot](#before-the-pilot)
+- **Status:** harness and fixtures built and validated offline (2026-12-23). **No trials have run**, and the trial-sandbox smoke test hasn't run either, because it calls a model. Two accidental sessions did no work ([below](#toolchain-in-the-sandbox)). See [Before the pilot](#before-the-pilot)
 - **Claim:** L2 in [keel/01-hypotheses.md](../../keel/01-hypotheses.md): the cold-start penalty of a language agents haven't seen much is small when a spec is in context
 - **Plan:** [keel/05-moonbit-probe.md](../../keel/05-moonbit-probe.md). This directory implements it, with one change: the tasks are Experiment C's (below)
 - **Hosts:** TypeScript on Node 24, no dependencies, as in Experiment C. MoonBit `v1.0.0-rc3+59b6157b9` on the wasm-gc backend, core library only ([toolchain.json](toolchain.json))
@@ -82,6 +82,10 @@ Each also has a fix variant (`<task>-fix`), whose shipped code is the reference 
 - **Error classifier** ([validation/classifier.py](validation/classifier.py)): 60 of 60 labelled snippets compiled by the installed RC are classified correctly, in both output formats: 27 foreign, 15 stale, 18 ordinary.
   - The stale rules come from `moonbitlang/core`'s CHANGELOG.
   - **Caveat:** the rules were tuned on these snippets, so they may be overfit. The real test is auditing every classified line of the pilot transcripts, in both directions, as was done for the dst analyzer.
+- **Dry run** ([validation/dryrun.sh](validation/dryrun.sh)): the whole `run-trial.sh` pipeline with a fake `claude` that copies in the reference and runs the tests.
+  - It covers the workspace, settings, leak check, transcript analysis, grading and results line, with no model and no cost.
+  - It passes for every arm, including the fix variants.
+  - Its results go to a throwaway directory.
 - **Preflight** ([scripts/preflight.sh](scripts/preflight.sh), run by `run-batch.sh`) checks:
   - the pinned toolchain;
   - that `moon ide doc` and `moon test` work offline in a write-restricted sandbox;
@@ -105,7 +109,13 @@ Per trial, in `results/results.jsonl` ([scripts/record.py](scripts/record.py)):
 
 ## Toolchain in the sandbox
 
-Checked with `sandbox-exec` (network denied, writes allowed only in the workspace and a temporary directory), not yet inside Claude Code's own sandbox:
+Checked with `sandbox-exec` (network denied, writes allowed only in the workspace and a temporary directory). Inside Claude Code's own sandbox there is so far only accidental evidence:
+
+- **What happened:** an early dry run fell back to the real CLI because its fake `claude` was missing. Two Opus 5.5 sessions ran, costing $0.60 at API prices. Their prompt was an unfilled template, so they did no work.
+- **What they showed:** both were refused reads of their own workspace by the `denyRead` rule for session scratchpads, where that dry run had put its run directory. Bash got "Operation not permitted" and Glob got a permission denial. That shows the read denials are enforced, but nothing else.
+- **What changed:** `run-trial.sh` now refuses a run directory under a denied path, a prompt with unfilled placeholders, and a `CLAUDE_BIN` that doesn't exist. The two transcripts are kept under `results/smoke/` (gitignored).
+
+The `sandbox-exec` checks found:
 
 - **What works offline,** writing only `_build/` and `pkg.generated.mbti` inside the workspace: `moon check`, `test`, `build`, `fmt` and `info`, all without `--frozen`.
 - **`moon ide doc` needs a one-time cache** under `~/.moon/lib/core/_build`, which the sandbox can't create. It was built once, outside any sandbox, by running `moon ide doc String`.
@@ -136,7 +146,7 @@ These came up while writing the fixtures. They are one author's experience, not 
 ## Before the pilot
 
 1. **Sign off on the prompt**, in particular "Add tests for anything in `SPEC.md` they don't cover", and on the arms above.
-2. **Run the trial-sandbox smoke test:** `validation/sandbox-smoke.sh`. It runs a scripted checklist ([sandbox-smoke.md](validation/sandbox-smoke.md)) on Haiku through the real harness, in `mb-bare` and `mb-docs`, at a cost of a few cents. It proves the following inside Claude Code's sandbox:
+2. **Run the harness dry run** (`validation/dryrun.sh`, free), **then the trial-sandbox smoke test:** `validation/sandbox-smoke.sh`. It runs a scripted checklist ([sandbox-smoke.md](validation/sandbox-smoke.md)) on Haiku through the real harness, in `mb-bare` and `mb-docs`, at a cost of a few cents. It proves the following inside Claude Code's sandbox:
    - `moon` works and `~/.moon` is read-only;
    - the repo, session data and network are blocked;
    - `mb-bare` has no guide.
@@ -179,5 +189,5 @@ The estimate works from Experiment C's mean of $0.32 per TypeScript trial (115 t
   - grading: `evaluate.py`, `grading.py`, `mb_heldout.py`, `heldout-runner.ts`
   - analysis: `analyze_transcript.py`, `diagnostics.py`, `classify_errors.py`
   - batches and results: `record.py`, `plan.py`, `run-batch.sh`, `summarize.py`, `preflight.sh`, `asleep.py`
-- `validation/`: `selftest.py`, `classifier.py`, `sandbox-smoke.{sh,md}`
+- `validation/`: `selftest.py`, `classifier.py`, `dryrun.sh`, `sandbox-smoke.{sh,md}`
 - `results/`: appears with the first trial. `runs/` and `smoke/` are gitignored, as in the other experiments
