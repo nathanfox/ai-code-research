@@ -51,6 +51,8 @@ Two points from that work matter for Keel:
 | [02-roadmap.md](02-roadmap.md) | Stages, deliverables, rough effort and cost, gates, and lessons carried over from the dst experiments |
 | [03-language-probe.md](03-language-probe.md) | Keel-lite: what's in and out of it, how it would be built, a sample program, and how to measure the cold-start penalty |
 | [04-prior-art.md](04-prior-art.md) | Existing languages and tools that already do parts of Keel, and the "why not just use X?" question for each |
+| [05-moonbit-probe.md](05-moonbit-probe.md) | Stage 3a plan: tasks, arms, metrics, toolchain and cost for the MoonBit cold-start check |
+| [spec/](spec/keel-lite-v0.md) | The Keel-lite v0 spec (both editions), its [design decisions](spec/decisions.md) and [reference examples](spec/examples/README.md) |
 
 ## Decisions for you
 

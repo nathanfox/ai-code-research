@@ -310,7 +310,7 @@ An expected type comes from:
 - the first element of a list literal, for the rest
 - the expected type of the whole expression, for `if` branches and `match` arms
 
-Some expressions can't be inferred without an expected type: `[]`, `None`, `Ok(e)`, `Err(e)` and `Map.new()`. Using one with no context is an error, and the fix is to add a annotation such as `let xs: List<Int> = [];` [E302]. There is no global inference.
+Some expressions can't be inferred without an expected type: `[]`, `None`, `Ok(e)`, `Err(e)` and `Map.new()`. Using one with no context is an error, and the fix is to add an annotation such as `let xs: List<Int> = [];` [E302]. There is no global inference.
 
 Γ is the set of variables in scope, each with a type. Δ is the effect set of the enclosing function (§6). R is its return type.
 **[LM]** Γ also records which variables are `var`s.

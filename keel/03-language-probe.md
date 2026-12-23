@@ -32,7 +32,7 @@ The rule: include a construct only if a stage 1 or stage 3 measurement needs it.
 
 ## A sample program
 
-This is what Keel-lite code might look like, following docs/06's syntax. It's a draft, and the real spec would settle details such as how capabilities are passed.
+This is what Keel-lite code might look like, following docs/06's syntax. It's a draft. The spec, [spec/keel-lite-v0.md](spec/keel-lite-v0.md), now settles the details. It also fixes one bug in this sample: the property must add `requires n > 0`, or its call to `transfer` violates `transfer`'s own precondition. See [spec/decisions.md](spec/decisions.md#6-property-generators-without-user-defined-generics).
 
 ```keel
 struct Account {
