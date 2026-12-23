@@ -15,7 +15,7 @@ Each `.keel` file is a complete program on its own. Run each one in its own proj
 | `errors/` | One compile-time diagnostic each | `keel check --json` reports exactly the code in the header, at that line |
 | `runtime/` | Programs that check cleanly, but whose tests fail or panic | `keel test --json` reports the code in the header, for the test at that line |
 
-Every file starts with a three-line header:
+Every file starts with two machine-readable lines, then a one-line description and a blank line:
 
 ```keel
 // edition: both | values-only | local-mutation

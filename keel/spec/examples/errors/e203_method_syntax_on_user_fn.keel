@@ -7,5 +7,5 @@ fn double(x: Int) -> Int {
 }
 
 fn quadruple(x: Int) -> Int {
-  x.double().double()
+  x.double()
 }

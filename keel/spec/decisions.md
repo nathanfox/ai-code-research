@@ -137,3 +137,9 @@ Rationale: the type alone determines the generator, so the checker needs no trai
 - **Module-level effect ceilings** ("nothing in this file may touch `fs`"). These would give task C ("add a feature without adding effects") a checked rule instead of an oracle-lock check.
 - **Float.**
 - **Function-typed parameters** for user higher-order functions. Add them only if the pilot shows agents repeatedly hitting E119.
+- **Points left open after the first spec review (2026-12-23).** An implementer should settle these and record the answer here:
+  - exact spans for diagnostics other than E009, E309 and W801
+  - whether a local may share a name with a built-in method
+  - how `break` interacts with fuel accounting
+  - the exact comment-attachment algorithm for `keel fmt`
+  - how `fn main(args)` receives arguments that aren't valid UTF-8

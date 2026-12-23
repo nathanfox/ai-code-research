@@ -1,5 +1,5 @@
 // edition: both
-// expect-test: T003 line 7
+// expect-test: T003 line 5
 // Generated Ints are within ±1000, so this requires almost never holds.
 
 property rare(n: Int)

@@ -108,7 +108,7 @@ A program is every `.keel` file under the project root (hidden directories exclu
   - **[LM]** Also `var`, `while`, `for`, `in`, `break` and `continue`.
   - **[VO]** `var`, `while`, `for`, `in`, `break` and `continue` are reserved. Using them is an error [E701–E704].
 - **Reserved constructors.** `Some`, `None`, `Ok`, `Err`.
-- **Reserved names.** `result` (§7), the effect namespaces `fs`, `clock`, `random` and `console` (§6), and the built-in namespaces `List`, `Map` and `IoError`. None of them may be declared [E209].
+- **Reserved names.** `result` (§7), the effect namespaces `fs`, `clock`, `random` and `console` (§6), the built-in namespaces `List`, `Map` and `IoError`, and the built-in type names `Int`, `Bool`, `String`, `Option` and `Result`. None of them may be declared [E209].
 - **Foreign words.** These are not Keel-lite. Each has its own diagnostic, which suggests the Keel-lite construct to use instead (§12.2): `class`, `interface`, `trait`, `impl`, `try`, `catch`, `throw`, `null`, `nil`, `undefined`, `const`, `mut`, `async`, `await`, `import`, `export`, `pub`, `new`, `function`, `loop`, `type`, `as`.
 - **Operators and punctuation.**
 
@@ -126,7 +126,14 @@ A program is every `.keel` file under the project root (hidden directories exclu
 
 - The grammar is **LL(1)**: a parser decides each step by looking at the next token only. The places where this needs care are the expression-or-assignment statement (§3.3, left-factored) and struct literals in conditions (§3.4).
 - **Prefix checking.** Because the grammar is LL(1), a text is a viable prefix of some program exactly when the parser has not yet reported an error before reaching end of input. A tool that answers "can this prefix still be completed?" must accept every prefix of every program `keel check` accepts. Rejecting a valid program is a bug, not a limitation.
-- After the first syntax error in a file, `keel check` reports that error and skips type checking for that file.
+- After the first syntax error in a file, `keel check` reports that error and skips type checking for that file. Foreign constructs (E1xx) are syntax errors.
+  - **[VO]** So are E701–E704.
+- **Resolved choices.** Some points are written here instead of in the EBNF:
+  - `return` takes an operand whenever the next token can start an expression.
+  - A block-like expression (`if`, `match`, a block) at the start of a statement ends at its `}`. As in Rust, `if c { a }\n-x;` is two statements, not a subtraction.
+  - Alternatives that start with `UIDENT` (in `primary` and `pattern`) are left-factored on the token after it.
+  - `?` followed by a token that can start an expression is the conditional operator [E116], not the `?` operator.
+- **Lexer choices.** After `.`, digits form an `INT` only, so `t.0.1` is two tuple accesses. Elsewhere, digits `.` digits is a float literal [E111]. In a type, a `>=` token is read as `>` followed by `=`.
 
 `List1(X)` is shorthand for one or more `X` separated by commas, with an optional trailing comma. `List0(X)` is the same, except that it may be empty:
 
@@ -166,7 +173,7 @@ property    = "property" LIDENT "(" List0(param) ")"
 ### 3.3 Statements and blocks
 
 ```ebnf
-block       = "{" { stmt } [ expr<any> ] "}" ;
+block       = "{" { stmt } "}" ;            (* the tail is expr_stmt's ε case *)
 stmt        = let_stmt
             | var_stmt                                      (* [LM] *)
             | while_stmt                                    (* [LM] *)
@@ -246,6 +253,7 @@ arm         = pattern [ "if" expr<any> ] "=>" expr<any> ;
 ```ebnf
 pattern     = "_" | LIDENT | INT | "-" INT | STRING | "true" | "false"
             | "(" pattern "," List1(pattern) ")"
+            | "(" ")"
             | ( "Some" | "Ok" | "Err" ) "(" pattern ")" | "None"
             | UIDENT "." UIDENT [ field_pats ]
             | UIDENT field_pats ;
@@ -303,6 +311,9 @@ Type checking is **bidirectional and local**. Every function parameter, return t
 An expected type comes from:
 
 - a `let` annotation
+- **[LM]** a `var` annotation, and the variable's type for an assignment
+- a parameter of a built-in method (§9)
+- `Option<T>` or `Result<T, E>`, for the argument of `Some`, `Ok` or `Err`
 - a parameter of the function being called
 - the return type, for a tail expression or `return`
 - a struct field
@@ -311,6 +322,8 @@ An expected type comes from:
 - the expected type of the whole expression, for `if` branches and `match` arms
 
 Some expressions can't be inferred without an expected type: `[]`, `None`, `Ok(e)`, `Err(e)` and `Map.new()`. Using one with no context is an error, and the fix is to add an annotation such as `let xs: List<Int> = [];` [E302]. There is no global inference.
+
+**Error recovery.** An expression with a type error gets the *error type*, which fits any expected type and has every method. A name bound to it stays in scope. No diagnostic is reported about an expression whose type involves the error type, so each mistake is reported once.
 
 Γ is the set of variables in scope, each with a type. Δ is the effect set of the enclosing function (§6). R is its return type.
 **[LM]** Γ also records which variables are `var`s.
@@ -345,8 +358,8 @@ Some expressions can't be inferred without an expected type: `[]`, `None`, `Ok(e
 | `{ stmts; e }` | | type of `e`, or see §3.3 |
 | `return e` | `e` is checked against R. Not allowed in contracts or tests [E602] | `Never` |
 | `\|p, ...\| e` | Only as an argument to a built-in (§5.8) | |
-| `let p: T = e;` | `p` is irrefutable [E403]. Its names are new in this function [E205] | |
-| **[LM]** `var x: T = e;` | `x` is new in this function [E205] | |
+| `let p: T = e;` | `p` is irrefutable [E403]. Its names are not already in scope (see below) [E205] | |
+| **[LM]** `var x: T = e;` | `x` is not already in scope [E205] | |
 | **[LM]** `x = e;` | `x` is a `var` [E706, E708]. `e` checks against Γ(x) | |
 | **[LM]** `while c { B }` | `c : Bool`, `B : ()` | `()` |
 | **[LM]** `for p in e { B }` | `e : List<T>`. `p` is irrefutable for `T`. `B : ()` | `()` |
@@ -355,7 +368,8 @@ Some expressions can't be inferred without an expected type: `[]`, `None`, `Ok(e
 - **No shadowing.** A binding may not reuse a name that is already in scope: a parameter, an earlier `let`, or an enclosing pattern or lambda parameter [E205].
   - Sibling scopes don't clash. Two `match` arms, two lambdas or two blocks may each bind `x`.
   - **[LM]** The same rule applies to `var`.
-  - Each contract clause is its own scope, containing only the parameters (and `result` in `ensures`). A name bound inside a contract may also be used in the body, as `i` is in §7.1's `index_of`.
+  - Each contract clause is its own scope, containing only the parameters (and `result` in `ensures`). A name bound inside a contract may be bound again in the body: `ensures match result { Some(i) => ... }` doesn't stop the body from declaring its own `i`.
+  - A local may not have the name of a top-level function [E205].
 - **No missing tail.** If a function's body has type `()` but its return type is something else, the error is [E312], and the fix is to add a tail expression.
 
 ### 5.3 Evaluation
@@ -418,11 +432,11 @@ There are no exceptions. A function that can fail returns `Result<T, E>` or `Opt
 
 ### 5.9 Recursion, stack and fuel
 
-- **Self tail calls.** A direct self-call in tail position runs in constant stack. Tail position is the function body's tail expression, the tail of an `if` branch or `match` arm in tail position, or the operand of `return`.
+- **Self tail calls.** A direct self-call in tail position runs in constant stack. Tail position is the function body's tail expression, the tail of an `if` branch, `match` arm or block that is itself in tail position, or the operand of `return`. A function with an `ensures` clause doesn't get this guarantee, because each nested call's `ensures` must be checked when it returns, so its self-calls count toward the limit below.
 - **Other recursion.** Any other recursion may nest at most 10,000 calls deep. The 10,001st nested call panics [P004]. The limit is a counter, not the host's stack size, so it is the same on every machine.
 - **Fuel.** Under `keel test`, each function call uses one unit of *fuel*.
   - **[LM]** So does each loop iteration.
-  - A built-in that builds or visits a list, map or string uses one unit per element or code point, so `0..1_000_000_000` runs out of fuel instead of memory.
+  - A built-in that builds or visits a list, map or string uses one unit per element or code point, so `0..1_000_000_000` runs out of fuel instead of memory. This includes `==` on lists and maps, `format`, `contains`, `is_permutation_of` and every other built-in whose work grows with its input.
   - Each example, and each property case, gets 10,000,000 units (`--fuel N` changes this). Running out panics [P005], so an infinite loop or recursion fails reproducibly instead of hanging. `keel run` has no fuel limit.
 - Keel-lite does not check termination.
 
@@ -467,19 +481,19 @@ There is no ambient time, randomness, network, environment, threads or global st
 
 - The **effect set** Δ of a function is its `effects { ... }` clause, or ∅ if it has none.
 - An operation with label ℓ may be called only if ℓ ∈ Δ [E501]. The fix adds ℓ to the clause.
+- In a pure context (below), the error is [E503] instead of E501 or E502, since no clause can be added there.
 - A user function `g` may be called only if eff(g) ⊆ Δ [E502]. The diagnostic lists the missing labels.
 - A label must be one from §6.1 [E504], and appear only once in a clause [E505].
-- A declared label that the body never needs, directly or through a call, is a warning [W501]. The fix removes it.
+- A declared label that the body never needs, directly or through a call, is a warning [W501]. The fix removes it. A use inside a lambda counts as needed, since it's already reported as E503.
 - Effects are never inferred. Every function that needs an effect declares it, so a signature always shows everything the function can do.
-- Lambdas, contracts and guards have Δ = ∅. An example or property has Δ equal to its own `effects` clause, or ∅ without one [E503].
-- `fn main` may declare any effects.
+- **Pure contexts.** Lambdas, contracts and guards have Δ = ∅. An example or property has Δ equal to its own `effects` clause, or ∅ without one [E503].
 
 ### 6.3 Runtimes
 
 - `keel run` binds the operations to the real file system, clock, a randomness source and standard output.
 - `keel test` binds them to a **simulated runtime**, created fresh for each example and each property case:
-  - an in-memory file system that starts empty
-  - a clock that starts at 0 and advances by 1 on each call
+  - an in-memory file system that starts empty. As in `keel run`, reading a missing file gives `IoError.NotFound { path }`
+  - a clock whose first call returns 0, and each later call 1 more
   - random numbers drawn from the test seed
   - output captured, not printed
 
@@ -527,7 +541,7 @@ For every function that has at least one `ensures` clause and no effects, `keel 
 2. It discards arguments that fail `requires`.
 3. It calls the function. A P102 or another panic is a failure [T004], reported with a shrunk counterexample.
 
-Use `--no-implicit` to turn this off. With implicit properties, a contract is a test even when nobody has written a property for it.
+Implicit properties use the same runs, seed, shrinking and T003 give-up rule as written properties (§8.2). They also run when the function is reached by name, as in `xs.fold([], f)`, since contracts are checked on every call however it is made. Use `--no-implicit` to turn them off. With implicit properties, a contract is a test even when nobody has written a property for it.
 
 ---
 
@@ -583,7 +597,7 @@ Every type has a built-in generator. Generators are derived from the type alone.
 
 | Type | Generated values | Shrinks toward |
 |---|---|---|
-| `Int` | In `[-1000, 1000]`, mostly near 0, with `0` and `±1` often | `0` |
+| `Int` | Half the time in `[-10, 10]`, 30% in `[-100, 100]`, 20% in `[-1000, 1000]` | `0` |
 | `Bool` | `true`, `false` | `false` |
 | `String` | Length 0–16, mostly printable ASCII, sometimes other code points | `""` |
 | `List<T>` | Length 0–16 | shorter lists, then smaller elements |
@@ -593,9 +607,9 @@ Every type has a built-in generator. Generators are derived from the type alone.
 | tuple, `struct` | Each field independently | each field |
 | `enum` | A variant chosen evenly, then its fields | the first non-recursive variant |
 
-- **Recursive types.** Values of a recursive type get smaller with nesting depth: recursive variants become rarer, and lists and maps inside the type get shorter. At depth 8, every recursive position gets a non-recursive variant, an empty list or map, or `None`.
+- **Recursive types.** Values of a recursive type get smaller with nesting depth: recursive variants become rarer, and lists and maps inside the type get shorter. At depth 8, every recursive position gets a non-recursive variant, an empty list or map, or `None`. A generated value has at most 200 constructor nodes in total; once a value reaches that size, the remaining recursive positions are cut off the same way.
 - **Invariants are not respected.** A generator knows the type, not your intentions: an `Account` may have a negative balance. Constrain inputs with `requires` on the property.
-- **Implementation.** Generators are built from fast-check arbitraries, and their shrinking is fast-check's.
+- **Implementation.** Generators are built from fast-check arbitraries, and their shrinking is fast-check's. fast-check's behaviour is the reference for which counterexample a shrink reaches.
 
 ---
 
@@ -712,7 +726,7 @@ Every program has exactly one canonical text. `keel fmt` rewrites files into it.
    - If a list doesn't fit, each item goes on its own line, indented one level, with a trailing comma, and the closing bracket goes on its own line.
    - A list with exactly one item that is itself bracketed (a tuple, list, call or struct literal) hugs it: `Ok((` … `))`, as in §1.
    - The outermost list that doesn't fit is broken first.
-7. **Long binary expressions** break before the operator of the lowest-precedence chain. Each continuation line starts with the operator, indented one level from the line where the expression starts.
+7. **Long binary expressions** break before the operator of the lowest-precedence chain. This happens before any bracketed list inside the operands is broken (rule 6). Each continuation line starts with the operator, indented one level from the line where the expression starts.
 8. **Long method chains.** A chain of two or more method calls that doesn't fit puts each `.method(...)` on its own line, indented one level.
 9. **Spacing.**
    - One space around binary operators, `=`, `->`, `=>` and `|...|` bodies.
@@ -724,7 +738,7 @@ Every program has exactly one canonical text. `keel fmt` rewrites files into it.
     - Other parentheses are kept as written.
 11. **Comments.**
     - `//` is followed by one space.
-    - A comment on its own line is attached to the next item, statement, field or arm.
+    - A comment on its own line is attached to the next item, statement, field or arm. Blank lines before a comment follow rule 2. A file's leading comment block, followed by one blank line, is kept as written.
     - A comment at the end of a line stays there, after one space.
 12. **Order.** Items, fields and arms keep the order in which they were written. Clause order is fixed by the grammar (§3.2).
 
@@ -800,7 +814,8 @@ The format may change to the one experiment G selects (keel/02-roadmap.md stage 
 - `kind`: `example`, `property` or `implicit`
 - `name` and `file`/`line`
 - `status`: `pass`, `fail` or `gave_up`
-- `code`: a T or P code
+- `code`: a T code. For an example that panics, the P code instead
+- for an implicit property, `line` is the line of the `ensures` clause that failed
 - for a failure, `counterexample` (argument values in display form), `seed`, `case`, `left` and `right` (for `==` examples), and `panic`, which holds `code`, `message`, `location` and `stack` (a list of function names and lines)
 
 ---
@@ -819,7 +834,7 @@ The format may change to the one experiment G selects (keel/02-roadmap.md stage 
 | E006 | Tuple with one element: `(e,)` | Remove the comma |
 | E007 | Chained comparison: `a < b < c` | `a < b && b < c` |
 | E008 | Struct or variant literal in a condition, scrutinee or contract without parentheses | Wrap it in `( )` |
-| E009 | Clauses out of order | Reorder to `requires`, `ensures`, `effects` |
+| E009 | Clauses out of order. Reported at the first clause that is out of place | Reorder to `requires`, `ensures`, `effects` |
 
 ### 12.2 Constructs from other languages (E1xx)
 
@@ -887,7 +902,7 @@ These report code written as if Keel-lite were TypeScript, Rust or another famil
 | E306 | Condition is not `Bool` |
 | E307 | Ordering comparison on a type other than `Int` or `String` |
 | E308 | Map key type is not `Int` or `String` |
-| E309 | Recursive type with no finite values, or recursion outside an enum, `List`, `Map` or `Option` |
+| E309 | Recursive type with no finite values, or recursion outside an enum, `List`, `Map` or `Option`. Reported at the type's declaration |
 | E310 | `if` without `else` used as a non-unit value |
 | E311 | `format` template not a literal, or the placeholder count differs from the argument count |
 | E312 | Body has no tail expression but the return type isn't `()` |
@@ -923,7 +938,7 @@ These report code written as if Keel-lite were TypeScript, Rust or another famil
 |---|---|
 | E601 | Contract clause is not `Bool` |
 | E602 | `?` or `return` inside a lambda, contract, example or property **[VO]** |
-| E602 | `?`, `return`, `break` or `continue` inside a lambda, contract, example or property **[LM]** |
+| E602 | `?` or `return` inside a lambda, contract, example or property **[LM]** |
 | E603 | **[LM]** `var`, assignment or loop inside a contract |
 | E604 | Example or property body is not `Bool` |
 | E605 | A property has no parameters. The fix suggests `example` instead |
@@ -951,7 +966,7 @@ These report code written as if Keel-lite were TypeScript, Rust or another famil
 
 | Code | Meaning |
 |---|---|
-| W801 | File is not in canonical format (§10). The fix replaces it with `keel fmt` output |
+| W801 | File is not in canonical format (§10). The span is the first line that differs. The fix replaces the file with `keel fmt` output |
 | W802 | Lower-case identifier is not `snake_case`. The fix renames it |
 
 ### 12.10 Runtime and tests (P, T)
