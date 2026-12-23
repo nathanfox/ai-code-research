@@ -64,6 +64,8 @@ SNIPPETS = [
     # Older MoonBit.
     ("stale", "fn g() -> Int raise {\n  1\n}\n\nfn f() -> Unit {\n  let r = try? g()\n  ignore(r)\n}"),
     ("stale", "let s = \"abcdef\"\nlet t = s.substring(start=1, end=3)\nignore(t)"),
+    # From the fix pilot: here the compiler reports only a type mismatch, not the removal.
+    ("stale", "fn g() -> Bool raise {\n  true\n}\n\nfn f() -> Unit {\n  let r : Result[Bool, Error] = try? g()\n  ignore(r)\n}"),
     ("stale", "let s = \"abcdef\"\nlet t = s[1:3].to_string()\nignore(t)"),
     ("stale", "let s = \"abcdef\"\nlet t = s.view(start_offset=1)\nignore(t)"),
     ("stale", "fn g() -> Int raise {\n  1\n}\n\nfn f() -> Int raise {\n  g!()\n}"),

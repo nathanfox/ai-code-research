@@ -51,6 +51,7 @@ STALE_SOURCE = [
     ("old-newtype", r"^\s*(pub(\([a-z]+\))?\s+)?type\s+[A-Z]\w*\s+[A-Z]\w*\s*$"),
     ("error-in-return-type", r"->\s*[A-Z][\w\[\], ]*!\s*[A-Z]?"),
     ("closed-range", r"\.\.="),
+    ("try-question", r"\btry\?"),
 ]
 
 # (rule, regex over the source line). Comments are stripped first.

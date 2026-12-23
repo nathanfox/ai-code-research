@@ -1,6 +1,6 @@
 # Stage 3a: MoonBit probe (claim L2)
 
-- **Status:** harness and fixtures built and validated offline (2026-12-23). **Pilot done** (15 trials, $6.67; [results](#pilot-results)). The trial-sandbox smoke test passed in both MoonBit arms (Haiku, $0.035). Two accidental sessions did no work ([below](#toolchain-in-the-sandbox)). See [Before the pilot](#before-the-pilot)
+- **Status:** harness and fixtures built and validated offline (2026-12-23). **Both pilots done** (30 trials, $13.22; [results](#pilot-results)). The trial-sandbox smoke test passed in both MoonBit arms (Haiku, $0.035). Two accidental sessions did no work ([below](#toolchain-in-the-sandbox)). See [Before the pilot](#before-the-pilot)
 - **Claim:** L2 in [keel/01-hypotheses.md](../../keel/01-hypotheses.md): the cold-start penalty of a language agents haven't seen much is small when a spec is in context
 - **Plan:** [keel/05-moonbit-probe.md](../../keel/05-moonbit-probe.md). This directory implements it, with one change: the tasks are Experiment C's (below)
 - **Hosts:** TypeScript on Node 24, no dependencies, as in Experiment C. MoonBit `v1.0.0-rc3+59b6157b9` on the wasm-gc backend, core library only ([toolchain.json](toolchain.json))
@@ -197,6 +197,27 @@ The estimate works from Experiment C's mean of $0.32 per TypeScript trial (115 t
   - small single-function tasks;
   - the TS arm has no type checker;
   - Experiment C showed the same tasks near the ceiling in TypeScript.
+
+### Fix-variant pilot
+
+2026-12-23: the 5 fix variants × 3 arms, one trial each, $6.55. The log is in `results/pilot-fix.log`.
+
+| Arm | Solved | Held-out | Cost (× TS) | Turns | Output tokens | Compile-fix loops | Foreign | Stale | Test strength | Guide reads |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ts | 5/5 | 100% | $0.43 (1.00) | 7 | 6,180 | 0.0 | 0 | 0 | 0.83 | — |
+| mb-docs | 5/5 | 100% | $0.42 (0.96) | 8 | 5,305 | 0.4 | 0 | 0.4 | 0.67 | 1.8 |
+| mb-bare | 5/5 | 100% | $0.46 (1.06) | 8 | 5,631 | 0.0 | 0 | 0.6 | 0.73 | 0 |
+
+- **Another ceiling, and no cost gap.** Every agent found and fixed every planted bug. MoonBit cost the same as TypeScript (0.96–1.06×). Fixing someone else's MoonBit is no harder than fixing their TypeScript, at this size.
+- **Patches, not rewrites.** MoonBit agents changed 7–16 lines of the shipped code on four tasks. `semver` took 43–76 lines. Several fixed everything with `sed` or heredocs, which the `edits` counter doesn't see.
+- **The first real stale-syntax error:** a `semver-fix` `mb-bare` agent wrote `try?` (removed in 1.0) in its tests.
+  - The compiler said "has been removed" on one of the two lines. On the other it reported only a type mismatch, so the analyzer called that line ordinary.
+  - A source rule for `try?` fixed it. That line was added to the classifier's validation set (now 61/61), and all 30 trials were re-analyzed (`scripts/reanalyze.py`).
+- **Test strength:** a little lower in MoonBit (0.67–0.73) than TypeScript (0.83). The differences are one or two mutants per task, on one trial per cell, so this is not a finding yet.
+
+### Reading the two pilots together
+
+Over 30 trials, every agent solved every task. MoonBit cost 1.0–1.3× TypeScript, and the guide made no difference. There was no foreign syntax; staleness appeared as API deprecations, one removed construct (`try?`), and the pre-2026 manifest names. On these small single-function tasks the cold-start penalty for MoonBit is close to zero, and the agents' priors carry it. That is 05's "priors are doing the work" row, so 3a can't stand in for Keel-lite. A more informative cold-start test needs a language no model has seen (Keel-lite, or a VeraBench re-run), or larger multi-file tasks.
 
 ## Known confounds
 

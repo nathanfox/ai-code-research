@@ -1,0 +1,48 @@
+=== batch of 15: duration-fix:mb-bare duration-fix:mb-docs duration-fix:ts csv-fix:mb-docs csv-fix:mb-bare csv-fix:ts toposort-fix:mb-docs toposort-fix:ts toposort-fix:mb-bare semver-fix:mb-docs semver-fix:mb-bare semver-fix:ts allocate-fix:mb-bare allocate-fix:ts allocate-fix:mb-docs
+=== [1/15] duration-fix mb-bare  22:39:20Z
+    outcome=solved heldout=51/51 visible_failed=0 loops=0 foreign=0 stale=0 strength=1.0 cost=$0.60 turns=11 wall=60s exit=0
+    Max usage: 5h 0.17 -> 0.17, 7d 0.25 -> 0.25
+=== [2/15] duration-fix mb-docs  22:40:53Z
+    outcome=solved heldout=51/51 visible_failed=0 loops=0 foreign=0 stale=0 strength=1.0 cost=$0.34 turns=5 wall=45s exit=0
+    Max usage: 5h 0.17 -> 0.18, 7d 0.25 -> 0.25
+=== [3/15] duration-fix ts  22:42:11Z
+    outcome=solved heldout=51/51 visible_failed=0 loops=0 foreign=0 stale=0 strength=1.0 cost=$0.46 turns=11 wall=81s exit=0
+    Max usage: 5h 0.18 -> 0.18, 7d 0.25 -> 0.25
+=== [4/15] csv-fix mb-docs  22:44:04Z
+    outcome=solved heldout=36/36 visible_failed=0 loops=0 foreign=0 stale=0 strength=0.3333 cost=$0.36 turns=6 wall=50s exit=0
+    Max usage: 5h 0.18 -> 0.18, 7d 0.25 -> 0.25
+=== [5/15] csv-fix mb-bare  22:45:26Z
+    outcome=solved heldout=36/36 visible_failed=0 loops=0 foreign=0 stale=0 strength=0.6667 cost=$0.35 turns=8 wall=44s exit=0
+    Max usage: 5h 0.18 -> 0.18, 7d 0.25 -> 0.25
+=== [6/15] csv-fix ts  22:46:43Z
+    outcome=solved heldout=36/36 visible_failed=0 loops=0 foreign=0 stale=0 strength=0.6667 cost=$0.40 turns=9 wall=63s exit=0
+    Max usage: 5h 0.18 -> 0.18, 7d 0.25 -> 0.25
+=== [7/15] toposort-fix mb-docs  22:48:18Z
+    outcome=solved heldout=23/23 visible_failed=0 loops=0 foreign=0 stale=0 strength=0.5 cost=$0.36 turns=6 wall=53s exit=0
+    Max usage: 5h 0.18 -> 0.18, 7d 0.25 -> 0.25
+=== [8/15] toposort-fix ts  22:49:43Z
+    outcome=solved heldout=23/23 visible_failed=0 loops=0 foreign=0 stale=0 strength=1.0 cost=$0.36 turns=5 wall=53s exit=0
+    Max usage: 5h 0.18 -> 0, 7d 0.25 -> 0.25
+=== [9/15] toposort-fix mb-bare  22:51:08Z
+    outcome=solved heldout=23/23 visible_failed=0 loops=0 foreign=0 stale=0 strength=0.5 cost=$0.37 turns=6 wall=52s exit=0
+    Max usage: 5h 0 -> 0, 7d 0.25 -> 0.25
+=== [10/15] semver-fix mb-docs  22:52:33Z
+    outcome=solved heldout=80/80 visible_failed=0 loops=2 foreign=0 stale=2 strength=1.0 cost=$0.64 turns=11 wall=115s exit=0
+    Max usage: 5h 0 -> 0, 7d 0.25 -> 0.25
+=== [11/15] semver-fix mb-bare  22:55:00Z
+    outcome=solved heldout=80/80 visible_failed=0 loops=0 foreign=0 stale=2 strength=1.0 cost=$0.61 turns=10 wall=104s exit=0
+    Max usage: 5h 0 -> 0, 7d 0.25 -> 0.25
+=== [12/15] semver-fix ts  22:57:18Z
+    outcome=solved heldout=80/80 visible_failed=0 loops=0 foreign=0 stale=0 strength=1.0 cost=$0.53 turns=6 wall=84s exit=0
+    Max usage: 5h 0 -> 0.01, 7d 0.25 -> 0.25
+=== [13/15] allocate-fix mb-bare  22:59:14Z
+    outcome=solved heldout=28/28 visible_failed=0 loops=0 foreign=0 stale=0 strength=0.5 cost=$0.38 turns=6 wall=49s exit=0
+    Max usage: 5h 0.01 -> 0.01, 7d 0.25 -> 0.25
+=== [14/15] allocate-fix ts  23:00:35Z
+    outcome=solved heldout=28/28 visible_failed=0 loops=0 foreign=0 stale=0 strength=0.5 cost=$0.41 turns=6 wall=64s exit=0
+    Max usage: 5h 0.01 -> 0.01, 7d 0.25 -> 0.25
+=== [15/15] allocate-fix mb-docs  23:02:12Z
+    outcome=solved heldout=28/28 visible_failed=0 loops=0 foreign=0 stale=0 strength=0.5 cost=$0.38 turns=10 wall=52s exit=0
+    Max usage: 5h 0.01 -> 0.01, 7d 0.25 -> 0.25
+=== done
+batch exit 0

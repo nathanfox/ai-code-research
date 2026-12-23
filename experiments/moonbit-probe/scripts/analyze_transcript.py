@@ -19,7 +19,8 @@ What it counts (README, Metrics):
                  one line.
   reads          SPEC.md, the guide (MOONBIT_GUIDE.md), and files under the
                  MoonBit toolchain (~/.moon: core library source, its AGENTS.md)
-  edits          Edit/Write calls
+  edits          Edit/Write tool calls only; edits made through Bash (sed,
+                 heredocs, python) aren't counted, so diff the final code instead
 
 For TypeScript, compile errors are the load-time errors Node reports when it
 strips types (SyntaxError, ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX, ERR_MODULE_NOT_FOUND);
