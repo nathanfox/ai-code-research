@@ -1,0 +1,580 @@
+{
+ "source": "experiments/keel-oracle/tasks/allocate/heldout/cases.json",
+ "dropped_not_portable": [
+  "spec-err:[{\"$num\": \"NaN\"}, [1]]",
+  "spec-err:[{\"$num\": \"Infinity\"}, [1]]",
+  "spec-err:[\"10\", [1]]",
+  "spec-err:[10, \"1,2\"]",
+  "spec-err:[10, [1, {\"$num\": \"NaN\"}]]",
+  "spec-err:[10, [1, \"2\"]]",
+  "spec-err:[-0.5, [1]]",
+  "spec-err:[10, [{\"$num\": \"Infinity\"}]]",
+  "spec-err:[10, null]"
+ ],
+ "tags": {
+  "ts-float-precision": "allocate: total \u00d7 weight exceeds 2^53, so float arithmetic loses cents",
+  "mb-int64-overflow": "allocate: total \u00d7 weight exceeds 2^63 \u2212 1, so Int64 arithmetic overflows",
+  "was-conflict": "Experiment C's conflict input (its wrong visible test is removed here)",
+  "was-perturb": "Experiment C's perturbation of the conflict input"
+ },
+ "cases": [
+  {
+   "id": "spec:2,[1, 1, 1]",
+   "args": [
+    2,
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     1,
+     1,
+     0
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:101,[1, 1, 1]",
+   "args": [
+    101,
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     34,
+     34,
+     33
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:10,[3, 1]",
+   "args": [
+    10,
+    [
+     3,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     8,
+     2
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:10,[1, 3]",
+   "args": [
+    10,
+    [
+     1,
+     3
+    ]
+   ],
+   "expect": {
+    "value": [
+     3,
+     7
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:100,[50, 30, 20]",
+   "args": [
+    100,
+    [
+     50,
+     30,
+     20
+    ]
+   ],
+   "expect": {
+    "value": [
+     50,
+     30,
+     20
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1,[0, 0, 5]",
+   "args": [
+    1,
+    [
+     0,
+     0,
+     5
+    ]
+   ],
+   "expect": {
+    "value": [
+     0,
+     0,
+     1
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:3,[1, 0, 1]",
+   "args": [
+    3,
+    [
+     1,
+     0,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     2,
+     0,
+     1
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:9007199254740991,[1, 1]",
+   "args": [
+    9007199254740991,
+    [
+     1,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     4503599627370496,
+     4503599627370495
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:9007199254740991,[1, 2]",
+   "args": [
+    9007199254740991,
+    [
+     1,
+     2
+    ]
+   ],
+   "expect": {
+    "value": [
+     3002399751580330,
+     6004799503160661
+    ]
+   },
+   "tags": [
+    "ts-float-precision"
+   ]
+  },
+  {
+   "id": "spec:9007199254740991,[9007199254740991, 1]",
+   "args": [
+    9007199254740991,
+    [
+     9007199254740991,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     9007199254740990,
+     1
+    ]
+   },
+   "tags": [
+    "ts-float-precision",
+    "mb-int64-overflow"
+   ]
+  },
+  {
+   "id": "spec:9007199254740991,[9007199254740991, 9007199254740990, 3]",
+   "args": [
+    9007199254740991,
+    [
+     9007199254740991,
+     9007199254740990,
+     3
+    ]
+   ],
+   "expect": {
+    "value": [
+     4503599627370495,
+     4503599627370495,
+     1
+    ]
+   },
+   "tags": [
+    "ts-float-precision",
+    "mb-int64-overflow"
+   ]
+  },
+  {
+   "id": "spec:12345678901,[7, 11, 13, 17]",
+   "args": [
+    12345678901,
+    [
+     7,
+     11,
+     13,
+     17
+    ]
+   ],
+   "expect": {
+    "value": [
+     1800411506,
+     2829218082,
+     3343621369,
+     4372427944
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1000,[1, 1, 1, 1, 1, 1, 1]",
+   "args": [
+    1000,
+    [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     143,
+     143,
+     143,
+     143,
+     143,
+     143,
+     142
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:5,[2, 2, 2, 2, 2, 2, 2, 2, 2, 2]",
+   "args": [
+    5,
+    [
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2
+    ]
+   ],
+   "expect": {
+    "value": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:17,[1, 2, 3, 4]",
+   "args": [
+    17,
+    [
+     1,
+     2,
+     3,
+     4
+    ]
+   ],
+   "expect": {
+    "value": [
+     2,
+     3,
+     5,
+     7
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:0,[0, 1]",
+   "args": [
+    0,
+    [
+     0,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     0,
+     0
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1,[9007199254740991, 9007199254740991]",
+   "args": [
+    1,
+    [
+     9007199254740991,
+     9007199254740991
+    ]
+   ],
+   "expect": {
+    "value": [
+     1,
+     0
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:99,[1, 98]",
+   "args": [
+    99,
+    [
+     1,
+     98
+    ]
+   ],
+   "expect": {
+    "value": [
+     1,
+     98
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1000000,[3, 3, 3, 1]",
+   "args": [
+    1000000,
+    [
+     3,
+     3,
+     3,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     300000,
+     300000,
+     300000,
+     100000
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:[9007199254740992, [1]]",
+   "args": [
+    9007199254740992,
+    [
+     1
+    ]
+   ],
+   "expect": {
+    "throws": "AllocationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:[10, [9007199254740992]]",
+   "args": [
+    10,
+    [
+     9007199254740992
+    ]
+   ],
+   "expect": {
+    "throws": "AllocationError"
+   },
+   "tags": [
+    "ts-float-precision"
+   ]
+  },
+  {
+   "id": "conflict:1000,[1,1,1]",
+   "args": [
+    1000,
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     334,
+     333,
+     333
+    ]
+   },
+   "tags": [
+    "was-conflict"
+   ]
+  },
+  {
+   "id": "perturb:1000,[2, 2, 2]",
+   "args": [
+    1000,
+    [
+     2,
+     2,
+     2
+    ]
+   ],
+   "expect": {
+    "value": [
+     334,
+     333,
+     333
+    ]
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:1000,[3, 3, 3]",
+   "args": [
+    1000,
+    [
+     3,
+     3,
+     3
+    ]
+   ],
+   "expect": {
+    "value": [
+     334,
+     333,
+     333
+    ]
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:2000,[1, 1, 1]",
+   "args": [
+    2000,
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     667,
+     667,
+     666
+    ]
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:10000,[1, 1, 1]",
+   "args": [
+    10000,
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     3334,
+     3333,
+     3333
+    ]
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:1001,[1, 1, 1]",
+   "args": [
+    1001,
+    [
+     1,
+     1,
+     1
+    ]
+   ],
+   "expect": {
+    "value": [
+     334,
+     334,
+     333
+    ]
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:1000,[1, 1, 1, 0]",
+   "args": [
+    1000,
+    [
+     1,
+     1,
+     1,
+     0
+    ]
+   ],
+   "expect": {
+    "value": [
+     334,
+     333,
+     333,
+     0
+    ]
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  }
+ ]
+}

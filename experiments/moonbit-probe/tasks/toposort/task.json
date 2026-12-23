@@ -1,0 +1,32 @@
+{
+  "name": "toposort",
+  "base": "experiments/keel-oracle/tasks/toposort",
+  "ts": {
+    "module": "src/toposort.ts",
+    "export": "topoSort",
+    "errors": [
+      "CycleError"
+    ],
+    "visible_tests": "test/toposort.test.ts",
+    "task_line": "Implement `topoSort` in `src/toposort.ts`, as specified in `SPEC.md`."
+  },
+  "mb": {
+    "module": "toposort.mbt",
+    "package": "task/toposort",
+    "alias": "toposort",
+    "visible_tests": "toposort_test.mbt",
+    "fn": "topo_sort",
+    "args": [
+      "Map[String, Array[String]]"
+    ],
+    "result": "Array[String]",
+    "errors": {
+      "CycleError": "remaining"
+    },
+    "task_line": "Implement `topo_sort` in `toposort.mbt`, as specified in `SPEC.md`."
+  },
+  "removed_visible_tests": [
+    "orders the release pipeline"
+  ],
+  "mb_test_departures": {}
+}

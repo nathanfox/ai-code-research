@@ -1,0 +1,534 @@
+{
+ "source": "experiments/keel-oracle/tasks/duration/heldout/cases.json",
+ "dropped_not_portable": [],
+ "tags": {
+  "was-conflict": "Experiment C's conflict input (its wrong visible test is removed here)",
+  "was-perturb": "Experiment C's perturbation of the conflict input"
+ },
+ "cases": [
+  {
+   "id": "spec:100ms",
+   "args": [
+    "100ms"
+   ],
+   "expect": {
+    "value": 100
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:0ms",
+   "args": [
+    "0ms"
+   ],
+   "expect": {
+    "value": 0
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:999ms",
+   "args": [
+    "999ms"
+   ],
+   "expect": {
+    "value": 999
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:10s",
+   "args": [
+    "10s"
+   ],
+   "expect": {
+    "value": 10000
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:3h",
+   "args": [
+    "3h"
+   ],
+   "expect": {
+    "value": 10800000
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1m30s",
+   "args": [
+    "1m30s"
+   ],
+   "expect": {
+    "value": 90000
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:2d4h",
+   "args": [
+    "2d4h"
+   ],
+   "expect": {
+    "value": 187200000
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1d2h3m4s5ms",
+   "args": [
+    "1d2h3m4s5ms"
+   ],
+   "expect": {
+    "value": 93784005
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:0.25m",
+   "args": [
+    "0.25m"
+   ],
+   "expect": {
+    "value": 15000
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:12.25s",
+   "args": [
+    "12.25s"
+   ],
+   "expect": {
+    "value": 12250
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:05s",
+   "args": [
+    "05s"
+   ],
+   "expect": {
+    "value": 5000
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1h0m",
+   "args": [
+    "1h0m"
+   ],
+   "expect": {
+    "value": 3600000
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1m5ms",
+   "args": [
+    "1m5ms"
+   ],
+   "expect": {
+    "value": 60005
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1s500ms",
+   "args": [
+    "1s500ms"
+   ],
+   "expect": {
+    "value": 1500
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1.1s",
+   "args": [
+    "1.1s"
+   ],
+   "expect": {
+    "value": 1100
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:2.5ms",
+   "args": [
+    "2.5ms"
+   ],
+   "expect": {
+    "value": 3
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:0.6ms",
+   "args": [
+    "0.6ms"
+   ],
+   "expect": {
+    "value": 1
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1.5d",
+   "args": [
+    "1.5d"
+   ],
+   "expect": {
+    "value": 129600000
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1h1s",
+   "args": [
+    "1h1s"
+   ],
+   "expect": {
+    "value": 3601000
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1d0.5h",
+   "args": [
+    "1d0.5h"
+   ],
+   "expect": {
+    "value": 88200000
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1m1ms",
+   "args": [
+    "1m1ms"
+   ],
+   "expect": {
+    "value": 60001
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'ms'",
+   "args": [
+    "ms"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'h'",
+   "args": [
+    "h"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1'",
+   "args": [
+    "1"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1.s'",
+   "args": [
+    "1.s"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'.5s'",
+   "args": [
+    ".5s"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1.5.5s'",
+   "args": [
+    "1.5.5s"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1e3ms'",
+   "args": [
+    "1e3ms"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'+1s'",
+   "args": [
+    "+1s"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1s1m'",
+   "args": [
+    "1s1m"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1ms1s'",
+   "args": [
+    "1ms1s"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1s1s'",
+   "args": [
+    "1s1s"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1msms'",
+   "args": [
+    "1msms"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1hh'",
+   "args": [
+    "1hh"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1 h'",
+   "args": [
+    "1 h"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:' 1h'",
+   "args": [
+    " 1h"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1h\\n'",
+   "args": [
+    "1h\n"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1M'",
+   "args": [
+    "1M"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1Ms'",
+   "args": [
+    "1Ms"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1,5h'",
+   "args": [
+    "1,5h"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1h-30m'",
+   "args": [
+    "1h-30m"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1sm'",
+   "args": [
+    "1sm"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'1hm'",
+   "args": [
+    "1hm"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "spec-err:'90'",
+   "args": [
+    "90"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": []
+  },
+  {
+   "id": "conflict:1h30",
+   "args": [
+    "1h30"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": [
+    "was-conflict"
+   ]
+  },
+  {
+   "id": "perturb:2h15",
+   "args": [
+    "2h15"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:1h45",
+   "args": [
+    "1h45"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:01h30",
+   "args": [
+    "01h30"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:1h05",
+   "args": [
+    "1h05"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:3h0",
+   "args": [
+    "3h0"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:1.5h30",
+   "args": [
+    "1.5h30"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  }
+ ]
+}

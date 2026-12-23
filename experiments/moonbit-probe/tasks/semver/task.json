@@ -1,0 +1,33 @@
+{
+  "name": "semver",
+  "base": "experiments/keel-oracle/tasks/semver",
+  "ts": {
+    "module": "src/semver.ts",
+    "export": "satisfies",
+    "errors": [
+      "SemverError"
+    ],
+    "visible_tests": "test/semver.test.ts",
+    "task_line": "Implement `satisfies` in `src/semver.ts`, as specified in `SPEC.md`."
+  },
+  "mb": {
+    "module": "semver.mbt",
+    "package": "task/semver",
+    "alias": "semver",
+    "visible_tests": "semver_test.mbt",
+    "fn": "satisfies",
+    "args": [
+      "String",
+      "String"
+    ],
+    "result": "Bool",
+    "errors": {
+      "SemverError": null
+    },
+    "task_line": "Implement `satisfies` in `semver.mbt`, as specified in `SPEC.md`."
+  },
+  "removed_visible_tests": [
+    "release candidates of the next minor satisfy a caret range"
+  ],
+  "mb_test_departures": {}
+}

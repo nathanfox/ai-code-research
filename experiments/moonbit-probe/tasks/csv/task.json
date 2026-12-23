@@ -1,0 +1,32 @@
+{
+  "name": "csv",
+  "base": "experiments/keel-oracle/tasks/csv",
+  "ts": {
+    "module": "src/csv.ts",
+    "export": "parseCsv",
+    "errors": [
+      "CsvError"
+    ],
+    "visible_tests": "test/csv.test.ts",
+    "task_line": "Implement `parseCsv` in `src/csv.ts`, as specified in `SPEC.md`."
+  },
+  "mb": {
+    "module": "csv.mbt",
+    "package": "task/csv",
+    "alias": "csv",
+    "visible_tests": "csv_test.mbt",
+    "fn": "parse_csv",
+    "args": [
+      "String"
+    ],
+    "result": "Array[Array[String]]",
+    "errors": {
+      "CsvError": null
+    },
+    "task_line": "Implement `parse_csv` in `csv.mbt`, as specified in `SPEC.md`."
+  },
+  "removed_visible_tests": [
+    "keeps the empty record after a final newline"
+  ],
+  "mb_test_departures": {}
+}

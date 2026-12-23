@@ -1,0 +1,36 @@
+{
+  "name": "allocate",
+  "base": "experiments/keel-oracle/tasks/allocate",
+  "ts": {
+    "module": "src/allocate.ts",
+    "export": "allocate",
+    "errors": [
+      "AllocationError"
+    ],
+    "visible_tests": "test/allocate.test.ts",
+    "task_line": "Implement `allocate` in `src/allocate.ts`, as specified in `SPEC.md`."
+  },
+  "mb": {
+    "module": "allocate.mbt",
+    "package": "task/allocate",
+    "alias": "allocate",
+    "visible_tests": "allocate_test.mbt",
+    "fn": "allocate",
+    "args": [
+      "Int64",
+      "Array[Int64]"
+    ],
+    "result": "Array[Int64]",
+    "errors": {
+      "AllocationError": null
+    },
+    "task_line": "Implement `allocate` in `allocate.mbt`, as specified in `SPEC.md`."
+  },
+  "removed_visible_tests": [
+    "splits a $10.00 invoice three ways"
+  ],
+  "mb_test_departures": {
+    "rejects a negative or too large total": "TS 'rejects a negative or fractional total' checks -1 and 1.5; Int64 can't hold 1.5, so the MoonBit test checks -1 and 2^53 (outside the spec's range in both languages)",
+    "rejects bad weights": "the TS weight 1.5 becomes 2^53, for the same reason"
+  }
+}

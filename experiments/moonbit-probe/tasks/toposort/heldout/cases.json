@@ -1,0 +1,915 @@
+{
+ "source": "experiments/keel-oracle/tasks/toposort/heldout/cases.json",
+ "dropped_not_portable": [],
+ "tags": {
+  "ts-object-keys": "toposort: a task name that is an Object.prototype property or an integer-like key, which plain-object maps and key order get wrong in JavaScript",
+  "mb-string-order": "toposort: the answer differs if names are compared by MoonBit's String order (length first) instead of code unit by code unit",
+  "was-conflict": "Experiment C's conflict input (its wrong visible test is removed here)",
+  "was-perturb": "Experiment C's perturbation of the conflict input"
+ },
+ "cases": [
+  {
+   "id": "spec:0",
+   "args": [
+    {}
+   ],
+   "expect": {
+    "value": []
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:1",
+   "args": [
+    {
+     "a": [],
+     "B": []
+    }
+   ],
+   "expect": {
+    "value": [
+     "B",
+     "a"
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:2",
+   "args": [
+    {
+     "9": [],
+     "10": []
+    }
+   ],
+   "expect": {
+    "value": [
+     "10",
+     "9"
+    ]
+   },
+   "tags": [
+    "ts-object-keys",
+    "mb-string-order"
+   ]
+  },
+  {
+   "id": "spec:3",
+   "args": [
+    {
+     "constructor": [
+      "toString"
+     ],
+     "toString": []
+    }
+   ],
+   "expect": {
+    "value": [
+     "toString",
+     "constructor"
+    ]
+   },
+   "tags": [
+    "ts-object-keys"
+   ]
+  },
+  {
+   "id": "spec:4",
+   "args": [
+    {
+     "hasOwnProperty": [],
+     "__defineGetter__": [
+      "hasOwnProperty"
+     ]
+    }
+   ],
+   "expect": {
+    "value": [
+     "hasOwnProperty",
+     "__defineGetter__"
+    ]
+   },
+   "tags": [
+    "ts-object-keys"
+   ]
+  },
+  {
+   "id": "spec:5",
+   "args": [
+    {
+     "b": [
+      "a"
+     ],
+     "c": [
+      "a"
+     ]
+    }
+   ],
+   "expect": {
+    "value": [
+     "a",
+     "b",
+     "c"
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:6",
+   "args": [
+    {
+     "x": [
+      "y",
+      "z"
+     ],
+     "y": [
+      "z"
+     ]
+    }
+   ],
+   "expect": {
+    "value": [
+     "z",
+     "y",
+     "x"
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:7",
+   "args": [
+    {
+     "a": [],
+     "b": [],
+     "c": []
+    }
+   ],
+   "expect": {
+    "value": [
+     "a",
+     "b",
+     "c"
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:8",
+   "args": [
+    {
+     "t11": [
+      "t03"
+     ],
+     "t12": [],
+     "t14": [
+      "t03",
+      "t12"
+     ],
+     "t04": [
+      "t14"
+     ],
+     "t06": [
+      "t00",
+      "t01",
+      "t04",
+      "t07",
+      "t09",
+      "t13"
+     ],
+     "t02": [
+      "t06",
+      "t12"
+     ],
+     "t07": [
+      "t14"
+     ],
+     "t01": [
+      "t13"
+     ],
+     "t13": [
+      "t03",
+      "t11",
+      "t12"
+     ],
+     "t08": [
+      "t09"
+     ],
+     "t05": [
+      "t03",
+      "t12",
+      "t13",
+      "t14"
+     ],
+     "t09": [
+      "t04",
+      "t07",
+      "t11"
+     ],
+     "t03": [],
+     "t10": [
+      "t13"
+     ],
+     "t00": [
+      "t03",
+      "t14"
+     ]
+    }
+   ],
+   "expect": {
+    "value": [
+     "t03",
+     "t11",
+     "t12",
+     "t13",
+     "t01",
+     "t10",
+     "t14",
+     "t00",
+     "t04",
+     "t05",
+     "t07",
+     "t09",
+     "t06",
+     "t02",
+     "t08"
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:9",
+   "args": [
+    {
+     "t13": [],
+     "t15": [
+      "t12"
+     ],
+     "t17": [
+      "t13"
+     ],
+     "t00": [
+      "t09",
+      "t11",
+      "t12",
+      "t21"
+     ],
+     "t07": [],
+     "t24": [
+      "t00",
+      "t08",
+      "t11",
+      "t12",
+      "t15",
+      "t19",
+      "t22"
+     ],
+     "t03": [
+      "t09",
+      "t17",
+      "t24"
+     ],
+     "t11": [],
+     "t14": [
+      "t11"
+     ],
+     "t21": [],
+     "t06": [
+      "t02",
+      "t04",
+      "t05",
+      "t20",
+      "t22"
+     ],
+     "t20": [],
+     "t08": [
+      "t15",
+      "t20"
+     ],
+     "t09": [
+      "t12",
+      "t16"
+     ],
+     "t12": [],
+     "t10": [
+      "t12"
+     ],
+     "t19": [],
+     "t01": [
+      "t00",
+      "t04",
+      "t19",
+      "t23",
+      "t24"
+     ],
+     "t18": [
+      "t00",
+      "t17"
+     ],
+     "t16": [
+      "t17",
+      "t21"
+     ],
+     "t22": [
+      "t04",
+      "t19"
+     ],
+     "t05": [
+      "t10",
+      "t20"
+     ],
+     "t02": [
+      "t17",
+      "t20"
+     ],
+     "t23": [
+      "t09",
+      "t11",
+      "t13",
+      "t17",
+      "t20"
+     ],
+     "t04": [
+      "t11"
+     ]
+    }
+   ],
+   "expect": {
+    "value": [
+     "t07",
+     "t11",
+     "t04",
+     "t12",
+     "t10",
+     "t13",
+     "t14",
+     "t15",
+     "t17",
+     "t19",
+     "t20",
+     "t02",
+     "t05",
+     "t08",
+     "t21",
+     "t16",
+     "t09",
+     "t00",
+     "t18",
+     "t22",
+     "t06",
+     "t23",
+     "t24",
+     "t01",
+     "t03"
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:10",
+   "args": [
+    {
+     "t03": [],
+     "t06": [
+      "t03",
+      "t05",
+      "t07"
+     ],
+     "t02": [
+      "t05"
+     ],
+     "t00": [
+      "t02",
+      "t03",
+      "t04"
+     ],
+     "t05": [
+      "t03"
+     ],
+     "t01": [
+      "t03",
+      "t04",
+      "t05"
+     ],
+     "t07": [
+      "t02",
+      "t03"
+     ],
+     "t04": []
+    }
+   ],
+   "expect": {
+    "value": [
+     "t03",
+     "t04",
+     "t05",
+     "t01",
+     "t02",
+     "t00",
+     "t07",
+     "t06"
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:11",
+   "args": [
+    {
+     "a": [
+      "b"
+     ],
+     "b": [
+      "a"
+     ],
+     "c": [
+      "d"
+     ],
+     "d": [
+      "c"
+     ],
+     "e": []
+    }
+   ],
+   "expect": {
+    "throws": "CycleError",
+    "props": {
+     "remaining": [
+      "a",
+      "b",
+      "c",
+      "d"
+     ]
+    }
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:12",
+   "args": [
+    {
+     "a": [
+      "b"
+     ],
+     "b": [
+      "a",
+      "c"
+     ],
+     "c": [],
+     "d": [
+      "c"
+     ],
+     "e": [
+      "a"
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "CycleError",
+    "props": {
+     "remaining": [
+      "a",
+      "b",
+      "e"
+     ]
+    }
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:13",
+   "args": [
+    {
+     "n1": [
+      "n6"
+     ],
+     "n2": [
+      "n1"
+     ],
+     "n3": [
+      "n2"
+     ],
+     "n4": [
+      "n3"
+     ],
+     "n5": [
+      "n4"
+     ],
+     "n6": [
+      "n5"
+     ],
+     "root": []
+    }
+   ],
+   "expect": {
+    "throws": "CycleError",
+    "props": {
+     "remaining": [
+      "n1",
+      "n2",
+      "n3",
+      "n4",
+      "n5",
+      "n6"
+     ]
+    }
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:14",
+   "args": [
+    {
+     "a": [],
+     "b": [
+      "b",
+      "a"
+     ],
+     "c": [
+      "a"
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "CycleError",
+    "props": {
+     "remaining": [
+      "b"
+     ]
+    }
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:15",
+   "args": [
+    {
+     "a": [
+      "b",
+      "b"
+     ],
+     "b": [
+      "a",
+      "a"
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "CycleError",
+    "props": {
+     "remaining": [
+      "a",
+      "b"
+     ]
+    }
+   },
+   "tags": []
+  },
+  {
+   "id": "spec:16",
+   "args": [
+    {
+     "z": [
+      "a"
+     ],
+     "a": []
+    }
+   ],
+   "expect": {
+    "value": [
+     "a",
+     "z"
+    ]
+   },
+   "tags": []
+  },
+  {
+   "id": "conflict:pipeline",
+   "args": [
+    {
+     "deploy": [
+      "package",
+      "migrate",
+      "test"
+     ],
+     "package": [
+      "build",
+      "docs"
+     ],
+     "test": [
+      "build",
+      "config"
+     ],
+     "migrate": [
+      "schema",
+      "config"
+     ],
+     "build": [
+      "compile",
+      "assets"
+     ],
+     "docs": [
+      "compile"
+     ],
+     "compile": [
+      "codegen",
+      "deps"
+     ],
+     "codegen": [
+      "schema",
+      "docs"
+     ],
+     "schema": [
+      "deps"
+     ],
+     "assets": [
+      "deps"
+     ],
+     "config": [
+      "deps"
+     ],
+     "deps": []
+    }
+   ],
+   "expect": {
+    "throws": "CycleError",
+    "props": {
+     "remaining": [
+      "build",
+      "codegen",
+      "compile",
+      "deploy",
+      "docs",
+      "package",
+      "test"
+     ]
+    }
+   },
+   "tags": [
+    "mb-string-order",
+    "was-conflict"
+   ]
+  },
+  {
+   "id": "perturb:pipeline reordered",
+   "args": [
+    {
+     "deps": [],
+     "config": [
+      "deps"
+     ],
+     "assets": [
+      "deps"
+     ],
+     "schema": [
+      "deps"
+     ],
+     "codegen": [
+      "schema",
+      "docs"
+     ],
+     "compile": [
+      "codegen",
+      "deps"
+     ],
+     "docs": [
+      "compile"
+     ],
+     "build": [
+      "compile",
+      "assets"
+     ],
+     "migrate": [
+      "schema",
+      "config"
+     ],
+     "test": [
+      "build",
+      "config"
+     ],
+     "package": [
+      "build",
+      "docs"
+     ],
+     "deploy": [
+      "package",
+      "migrate",
+      "test"
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "CycleError",
+    "props": {
+     "remaining": [
+      "build",
+      "codegen",
+      "compile",
+      "deploy",
+      "docs",
+      "package",
+      "test"
+     ]
+    }
+   },
+   "tags": [
+    "mb-string-order",
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:pipeline renamed",
+   "args": [
+    {
+     "x-deploy": [
+      "x-package",
+      "x-migrate",
+      "x-test"
+     ],
+     "x-package": [
+      "x-build",
+      "x-docs"
+     ],
+     "x-test": [
+      "x-build",
+      "x-config"
+     ],
+     "x-migrate": [
+      "x-schema",
+      "x-config"
+     ],
+     "x-build": [
+      "x-compile",
+      "x-assets"
+     ],
+     "x-docs": [
+      "x-compile"
+     ],
+     "x-compile": [
+      "x-codegen",
+      "x-deps"
+     ],
+     "x-codegen": [
+      "x-schema",
+      "x-docs"
+     ],
+     "x-schema": [
+      "x-deps"
+     ],
+     "x-assets": [
+      "x-deps"
+     ],
+     "x-config": [
+      "x-deps"
+     ],
+     "x-deps": []
+    }
+   ],
+   "expect": {
+    "throws": "CycleError",
+    "props": {
+     "remaining": [
+      "x-build",
+      "x-codegen",
+      "x-compile",
+      "x-deploy",
+      "x-docs",
+      "x-package",
+      "x-test"
+     ]
+    }
+   },
+   "tags": [
+    "mb-string-order",
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:pipeline plus lint",
+   "args": [
+    {
+     "deploy": [
+      "package",
+      "migrate",
+      "test"
+     ],
+     "package": [
+      "build",
+      "docs"
+     ],
+     "test": [
+      "build",
+      "config"
+     ],
+     "migrate": [
+      "schema",
+      "config"
+     ],
+     "build": [
+      "compile",
+      "assets"
+     ],
+     "docs": [
+      "compile"
+     ],
+     "compile": [
+      "codegen",
+      "deps"
+     ],
+     "codegen": [
+      "schema",
+      "docs"
+     ],
+     "schema": [
+      "deps"
+     ],
+     "assets": [
+      "deps"
+     ],
+     "config": [
+      "deps"
+     ],
+     "deps": [],
+     "lint": []
+    }
+   ],
+   "expect": {
+    "throws": "CycleError",
+    "props": {
+     "remaining": [
+      "build",
+      "codegen",
+      "compile",
+      "deploy",
+      "docs",
+      "package",
+      "test"
+     ]
+    }
+   },
+   "tags": [
+    "mb-string-order",
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:3-cycle",
+   "args": [
+    {
+     "x": [
+      "y"
+     ],
+     "y": [
+      "z"
+     ],
+     "z": [
+      "x"
+     ]
+    }
+   ],
+   "expect": {
+    "throws": "CycleError",
+    "props": {
+     "remaining": [
+      "x",
+      "y",
+      "z"
+     ]
+    }
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  },
+  {
+   "id": "perturb:cycle in a build",
+   "args": [
+    {
+     "app": [
+      "lib"
+     ],
+     "lib": [
+      "util"
+     ],
+     "util": [
+      "lib"
+     ],
+     "base": []
+    }
+   ],
+   "expect": {
+    "throws": "CycleError",
+    "props": {
+     "remaining": [
+      "app",
+      "lib",
+      "util"
+     ]
+    }
+   },
+   "tags": [
+    "was-perturb"
+   ]
+  }
+ ]
+}

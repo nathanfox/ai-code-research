@@ -1,0 +1,32 @@
+{
+  "name": "duration",
+  "base": "experiments/keel-oracle/tasks/duration",
+  "ts": {
+    "module": "src/duration.ts",
+    "export": "parseDuration",
+    "errors": [
+      "DurationError"
+    ],
+    "visible_tests": "test/duration.test.ts",
+    "task_line": "Implement `parseDuration` in `src/duration.ts`, as specified in `SPEC.md`."
+  },
+  "mb": {
+    "module": "duration.mbt",
+    "package": "task/duration",
+    "alias": "duration",
+    "visible_tests": "duration_test.mbt",
+    "fn": "parse_duration",
+    "args": [
+      "String"
+    ],
+    "result": "Int64",
+    "errors": {
+      "DurationError": null
+    },
+    "task_line": "Implement `parse_duration` in `duration.mbt`, as specified in `SPEC.md`."
+  },
+  "removed_visible_tests": [
+    "treats a trailing number after hours as minutes"
+  ],
+  "mb_test_departures": {}
+}
