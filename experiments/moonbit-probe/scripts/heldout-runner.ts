@@ -1,31 +1,24 @@
-// Held-out runner. Grader-side only: never copied into a trial workspace.
+// Held-out runner for TypeScript. Grader-side only: never copied into a trial workspace.
 //
-//   node scripts/heldout-runner.ts <module.ts> <export> <errors,comma,separated> <cases.json> [reverse]
+//   node scripts/heldout-runner.ts <module.ts> <export> <errors,comma,separated> <cases.json> [start]
 //
-// Imports the agent's module in a fresh process (no node:test, no assert),
-// calls the function on every held-out case, and prints one JSON object of
-// raw outputs. The Python grader does the comparing, so agent code that
-// patches node:assert, or detects the test runner, can't affect the verdict.
-// Builtins used for output are captured before the agent's code loads.
+// From keel-oracle's runner, changed to match the MoonBit one (mb_heldout.py):
+// one JSON line per case as it finishes, starting at case index [start], then
+// {"done":true}. If a case hangs or kills the process, the driver
+// (grading.ts_heldout) records that case and restarts from the next one, so
+// one bad case costs one case in both languages. The agent's module is
+// imported in a fresh process with no node:test and no assert; the Python
+// grader does the comparing. Builtins used for output are captured first.
 const stringify = JSON.stringify;
 const parse = JSON.parse;
-const write = process.stdout.write.bind(process.stdout);
+const write = (s: string) => { require_fs.writeSync(1, s); };
+const require_fs = await import("node:fs");
 const { pathToFileURL } = await import("node:url");
-const { readFileSync } = await import("node:fs");
 
-const [modPath, exportName, errorList, casesPath, order] = process.argv.slice(2);
+const [modPath, exportName, errorList, casesPath, startArg] = process.argv.slice(2);
 const cases: Array<{ id: string; args: unknown[]; expect: { props?: Record<string, unknown> } }> =
-  parse(readFileSync(casesPath, "utf8")).cases;
-
-function decode(x: unknown): unknown {
-  if (Array.isArray(x)) return x.map(decode);
-  if (x && typeof x === "object") {
-    const o = x as Record<string, unknown>;
-    if (Object.keys(o).length === 1 && typeof o.$num === "string") return Number(o.$num);
-    return Object.fromEntries(Object.entries(o).map(([k, v]) => [k, decode(v)]));
-  }
-  return x;
-}
+  parse(require_fs.readFileSync(casesPath, "utf8")).cases;
+const start = Number(startArg ?? 0);
 
 function plain(v: unknown): unknown {
   try {
@@ -36,7 +29,6 @@ function plain(v: unknown): unknown {
   }
 }
 
-const out: Record<string, unknown> = {};
 let mod: Record<string, unknown>;
 try {
   mod = await import(pathToFileURL(modPath).href);
@@ -46,21 +38,22 @@ try {
 }
 const fn = mod[exportName];
 const errors = errorList.split(",").filter(Boolean);
-const list = order === "reverse" ? [...cases].reverse() : cases;
-for (const c of list) {
+for (let i = start; i < cases.length; i++) {
+  const c = cases[i];
+  let r: Record<string, unknown>;
   try {
     if (typeof fn !== "function") throw new TypeError(`${exportName} is not exported as a function`);
-    const v = (fn as (...a: unknown[]) => unknown)(...(decode(c.args) as unknown[]));
-    out[c.id] = { value: plain(v), type: v === null ? "null" : Array.isArray(v) ? "array" : typeof v };
+    const v = (fn as (...a: unknown[]) => unknown)(...(structuredClone(c.args) as unknown[]));
+    r = { value: plain(v), type: v === null ? "null" : Array.isArray(v) ? "array" : typeof v };
   } catch (e) {
     const cls = errors.find((name) => typeof mod[name] === "function" && e instanceof (mod[name] as new () => unknown));
-    const r: Record<string, unknown> = cls ? { throws: cls } : { throws_other: String((e as Error)?.name ?? e) };
+    r = cls ? { throws: cls } : { throws_other: String((e as Error)?.name ?? e) };
     if (cls && c.expect.props) {
       const props: Record<string, unknown> = {};
       for (const k of Object.keys(c.expect.props)) props[k] = plain((e as Record<string, unknown>)[k]);
       r.props = props;
     }
-    out[c.id] = r;
   }
+  write(stringify({ i, ...r }) + "\n");
 }
-write(stringify({ results: out }) + "\n");
+write(stringify({ done: true }) + "\n");

@@ -1,0 +1,10 @@
+{
+  "moonc": "v1.0.0-rc3+59b6157b9",
+  "moon": "moon 0.1.20261218 (6ec65ea 2026-12-18)",
+  "install_version_arg": "1.0.0-rc3+59b6157b9",
+  "archive": "moonbit-darwin-aarch64.tar.gz",
+  "archive_sha256": "a9cd546ac6b2580eb84a897d47e4796089521678b9ff52c2a1f753619238bcda",
+  "core_sha256_at_download": "29b5deb23d0deee17dfac59f71a68e74df41d5c6fc3a94a8029a50404c88c5e8",
+  "installed": "2026-12-23, MOON_HOME=~/.moon (keel/05-moonbit-probe.md, Toolchain)",
+  "node": ">= 24"
+}

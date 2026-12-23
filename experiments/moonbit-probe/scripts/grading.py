@@ -92,17 +92,36 @@ def ts_visible(tree: Path, test_glob="test/**/*.test.ts"):
 
 
 def ts_heldout(task, tree: Path):
+    """Raw outputs per case id, restarting after a case that hangs or kills the process (as for MoonBit)."""
     m = meta(task)["ts"]
     cases_path = TASKS / base_task(task) / "heldout" / "cases.json"
-    code, out, err = run(["node", str(HERE / "heldout-runner.ts"), str(tree / m["module"]), m["export"],
-                          ",".join(m["errors"]), str(cases_path)], tree, timeout=120)
-    try:
-        r = json.loads(out.strip().splitlines()[-1])
-    except (ValueError, IndexError):
-        return {"error": "timeout" if code is None else (err or out)[-1500:]}
-    if "load_error" in r:
-        return {"error": r["load_error"][-1500:]}
-    return r
+    cs = cases(task)
+    results, start, restarts = {}, 0, 0
+    while start < len(cs):
+        code, out, err = run(["node", str(HERE / "heldout-runner.ts"), str(tree / m["module"]), m["export"],
+                              ",".join(m["errors"]), str(cases_path), str(start)], tree, timeout=mb_heldout.CASE_TIMEOUT_S)
+        last, done = start - 1, False
+        for line in out.splitlines():
+            try:
+                d = json.loads(line)
+            except ValueError:
+                continue
+            if "load_error" in d:
+                return {"error": d["load_error"][-1500:]}
+            if d.get("done"):
+                done = True
+            elif "i" in d:
+                k = d.pop("i")
+                results[k] = d
+                last = max(last, k)
+        if done:
+            break
+        bad = last + 1
+        if bad >= len(cs):
+            break
+        results[bad] = {"timeout": True} if code is None else {"panic": (err.strip().splitlines() or ["?"])[-1][:300]}
+        start, restarts = bad + 1, restarts + 1
+    return {"results": {c["id"]: results.get(k, {"missing": True}) for k, c in enumerate(cs)}, "restarts": restarts}
 
 
 # ------------------------------------------------------------------ MoonBit
