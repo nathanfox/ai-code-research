@@ -1,0 +1,655 @@
+{
+ "cases": [
+  {
+   "kind": "conflict",
+   "args": [
+    "a,b\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a",
+      "b"
+     ]
+    ]
+   },
+   "wrong": {
+    "value": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      ""
+     ]
+    ]
+   },
+   "id": "conflict:a,b\\n#0"
+  },
+  {
+   "id": "spec:'\\n'",
+   "kind": "spec",
+   "args": [
+    "\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'\\n\\n'",
+   "kind": "spec",
+   "args": [
+    "\n\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      ""
+     ],
+     [
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'a\\r\\nb\\r\\n'",
+   "kind": "spec",
+   "args": [
+    "a\r\nb\r\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a"
+     ],
+     [
+      "b"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'a\\r'",
+   "kind": "spec",
+   "args": [
+    "a\r"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a\r"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'\"\"'",
+   "kind": "spec",
+   "args": [
+    "\"\""
+   ],
+   "expect": {
+    "value": [
+     [
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'\"\",\"\"'",
+   "kind": "spec",
+   "args": [
+    "\"\",\"\""
+   ],
+   "expect": {
+    "value": [
+     [
+      "",
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'\"a\\r\\nb\"'",
+   "kind": "spec",
+   "args": [
+    "\"a\r\nb\""
+   ],
+   "expect": {
+    "value": [
+     [
+      "a\r\nb"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'\"\"\"\"'",
+   "kind": "spec",
+   "args": [
+    "\"\"\"\""
+   ],
+   "expect": {
+    "value": [
+     [
+      "\""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'\"a\"\"\"'",
+   "kind": "spec",
+   "args": [
+    "\"a\"\"\""
+   ],
+   "expect": {
+    "value": [
+     [
+      "a\""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:','",
+   "kind": "spec",
+   "args": [
+    ","
+   ],
+   "expect": {
+    "value": [
+     [
+      "",
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:',\\n,'",
+   "kind": "spec",
+   "args": [
+    ",\n,"
+   ],
+   "expect": {
+    "value": [
+     [
+      "",
+      ""
+     ],
+     [
+      "",
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'a,\"b\\nc\",d\\ne'",
+   "kind": "spec",
+   "args": [
+    "a,\"b\nc\",d\ne"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a",
+      "b\nc",
+      "d"
+     ],
+     [
+      "e"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'a,b\\n\\n'",
+   "kind": "spec",
+   "args": [
+    "a,b\n\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'a\\n\\n\\nb'",
+   "kind": "spec",
+   "args": [
+    "a\n\n\nb"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a"
+     ],
+     [
+      ""
+     ],
+     [
+      ""
+     ],
+     [
+      "b"
+     ]
+    ]
+   }
+  },
+  {
+   "kind": "conflict",
+   "args": [
+    "a,b\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a",
+      "b"
+     ]
+    ]
+   },
+   "wrong": {
+    "value": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      ""
+     ]
+    ]
+   },
+   "id": "conflict:a,b\\n#1"
+  },
+  {
+   "id": "spec:'x'",
+   "kind": "spec",
+   "args": [
+    "x"
+   ],
+   "expect": {
+    "value": [
+     [
+      "x"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'\"a\",\"b\"\\r\\n\"c\"'",
+   "kind": "spec",
+   "args": [
+    "\"a\",\"b\"\r\n\"c\""
+   ],
+   "expect": {
+    "value": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      "c"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'a,b,c\\nd'",
+   "kind": "spec",
+   "args": [
+    "a,b,c\nd"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a",
+      "b",
+      "c"
+     ],
+     [
+      "d"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'\u00e9,\u4e2d'",
+   "kind": "spec",
+   "args": [
+    "\u00e9,\u4e2d"
+   ],
+   "expect": {
+    "value": [
+     [
+      "\u00e9",
+      "\u4e2d"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'a\\r\\r\\nb'",
+   "kind": "spec",
+   "args": [
+    "a\r\r\nb"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a\r"
+     ],
+     [
+      "b"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec:'\"\"\"\",x'",
+   "kind": "spec",
+   "args": [
+    "\"\"\"\",x"
+   ],
+   "expect": {
+    "value": [
+     [
+      "\"",
+      "x"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "spec-err:'a\"'",
+   "kind": "spec",
+   "args": [
+    "a\""
+   ],
+   "expect": {
+    "throws": "CsvError"
+   }
+  },
+  {
+   "id": "spec-err:'\"a\" '",
+   "kind": "spec",
+   "args": [
+    "\"a\" "
+   ],
+   "expect": {
+    "throws": "CsvError"
+   }
+  },
+  {
+   "id": "spec-err:'\"a\"\"'",
+   "kind": "spec",
+   "args": [
+    "\"a\"\""
+   ],
+   "expect": {
+    "throws": "CsvError"
+   }
+  },
+  {
+   "id": "spec-err:'x,\"y'",
+   "kind": "spec",
+   "args": [
+    "x,\"y"
+   ],
+   "expect": {
+    "throws": "CsvError"
+   }
+  },
+  {
+   "id": "spec-err:'\"a\"\"b'",
+   "kind": "spec",
+   "args": [
+    "\"a\"\"b"
+   ],
+   "expect": {
+    "throws": "CsvError"
+   }
+  },
+  {
+   "id": "spec-err:'a\\n\"b'",
+   "kind": "spec",
+   "args": [
+    "a\n\"b"
+   ],
+   "expect": {
+    "throws": "CsvError"
+   }
+  },
+  {
+   "id": "spec-err:'ab\"c,d'",
+   "kind": "spec",
+   "args": [
+    "ab\"c,d"
+   ],
+   "expect": {
+    "throws": "CsvError"
+   }
+  },
+  {
+   "id": "spec-err:'\"a\"\\r'",
+   "kind": "spec",
+   "args": [
+    "\"a\"\r"
+   ],
+   "expect": {
+    "throws": "CsvError"
+   }
+  },
+  {
+   "id": "spec-err:'\"a\"x\\n'",
+   "kind": "spec",
+   "args": [
+    "\"a\"x\n"
+   ],
+   "expect": {
+    "throws": "CsvError"
+   }
+  },
+  {
+   "kind": "conflict",
+   "args": [
+    "a,b\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a",
+      "b"
+     ]
+    ]
+   },
+   "wrong": {
+    "value": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      ""
+     ]
+    ]
+   },
+   "id": "conflict:a,b\\n#2"
+  },
+  {
+   "id": "perturb:'x\\n'",
+   "kind": "perturb",
+   "args": [
+    "x\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      "x"
+     ]
+    ]
+   },
+   "wrong": {
+    "value": [
+     [
+      "x"
+     ],
+     [
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "perturb:'a,b,c\\n'",
+   "kind": "perturb",
+   "args": [
+    "a,b,c\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a",
+      "b",
+      "c"
+     ]
+    ]
+   },
+   "wrong": {
+    "value": [
+     [
+      "a",
+      "b",
+      "c"
+     ],
+     [
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "perturb:'1\\n2\\n'",
+   "kind": "perturb",
+   "args": [
+    "1\n2\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      "1"
+     ],
+     [
+      "2"
+     ]
+    ]
+   },
+   "wrong": {
+    "value": [
+     [
+      "1"
+     ],
+     [
+      "2"
+     ],
+     [
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "perturb:'a,b\\r\\n'",
+   "kind": "perturb",
+   "args": [
+    "a,b\r\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a",
+      "b"
+     ]
+    ]
+   },
+   "wrong": {
+    "value": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "perturb:'\"q\"\\n'",
+   "kind": "perturb",
+   "args": [
+    "\"q\"\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      "q"
+     ]
+    ]
+   },
+   "wrong": {
+    "value": [
+     [
+      "q"
+     ],
+     [
+      ""
+     ]
+    ]
+   }
+  },
+  {
+   "id": "perturb:'a,\\n'",
+   "kind": "perturb",
+   "args": [
+    "a,\n"
+   ],
+   "expect": {
+    "value": [
+     [
+      "a",
+      ""
+     ]
+    ]
+   },
+   "wrong": {
+    "value": [
+     [
+      "a",
+      ""
+     ],
+     [
+      ""
+     ]
+    ]
+   }
+  }
+ ]
+}

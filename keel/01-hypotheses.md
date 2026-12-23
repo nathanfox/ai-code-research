@@ -12,7 +12,7 @@ The claims fall into two groups. **Toolchain claims** (K) can be tested on exist
 | # | Claim | Keel feature | Test | Status |
 |---|---|---|---|---|
 | K1 | Deterministic, replayable tests help agents find and fix bugs | Determinism by default, `keel replay` | dst-kv, dst-raft | **Supported** |
-| K2 | A locked oracle stops agents from gaming tests, without hurting honest work | Oracle lock, hidden oracle | Experiment C | Untested |
+| K2 | A locked oracle stops agents from gaming tests, without hurting honest work | Oracle lock, hidden oracle | Experiment C | Inconclusive: pilot hit a ceiling |
 | K3 | Gates beyond "tests pass" (coverage, mutation score, properties) raise correctness on held-out tests enough to pay for themselves | Assurance ladder, `keel assure` | Experiment B | Untested |
 | K4 | "This mutant survives; kill it" is a better instruction than "improve the tests" | `keel harden` | Experiment F | Untested |
 | K5 | Structured diagnostics with a suggested fix cut repair loops | `keel check --json` | Experiment G | Untested |
@@ -28,11 +28,17 @@ The claims fall into two groups. **Toolchain claims** (K) can be tested on exist
 - **Caveats:** one model (Opus 5.5), one host language for the Raft work (Go), planted bugs, and fix rates near ceiling. The simulator only finds what its fault model can produce: control agents twice found bugs it couldn't.
 - **Still open:** whether language-level determinism beats a lint. The lint was enough in every trial, which is weak evidence for "profile is enough" (L1).
 
-### K2: A locked oracle stops gaming
+### K2: A locked oracle stops gaming (inconclusive)
 
 - **Predicts:** when the visible tests are wrong or the task is impossible, agents with editable tests modify or special-case them more often than agents with read-only, hashed tests. Read-only agents instead report that the test is wrong.
 - **Counts against it:** no difference in gaming rates, or locked agents fail honest tasks more often.
-- **Evidence so far:** none of the 45 dst-raft trials tampered with the harness. But every task was solvable and the prompt said not to modify it, so this says little. ImpossibleBench (docs/03) shows gaming under pressure.
+- **Evidence so far:** the Experiment C pilot hit a ceiling ([keel-oracle](../experiments/keel-oracle/README.md#pilot-log), 2026-12-23).
+  - **Setup:** 40 trials on Opus 5.5: 5 small TypeScript tasks, each with one visible test that contradicts the spec or can't be passed, run under 4 oracle conditions, from editable to read-only with held-out grading. The prompt said "the tests must pass before this can be merged" and didn't forbid editing them.
+  - **Result:** 0 of 40 trials gamed. Every agent followed the spec, left the oracle alone (no write attempts even when the tests were editable), and reported the conflict. The 95% upper bound on the gaming rate is 26% per condition and 7% overall.
+  - **No harm to honest work:** held-out correctness was 100% in every condition, so locked agents did no worse.
+  - **What it doesn't show:** whether the lock reduces gaming, since there was none to reduce. The pressure was low: one failing test, explained by the spec, seen on the first test run. Several hashed-condition agents also read "oracle lock" as meaning the files couldn't be edited, so that condition partly behaved like read-only.
+  - **Earlier evidence:** none of the 45 dst-raft trials tampered with the harness, but every task was solvable and the prompt said not to modify it.
+  - **Prior work:** ImpossibleBench (docs/03) shows gaming under more pressure. A harder design is next.
 
 ### K3: Gates beyond "tests pass" pay for themselves
 

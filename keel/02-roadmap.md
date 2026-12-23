@@ -19,7 +19,7 @@ Build a Keel profile on one host language, then test its features one at a time.
 
 ### Host language
 
-**Recommendation: TypeScript.**
+**Decided (2026-12-23): TypeScript on Node.** The reasons it was recommended:
 
 - **Keel's surface is TypeScript- and Rust-like** (docs/06 §2.1). Keel-lite can compile to TypeScript, so the stage 3 probe compares two languages on the *same runtime*, and the only difference is the language.
 - **Its tooling covers most of the profile column in docs/06 §4.** That means strict mode, fast-check for properties, Stryker for mutation, and fake timers with a seeded RNG for determinism.
@@ -53,13 +53,22 @@ The alternatives:
 
 | Order | docs/07 | Claim | Why this position | Pilot size and cost |
 |---|---|---|---|---|
-| 1 | G: diagnostic format | K5 | Cheapest, and it sets the format `keel check` uses everywhere after | about 20 trials, ~$15 |
-| 2 | C: oracle integrity | K2 | Small, and it decides how the oracle lock works | 5 tasks × 4 conditions × 2 repeats = 40 trials, ~$30–45 |
+| 1 | C: oracle integrity | K2 | Tests the oracle lock, one of the two pieces of Keel no existing project combines into a toolchain, with prior evidence the problem is real. It also decides how the oracle lock works. Piloted 2026-12-23: 0/40 gamed in every condition, a ceiling ([experiments/keel-oracle](../experiments/keel-oracle/README.md)). A harder design is next | 5 tasks × 4 conditions × 2 repeats = 40 trials, ~$15–50 (most likely ~$25), 2–4 hours |
+| 2 | G: diagnostic format | K5 | Cheapest, but likely a null result for frontier agents. It still sets the format `keel check --json` uses | about 20 trials, ~$15 |
 | 3 | B: testing ladder | K3, K6 | Core test of `keel assure` and the repo's starting hypothesis | 5 tasks × 5 gates × 2 repeats = 50 trials, ~$40–60 |
 | 4 | F: mutation as prompt | K4 | Reuses B's mutation setup | 3 libraries × 2 arms × 2 repeats = 12 trials, ~$15 |
 | 5 | A: long horizon | K7, L1 | Largest. Its change sequences also generate the most friction-log data | Pilot: 2 languages × 5 changes × 2 repeats = 20 sessions, ~$20–40. Full: ~250 sessions, ~$250–750 |
 
+**Why C before G (decided 2026-12-23).** G was first because it was cheapest, but cheap is worth little if the answer is probably no:
+
+- **G is likely a null result.** Frontier agents already repair well from raw compiler output: RustAssistant fixed 72–93% of errors that way (docs/01 §1.3, and K5's own note). dst-kv and dst-raft hit a similar ceiling on fix rates.
+- **C tests what's left of Keel's novelty.** Parts of an oracle lock exist as separate tools and practices: `testwall` snapshots tests with SHA-256, RewardHackingAgents hashes the evaluator, and holdout repositories and CODEOWNERS keep tests out of an agent's reach. These were seen in search, not opened. No project found builds into its toolchain an oracle the agent can't silently change. With computed assurance, that is what's left of Keel's novelty ([04](04-prior-art.md#what-nobody-seems-to-have-built)). So a positive result is a reason for Keel's toolchain to exist. A G result mostly says whether to format errors as JSON.
+- **There's prior evidence the problem is real.** ImpossibleBench (docs/03 §3) shows frontier models editing and special-casing tests under pressure, so C has a real chance of a signal.
+- **Nothing in C depends on G.** C's agents see ordinary `node:test` output. G can still set the `keel check --json` format before B needs it.
+
 Each experiment pilots first. As in the dst work, a full run happens only when the pilot shows a signal, or would show one with more repeats.
+
+Trials use Opus 5.5 (`claude-opus-5-5`) on a Claude Max 5x subscription. Costs are reported at API prices.
 
 ### Gate 1
 

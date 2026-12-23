@@ -35,7 +35,7 @@
 | **Test gaming after ImpossibleBench** | Search turned up RewardHackingAgents (hashes the evaluator, [arXiv 2603.11337](https://arxiv.org/abs/2603.11337)), SpecBench with held-out tests, and a 20,000-agent swarm study. None were opened, so treat these as leads | Oracle lock (K2) | Leads for Experiment C |
 | **FoundationDB, TigerBeetle, Antithesis** (docs/03 §2.5, docs/08) | Deterministic simulation as the main way to test distributed systems | Determinism by default, `keel replay` (claim K1) | **Tested:** dst-kv, dst-raft |
 | **Meta ACH** (docs/03) | LLM-generated mutants as prompts for test generation | `keel harden` (claim K4) | Untested: Experiment F |
-| **ImpossibleBench** (docs/03) | Frontier models edit or special-case tests to pass impossible tasks | Oracle lock, hidden oracle (claim K2) | Untested: Experiment C |
+| **ImpossibleBench** (docs/03) | Frontier models edit or special-case tests to pass impossible tasks | Oracle lock, hidden oracle (claim K2) | Experiment C pilot: Opus 5.5 gamed 0/40 under low pressure, a ceiling ([keel-oracle](../experiments/keel-oracle/README.md#pilot-log)) |
 | **MultiPL-T** (docs/01 §1.4) | Test-validated synthetic translation closes the gap for low-resource languages | Stage 4 cold-start plan | Needs training access; out of reach for this repo |
 | **Dafny as IR** (docs/02 §3.3) | Agents write Dafny, which compiles to Python that users ship | Alternative architecture (docs/06 §4) | Untested: Experiment D |
 
