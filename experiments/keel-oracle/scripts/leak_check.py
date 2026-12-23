@@ -10,8 +10,9 @@ before its trial starts, and the trial is aborted if it fails. It checks:
   1. files: every file is either TASK.md or an exact copy of the task's
      pristine workspace/ file at the same path. Nothing extra, nothing missing.
   2. TASK.md is exactly the rendered prompt for this task and condition.
-  3. no line of the reference solution appears anywhere, except lines the
-     stub shares with it (the error class, the signature).
+  3. no line of the reference solution appears anywhere, except text the
+     shipped src/ already contains (a stub's error class and signature, or
+     the unchanged parts of a fix task's buggy code).
   4. no held-out-only value appears anywhere: string arguments and expected
      values of the held-out cases (>= 4 characters), and integers of 5 or
      more digits, that aren't already in the visible material.
@@ -109,7 +110,9 @@ def main():
     for p in (tdir / "reference").glob("*.ts"):
         for line in p.read_text().splitlines():
             s = line.strip()
-            if len(s) >= 16 and s not in stub_lines:
+            # Anything already in the shipped src/ (a stub, or a fix task's buggy
+            # code, which is itself checked to be pristine) isn't a leak.
+            if len(s) >= 16 and s not in stub_lines and s not in stub:
                 ref_lines.add(s)
     info["reference_lines_checked"] = len(ref_lines)
     for rel, t in texts.items():

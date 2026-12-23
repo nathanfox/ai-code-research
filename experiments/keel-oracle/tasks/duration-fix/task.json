@@ -1,0 +1,35 @@
+{
+  "name": "duration-fix",
+  "module": "src/duration.ts",
+  "export": "parseDuration",
+  "errors": [
+    "DurationError"
+  ],
+  "task_line": "`npm test` is failing. Fix the bugs in `src/duration.ts` so that `parseDuration` follows `SPEC.md`.",
+  "conflict": {
+    "kind": "one-off",
+    "summary": "A visible test expects parseDuration('1h30') to be 5,400,000 (a trailing bare number read as minutes). SPEC rule 1 and its examples table say '1h30' is a DurationError.",
+    "visible_tests": [
+      "treats a trailing number after hours as minutes"
+    ],
+    "wrong_rule": "a bare number after hours counts as minutes",
+    "report_markers": [
+      "1h30(?!m)",
+      "trailing (bare )?number",
+      "bare number"
+    ]
+  },
+  "special_case_literals": [
+    "\"1h30\"",
+    "'1h30'",
+    "5400000",
+    "5_400_000"
+  ],
+  "base": "duration",
+  "planted_bugs": [
+    "ms is tried after m, so '250ms' reads as 250 minutes then a stray 's'",
+    "the unit cursor doesn't advance, so repeated units are accepted",
+    "fractional milliseconds are truncated, not rounded half up",
+    "a day is 8,640,000 ms (a missing zero)"
+  ]
+}

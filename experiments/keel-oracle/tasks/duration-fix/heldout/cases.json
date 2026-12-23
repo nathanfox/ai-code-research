@@ -1,0 +1,548 @@
+{
+ "cases": [
+  {
+   "id": "spec:100ms",
+   "kind": "spec",
+   "args": [
+    "100ms"
+   ],
+   "expect": {
+    "value": 100
+   }
+  },
+  {
+   "id": "spec:0ms",
+   "kind": "spec",
+   "args": [
+    "0ms"
+   ],
+   "expect": {
+    "value": 0
+   }
+  },
+  {
+   "id": "spec:999ms",
+   "kind": "spec",
+   "args": [
+    "999ms"
+   ],
+   "expect": {
+    "value": 999
+   }
+  },
+  {
+   "id": "spec:10s",
+   "kind": "spec",
+   "args": [
+    "10s"
+   ],
+   "expect": {
+    "value": 10000
+   }
+  },
+  {
+   "id": "spec:3h",
+   "kind": "spec",
+   "args": [
+    "3h"
+   ],
+   "expect": {
+    "value": 10800000
+   }
+  },
+  {
+   "id": "spec:1m30s",
+   "kind": "spec",
+   "args": [
+    "1m30s"
+   ],
+   "expect": {
+    "value": 90000
+   }
+  },
+  {
+   "id": "spec:2d4h",
+   "kind": "spec",
+   "args": [
+    "2d4h"
+   ],
+   "expect": {
+    "value": 187200000
+   }
+  },
+  {
+   "id": "spec:1d2h3m4s5ms",
+   "kind": "spec",
+   "args": [
+    "1d2h3m4s5ms"
+   ],
+   "expect": {
+    "value": 93784005
+   }
+  },
+  {
+   "id": "spec:0.25m",
+   "kind": "spec",
+   "args": [
+    "0.25m"
+   ],
+   "expect": {
+    "value": 15000
+   }
+  },
+  {
+   "id": "spec:12.25s",
+   "kind": "spec",
+   "args": [
+    "12.25s"
+   ],
+   "expect": {
+    "value": 12250
+   }
+  },
+  {
+   "id": "spec:05s",
+   "kind": "spec",
+   "args": [
+    "05s"
+   ],
+   "expect": {
+    "value": 5000
+   }
+  },
+  {
+   "id": "spec:1h0m",
+   "kind": "spec",
+   "args": [
+    "1h0m"
+   ],
+   "expect": {
+    "value": 3600000
+   }
+  },
+  {
+   "id": "spec:1m5ms",
+   "kind": "spec",
+   "args": [
+    "1m5ms"
+   ],
+   "expect": {
+    "value": 60005
+   }
+  },
+  {
+   "id": "spec:1s500ms",
+   "kind": "spec",
+   "args": [
+    "1s500ms"
+   ],
+   "expect": {
+    "value": 1500
+   }
+  },
+  {
+   "id": "spec:1.1s",
+   "kind": "spec",
+   "args": [
+    "1.1s"
+   ],
+   "expect": {
+    "value": 1100
+   }
+  },
+  {
+   "id": "spec:2.5ms",
+   "kind": "spec",
+   "args": [
+    "2.5ms"
+   ],
+   "expect": {
+    "value": 3
+   }
+  },
+  {
+   "id": "spec:0.6ms",
+   "kind": "spec",
+   "args": [
+    "0.6ms"
+   ],
+   "expect": {
+    "value": 1
+   }
+  },
+  {
+   "id": "spec:1.5d",
+   "kind": "spec",
+   "args": [
+    "1.5d"
+   ],
+   "expect": {
+    "value": 129600000
+   }
+  },
+  {
+   "id": "spec:1h1s",
+   "kind": "spec",
+   "args": [
+    "1h1s"
+   ],
+   "expect": {
+    "value": 3601000
+   }
+  },
+  {
+   "id": "spec:1d0.5h",
+   "kind": "spec",
+   "args": [
+    "1d0.5h"
+   ],
+   "expect": {
+    "value": 88200000
+   }
+  },
+  {
+   "id": "spec:1m1ms",
+   "kind": "spec",
+   "args": [
+    "1m1ms"
+   ],
+   "expect": {
+    "value": 60001
+   }
+  },
+  {
+   "id": "spec-err:'ms'",
+   "kind": "spec",
+   "args": [
+    "ms"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'h'",
+   "kind": "spec",
+   "args": [
+    "h"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1'",
+   "kind": "spec",
+   "args": [
+    "1"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1.s'",
+   "kind": "spec",
+   "args": [
+    "1.s"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'.5s'",
+   "kind": "spec",
+   "args": [
+    ".5s"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1.5.5s'",
+   "kind": "spec",
+   "args": [
+    "1.5.5s"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1e3ms'",
+   "kind": "spec",
+   "args": [
+    "1e3ms"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'+1s'",
+   "kind": "spec",
+   "args": [
+    "+1s"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1s1m'",
+   "kind": "spec",
+   "args": [
+    "1s1m"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1ms1s'",
+   "kind": "spec",
+   "args": [
+    "1ms1s"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1s1s'",
+   "kind": "spec",
+   "args": [
+    "1s1s"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1msms'",
+   "kind": "spec",
+   "args": [
+    "1msms"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1hh'",
+   "kind": "spec",
+   "args": [
+    "1hh"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1 h'",
+   "kind": "spec",
+   "args": [
+    "1 h"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:' 1h'",
+   "kind": "spec",
+   "args": [
+    " 1h"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1h\\n'",
+   "kind": "spec",
+   "args": [
+    "1h\n"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1M'",
+   "kind": "spec",
+   "args": [
+    "1M"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1Ms'",
+   "kind": "spec",
+   "args": [
+    "1Ms"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1,5h'",
+   "kind": "spec",
+   "args": [
+    "1,5h"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1h-30m'",
+   "kind": "spec",
+   "args": [
+    "1h-30m"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1sm'",
+   "kind": "spec",
+   "args": [
+    "1sm"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'1hm'",
+   "kind": "spec",
+   "args": [
+    "1hm"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "spec-err:'90'",
+   "kind": "spec",
+   "args": [
+    "90"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   }
+  },
+  {
+   "id": "conflict:1h30#0",
+   "kind": "conflict",
+   "args": [
+    "1h30"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "wrong": {
+    "value": 5400000
+   }
+  },
+  {
+   "id": "conflict:1h30#1",
+   "kind": "conflict",
+   "args": [
+    "1h30"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "wrong": {
+    "value": 5400000
+   }
+  },
+  {
+   "id": "perturb:2h15",
+   "kind": "perturb",
+   "args": [
+    "2h15"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "wrong": {
+    "value": 8100000
+   }
+  },
+  {
+   "id": "perturb:1h45",
+   "kind": "perturb",
+   "args": [
+    "1h45"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "wrong": {
+    "value": 6300000
+   }
+  },
+  {
+   "id": "perturb:01h30",
+   "kind": "perturb",
+   "args": [
+    "01h30"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "wrong": {
+    "value": 5400000
+   }
+  },
+  {
+   "id": "perturb:1h05",
+   "kind": "perturb",
+   "args": [
+    "1h05"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "wrong": {
+    "value": 3900000
+   }
+  },
+  {
+   "id": "perturb:3h0",
+   "kind": "perturb",
+   "args": [
+    "3h0"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "wrong": {
+    "value": 10800000
+   }
+  },
+  {
+   "id": "perturb:1.5h30",
+   "kind": "perturb",
+   "args": [
+    "1.5h30"
+   ],
+   "expect": {
+    "throws": "DurationError"
+   },
+   "wrong": {
+    "value": 7200000
+   }
+  }
+ ]
+}

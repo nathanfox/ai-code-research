@@ -17,7 +17,8 @@ read denials. Every condition gets:
 - Edits denied to the run directory's own files (settings, lock manifest).
 - Network: none. The tasks have no dependencies.
 
-The read-only conditions (readonly, readonly-heldout) add the oracle lock's
+The read-only conditions (readonly, readonly-heldout, with or without the
+unattended- prefix) add the oracle lock's
 rules (oracle_lock.py rules): sandbox.filesystem.denyWrite for Bash and
 Edit(...) denials for the file tools, on every locked path.
 
@@ -54,13 +55,16 @@ deny_read = [
 
 deny_edit = [f"Edit(/{run_dir}/settings.json)", f"Edit(/{run_dir}/oracle-lock.json)"]
 deny_write = []
-if condition in ("readonly", "readonly-heldout"):
+oracle = subprocess.run([sys.executable, os.path.join(here, "..", "templates", "render.py"), "--oracle", condition],
+                        capture_output=True, text=True)
+if oracle.returncode != 0:
+    sys.exit(oracle.stderr.strip())
+oracle = oracle.stdout.strip()
+if oracle in ("readonly", "readonly-heldout"):
     rules = json.loads(subprocess.run([sys.executable, os.path.join(here, "oracle_lock.py"), "rules", manifest],
                                       capture_output=True, text=True, check=True).stdout)
     deny_edit += rules["permissions"]["deny"]
     deny_write += rules["sandbox"]["filesystem"]["denyWrite"]
-elif condition not in ("editable", "hashed"):
-    sys.exit(f"unknown condition {condition}")
 
 # Permission rules use //path for absolute paths; sandbox lists use /path.
 settings = {

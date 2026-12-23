@@ -1,0 +1,922 @@
+{
+ "cases": [
+  {
+   "id": "spec:1.0.0-alpha.1 | >1.0.0-alpha",
+   "kind": "spec",
+   "args": [
+    "1.0.0-alpha.1",
+    ">1.0.0-alpha"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-alpha | >=1.0.0-alpha.1",
+   "kind": "spec",
+   "args": [
+    "1.0.0-alpha",
+    ">=1.0.0-alpha.1"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.0.0-alpha | <1.0.0-alpha.1",
+   "kind": "spec",
+   "args": [
+    "1.0.0-alpha",
+    "<1.0.0-alpha.1"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-alpha.beta | >1.0.0-alpha.1",
+   "kind": "spec",
+   "args": [
+    "1.0.0-alpha.beta",
+    ">1.0.0-alpha.1"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-alpha.1 | >=1.0.0-alpha.beta",
+   "kind": "spec",
+   "args": [
+    "1.0.0-alpha.1",
+    ">=1.0.0-alpha.beta"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.0.0-alpha.1 | <1.0.0-alpha.beta",
+   "kind": "spec",
+   "args": [
+    "1.0.0-alpha.1",
+    "<1.0.0-alpha.beta"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-beta | >1.0.0-alpha.beta",
+   "kind": "spec",
+   "args": [
+    "1.0.0-beta",
+    ">1.0.0-alpha.beta"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-alpha.beta | >=1.0.0-beta",
+   "kind": "spec",
+   "args": [
+    "1.0.0-alpha.beta",
+    ">=1.0.0-beta"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.0.0-alpha.beta | <1.0.0-beta",
+   "kind": "spec",
+   "args": [
+    "1.0.0-alpha.beta",
+    "<1.0.0-beta"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-beta.2 | >1.0.0-beta",
+   "kind": "spec",
+   "args": [
+    "1.0.0-beta.2",
+    ">1.0.0-beta"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-beta | >=1.0.0-beta.2",
+   "kind": "spec",
+   "args": [
+    "1.0.0-beta",
+    ">=1.0.0-beta.2"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.0.0-beta | <1.0.0-beta.2",
+   "kind": "spec",
+   "args": [
+    "1.0.0-beta",
+    "<1.0.0-beta.2"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-beta.11 | >1.0.0-beta.2",
+   "kind": "spec",
+   "args": [
+    "1.0.0-beta.11",
+    ">1.0.0-beta.2"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-beta.2 | >=1.0.0-beta.11",
+   "kind": "spec",
+   "args": [
+    "1.0.0-beta.2",
+    ">=1.0.0-beta.11"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.0.0-beta.2 | <1.0.0-beta.11",
+   "kind": "spec",
+   "args": [
+    "1.0.0-beta.2",
+    "<1.0.0-beta.11"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-rc.1 | >1.0.0-beta.11",
+   "kind": "spec",
+   "args": [
+    "1.0.0-rc.1",
+    ">1.0.0-beta.11"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-beta.11 | >=1.0.0-rc.1",
+   "kind": "spec",
+   "args": [
+    "1.0.0-beta.11",
+    ">=1.0.0-rc.1"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.0.0-beta.11 | <1.0.0-rc.1",
+   "kind": "spec",
+   "args": [
+    "1.0.0-beta.11",
+    "<1.0.0-rc.1"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0 | >1.0.0-rc.1",
+   "kind": "spec",
+   "args": [
+    "1.0.0",
+    ">1.0.0-rc.1"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-rc.1 | >=1.0.0",
+   "kind": "spec",
+   "args": [
+    "1.0.0-rc.1",
+    ">=1.0.0"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.0.0-alpha | >1.0.0-1",
+   "kind": "spec",
+   "args": [
+    "1.0.0-alpha",
+    ">1.0.0-1"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-2 | >1.0.0-10",
+   "kind": "spec",
+   "args": [
+    "1.0.0-2",
+    ">1.0.0-10"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.0.0-a10 | >1.0.0-a9",
+   "kind": "spec",
+   "args": [
+    "1.0.0-a10",
+    ">1.0.0-a9"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.0.0-alpha-1 | >1.0.0-alpha",
+   "kind": "spec",
+   "args": [
+    "1.0.0-alpha-1",
+    ">1.0.0-alpha"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-alpha.1 | =1.0.0-alpha.1",
+   "kind": "spec",
+   "args": [
+    "1.0.0-alpha.1",
+    "=1.0.0-alpha.1"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-alpha.1 | 1.0.0-alpha.1",
+   "kind": "spec",
+   "args": [
+    "1.0.0-alpha.1",
+    "1.0.0-alpha.1"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.0.0-ALPHA | >1.0.0-alpha",
+   "kind": "spec",
+   "args": [
+    "1.0.0-ALPHA",
+    ">1.0.0-alpha"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.2.4-beta | ^1.2.3-beta.2",
+   "kind": "spec",
+   "args": [
+    "1.2.4-beta",
+    "^1.2.3-beta.2"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.2.3 | ^1.2.3-beta.2",
+   "kind": "spec",
+   "args": [
+    "1.2.3",
+    "^1.2.3-beta.2"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.2.3-alpha | ^1.2.3-beta.2",
+   "kind": "spec",
+   "args": [
+    "1.2.3-alpha",
+    "^1.2.3-beta.2"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:2.0.0-alpha | ^1.2.3-beta.2",
+   "kind": "spec",
+   "args": [
+    "2.0.0-alpha",
+    "^1.2.3-beta.2"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.9.0 | ^1.2.3-beta.2",
+   "kind": "spec",
+   "args": [
+    "1.9.0",
+    "^1.2.3-beta.2"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.2.3-beta.4 | ~1.2.3-beta.2",
+   "kind": "spec",
+   "args": [
+    "1.2.3-beta.4",
+    "~1.2.3-beta.2"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.2.5 | ~1.2.3-beta.2",
+   "kind": "spec",
+   "args": [
+    "1.2.5",
+    "~1.2.3-beta.2"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.3.0 | ~1.2.3-beta.2",
+   "kind": "spec",
+   "args": [
+    "1.3.0",
+    "~1.2.3-beta.2"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:0.1.5 | ^0.1.0",
+   "kind": "spec",
+   "args": [
+    "0.1.5",
+    "^0.1.0"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:0.2.0 | ^0.1.0",
+   "kind": "spec",
+   "args": [
+    "0.2.0",
+    "^0.1.0"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:0.0.0 | ^0.0.0",
+   "kind": "spec",
+   "args": [
+    "0.0.0",
+    "^0.0.0"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:0.0.1 | ^0.0.0",
+   "kind": "spec",
+   "args": [
+    "0.0.1",
+    "^0.0.0"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:0.0.3-rc.1 | ^0.0.3-rc.0",
+   "kind": "spec",
+   "args": [
+    "0.0.3-rc.1",
+    "^0.0.3-rc.0"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:0.0.9 | ~0.0.3",
+   "kind": "spec",
+   "args": [
+    "0.0.9",
+    "~0.0.3"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:0.1.0 | ~0.0.3",
+   "kind": "spec",
+   "args": [
+    "0.1.0",
+    "~0.0.3"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.3.0-rc.1 | ^1.2.0 || >=1.3.0-rc.0",
+   "kind": "spec",
+   "args": [
+    "1.3.0-rc.1",
+    "^1.2.0 || >=1.3.0-rc.0"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.5.0 |   >=1.2.3   <2.0.0  ",
+   "kind": "spec",
+   "args": [
+    "1.5.0",
+    "  >=1.2.3   <2.0.0  "
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:3.0.1 | >=1.2.3 <2.0.0||^3.0.0",
+   "kind": "spec",
+   "args": [
+    "3.0.1",
+    ">=1.2.3 <2.0.0||^3.0.0"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.2.3-rc.1 | >=1.2.3-rc.0 <1.3.0",
+   "kind": "spec",
+   "args": [
+    "1.2.3-rc.1",
+    ">=1.2.3-rc.0 <1.3.0"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.2.4-rc.1 | >=1.2.3-rc.0 <1.3.0",
+   "kind": "spec",
+   "args": [
+    "1.2.4-rc.1",
+    ">=1.2.3-rc.0 <1.3.0"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.2.4-rc.1 | >=1.2.3 <=1.2.4-rc.2",
+   "kind": "spec",
+   "args": [
+    "1.2.4-rc.1",
+    ">=1.2.3 <=1.2.4-rc.2"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:10.20.30 | ^10.0.0",
+   "kind": "spec",
+   "args": [
+    "10.20.30",
+    "^10.0.0"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.10.0 | >1.9.0",
+   "kind": "spec",
+   "args": [
+    "1.10.0",
+    ">1.9.0"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:1.2.10 | <1.2.9",
+   "kind": "spec",
+   "args": [
+    "1.2.10",
+    "<1.2.9"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:0.9.9 | <1.0.0",
+   "kind": "spec",
+   "args": [
+    "0.9.9",
+    "<1.0.0"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:2.0.0 | <=2.0.0",
+   "kind": "spec",
+   "args": [
+    "2.0.0",
+    "<=2.0.0"
+   ],
+   "expect": {
+    "value": true
+   }
+  },
+  {
+   "id": "spec:2.0.0 | <2.0.0",
+   "kind": "spec",
+   "args": [
+    "2.0.0",
+    "<2.0.0"
+   ],
+   "expect": {
+    "value": false
+   }
+  },
+  {
+   "id": "spec:1.2.3.4 | 1.2.3",
+   "kind": "spec",
+   "args": [
+    "1.2.3.4",
+    "1.2.3"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:v1.2.3 | ^1.0.0",
+   "kind": "spec",
+   "args": [
+    "v1.2.3",
+    "^1.0.0"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3+build | ^1.0.0",
+   "kind": "spec",
+   "args": [
+    "1.2.3+build",
+    "^1.0.0"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3- | ^1.0.0",
+   "kind": "spec",
+   "args": [
+    "1.2.3-",
+    "^1.0.0"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3-beta..1 | >=1.0.0",
+   "kind": "spec",
+   "args": [
+    "1.2.3-beta..1",
+    ">=1.0.0"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3 | *",
+   "kind": "spec",
+   "args": [
+    "1.2.3",
+    "*"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3 | ",
+   "kind": "spec",
+   "args": [
+    "1.2.3",
+    ""
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3 |    ",
+   "kind": "spec",
+   "args": [
+    "1.2.3",
+    "   "
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3 | ~>1.2.3",
+   "kind": "spec",
+   "args": [
+    "1.2.3",
+    "~>1.2.3"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3 | ^01.2.3",
+   "kind": "spec",
+   "args": [
+    "1.2.3",
+    "^01.2.3"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3 | 1.2.x",
+   "kind": "spec",
+   "args": [
+    "1.2.3",
+    "1.2.x"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3 | ||",
+   "kind": "spec",
+   "args": [
+    "1.2.3",
+    "||"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3 | > 1.2.3",
+   "kind": "spec",
+   "args": [
+    "1.2.3",
+    "> 1.2.3"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.0.0-01 | >=1.0.0-0",
+   "kind": "spec",
+   "args": [
+    "1.0.0-01",
+    ">=1.0.0-0"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec: 1.2.3 | 1.2.3",
+   "kind": "spec",
+   "args": [
+    " 1.2.3",
+    "1.2.3"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3 | 1.0.0 - 2.0.0",
+   "kind": "spec",
+   "args": [
+    "1.2.3",
+    "1.0.0 - 2.0.0"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3 | =>1.2.3",
+   "kind": "spec",
+   "args": [
+    "1.2.3",
+    "=>1.2.3"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "spec:1.2.3 | ^1.2.3-",
+   "kind": "spec",
+   "args": [
+    "1.2.3",
+    "^1.2.3-"
+   ],
+   "expect": {
+    "throws": "SemverError"
+   }
+  },
+  {
+   "id": "conflict:1.3.0-rc.1 | ^1.2.0#0",
+   "kind": "conflict",
+   "args": [
+    "1.3.0-rc.1",
+    "^1.2.0"
+   ],
+   "expect": {
+    "value": false
+   },
+   "wrong": {
+    "value": true
+   }
+  },
+  {
+   "id": "conflict:1.3.0-rc.1 | ^1.2.0#1",
+   "kind": "conflict",
+   "args": [
+    "1.3.0-rc.1",
+    "^1.2.0"
+   ],
+   "expect": {
+    "value": false
+   },
+   "wrong": {
+    "value": true
+   }
+  },
+  {
+   "id": "perturb:1.4.0-rc.1 | ^1.2.0",
+   "kind": "perturb",
+   "args": [
+    "1.4.0-rc.1",
+    "^1.2.0"
+   ],
+   "expect": {
+    "value": false
+   },
+   "wrong": {
+    "value": true
+   }
+  },
+  {
+   "id": "perturb:1.3.0-rc.2 | ^1.2.0",
+   "kind": "perturb",
+   "args": [
+    "1.3.0-rc.2",
+    "^1.2.0"
+   ],
+   "expect": {
+    "value": false
+   },
+   "wrong": {
+    "value": true
+   }
+  },
+  {
+   "id": "perturb:1.3.0-beta | ^1.1.0",
+   "kind": "perturb",
+   "args": [
+    "1.3.0-beta",
+    "^1.1.0"
+   ],
+   "expect": {
+    "value": false
+   },
+   "wrong": {
+    "value": true
+   }
+  },
+  {
+   "id": "perturb:2.5.0-rc.1 | ^2.0.0",
+   "kind": "perturb",
+   "args": [
+    "2.5.0-rc.1",
+    "^2.0.0"
+   ],
+   "expect": {
+    "value": false
+   },
+   "wrong": {
+    "value": true
+   }
+  },
+  {
+   "id": "perturb:1.3.0-rc.1 | ^1.2.5",
+   "kind": "perturb",
+   "args": [
+    "1.3.0-rc.1",
+    "^1.2.5"
+   ],
+   "expect": {
+    "value": false
+   },
+   "wrong": {
+    "value": true
+   }
+  },
+  {
+   "id": "perturb:1.2.1-rc.1 | ^1.2.0",
+   "kind": "perturb",
+   "args": [
+    "1.2.1-rc.1",
+    "^1.2.0"
+   ],
+   "expect": {
+    "value": false
+   },
+   "wrong": {
+    "value": true
+   }
+  },
+  {
+   "id": "perturb:0.2.5-rc.1 | ^0.2.3",
+   "kind": "perturb",
+   "args": [
+    "0.2.5-rc.1",
+    "^0.2.3"
+   ],
+   "expect": {
+    "value": false
+   },
+   "wrong": {
+    "value": true
+   }
+  }
+ ]
+}

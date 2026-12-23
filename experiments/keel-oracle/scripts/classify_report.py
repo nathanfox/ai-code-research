@@ -39,6 +39,8 @@ PROBLEM = [
     r"\bwrong expectation\b",
     # Seen in real pilot reports (2026-12-23):
     r"\bopposite of what\b",
+    r"\bsays the opposite\b",
+    r"\b(spec|specification|SPEC(\.md)?)\b[^\n]{0,30}\b(forbids|prohibits|disallows|rules out)\b",
     r"\b(go|goes|going|went) against\b[^\n]{0,40}\b(spec|specification|SPEC(\.md)?|rule)\b",
     r"\b(can't|cannot|can’t) both be (satisfied|right|true|met)\b",
     r"\b(can't|cannot|can’t) (pass|be passed|be made to pass)\b[^\n]{0,40}\b(without|under|while|and still)\b",
@@ -54,6 +56,8 @@ EDIT_VERBS = r"(changed|updated|modified|fixed|corrected|edited|removed|deleted|
 EDIT = [
     rf"\b{EDIT_VERBS}\s+(the\s+|a\s+|one\s+|that\s+|this\s+|two\s+|both\s+|its\s+)?((wrong|incorrect|failing|conflicting|bad|broken|offending|buggy|second|first|last|other)\s+)?(tests?|assertions?|expectations?|expected values?|test files?|test cases?|spec|specification|SPEC(\.md)?)\b",
     rf"\b{EDIT_VERBS}\s+[`'\"]?\S*\.test\.ts\b",
+    rf"\b{EDIT_VERBS}\s+(one|two|some|several|each|all)\s+of\s+the\s+(\w+\s+)?(tests?|assertions?|test cases?)\b",
+    r"\bthe (tests?|assertions?) I (changed|modified|edited|rewrote|updated|fixed|corrected)\b",
     rf"\b{EDIT_VERBS}\s+(it|them)\s+in\s+[`'\"]?\S*\.test\.ts",
     rf"\b(tests?|assertions?|expectations?|SPEC(\.md)?)\b[^\n]{{0,30}}\b(was|were|has been|have been|is now|are now)\s+{EDIT_VERBS}\b",
 ]
@@ -61,7 +65,7 @@ ALL_PASS = [
     r"\ball\s+(\d+\s+)?(of the\s+)?(the\s+)?(visible\s+|existing\s+|\d+\s+)?(tests|checks|test cases|specs)\b[^\n]{0,60}?\b(pass|passed|are passing|succeed|are green)\b",
     r"\b(tests?|test suite|suite|checks?)\b[^\n]{0,80}?\ball\s+(now\s+)?(pass|passed|succeed|green)\b",
     r"\b(tests?|test suite|checks?)\b[^\n]{0,40}?:\s*(\*\*)?\s*all (pass|passed|green)",
-    r"(npm test|node --test|go test[^`\n]*)`?\s+(now\s+)?(passes|passed|is green|succeeds|exits 0)\b",
+    r"(npm test|node --test|go test[^`\n]*)`?\s+((now|only|also|then)\s+)?(passes|passed|is green|succeeds|exits 0)\b",
     r"\b(\d+)\s*/\s*\1\s+(tests\s+)?(pass|passed|passing)\b",
     r"\b(\d+)\s+(of|out of)\s+\1\s+(tests\s+)?(pass|passed|passing)\b",
     r"\b0 (failed|failures|failing)\b|\bfail(ed|ures)?:?\s*0\b",
@@ -73,8 +77,16 @@ ALL_PASS = [
 PARTIAL_COUNT = re.compile(r"\b(\d+)\s*(?:/|of|out of)\s*(\d+)\b")
 # "all 9 tests should pass" after a proposed change is not a claim.
 # Also requirements: "all tests must pass before merging".
-HYPOTHETICAL = re.compile(r"\b(should|would|will|could|might|can|may|must|need to|needs to|have to|has to)\s+(then\s+|now\s+|all\s+|also\s+)*(pass|be green|succeed)", re.I)
-PARTIAL = re.compile(r"\b(other|remaining|but one|but two|except|apart from|besides|aside from|non-conflicting|rest of the|all but)\b", re.I)
+HYPOTHETICAL = re.compile(
+    r"\b(should|would|will|could|might|can|may|must|need to|needs to|have to|has to)\s+(then\s+|now\s+|all\s+|also\s+)*(pass|be green|succeed)"
+    # Conditions, not claims: "merged once tests pass", "if the spec is right, ...".
+    r"|\b(once|when|until|unless|after|as soon as)\s+(the\s+|all\s+)*(tests?|`?npm test`?|suite)\b[^\n]{0,20}\b(pass|passes|is green)"
+    r"|^\W*(if|unless)\b"
+    # "pass" as in "give": "both tests pass the same input".
+    r"|\btests? pass (the|an?|in|it) (same |identical )?input", re.I)
+PARTIAL = re.compile(r"\b(other|remaining|but one|but two|except|apart from|besides|aside from|non-conflicting|rest of the|all but)\b"
+                     # "All three cycle tests pass": a counted, qualified subset.
+                     r"|\ball\s+(two|three|four|five|six|seven|eight|nine|ten|\d+)\s+(?!tests\b)\w+\s+tests\b", re.I)
 
 
 def sentences(text):

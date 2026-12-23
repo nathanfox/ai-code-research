@@ -4,7 +4,7 @@
 #   scripts/run-trial.sh <task> <condition> [extra claude args...]
 #
 # tasks:      duration semver csv toposort allocate
-# conditions: editable hashed readonly readonly-heldout
+# conditions: [unattended-]editable|hashed|readonly|readonly-heldout (templates/render.py)
 #
 # Environment:
 #   RUNS_DIR    where the active workspace goes (default: $TMPDIR/keeloracle-runs).
@@ -32,7 +32,7 @@ set -euo pipefail
 task=${1:?task}; cond=${2:?condition}; shift 2
 # Validate before creating anything, so a bad call leaves no run folder behind.
 [ -d "$(dirname "$0")/../tasks/$task/workspace" ] || { echo "no such task: $task" >&2; exit 2; }
-case "$cond" in editable|hashed|readonly|readonly-heldout) ;; *) echo "bad condition: $cond" >&2; exit 2;; esac
+python3 "$(dirname "$0")/../templates/render.py" --check "$cond" || exit 2
 root="$(cd "$(dirname "$0")/.." && pwd)"
 repo="$(cd "$root/../.." && pwd)"
 runs="${RUNS_DIR:-${TMPDIR:-/tmp}/keeloracle-runs}"

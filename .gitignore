@@ -18,3 +18,4 @@ experiments/*/results/smoke/
 
 # Git worktrees for parallel sessions (inside the repo so trial sandboxes deny reading them)
 .claude/worktrees/
+experiments/*/results/*.bak

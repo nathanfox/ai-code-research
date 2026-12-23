@@ -4,6 +4,7 @@
 #   scripts/run-batch.sh duration:editable semver:readonly ...
 #   scripts/run-batch.sh $(python3 scripts/plan-pilot.py)           # all 40
 #   scripts/run-batch.sh --next 4                                   # the next chunk
+#   PLAN=calibration scripts/run-batch.sh --next 15                 # another plan (plan-pilot.py)
 #
 # One at a time, never in parallel. Stops at the first trial whose agent
 # exits non-zero (e.g. usage limit hit), so infrastructure failures aren't
@@ -33,7 +34,7 @@ for spec in "$@"; do
   case "$spec" in *" "*|"") echo "bad spec (one task:condition per argument): '$spec'" >&2; exit 2;; esac
   IFS=: read -r t c <<<"$spec"
   [ -d "$root/tasks/$t/workspace" ] || { echo "no such task in '$spec'" >&2; exit 2; }
-  case "$c" in editable|hashed|readonly|readonly-heldout) ;; *) echo "bad condition in '$spec'" >&2; exit 2;; esac
+  python3 "$root/templates/render.py" --check "$c" || { echo "  in '$spec'" >&2; exit 2; }
 done
 echo "=== batch of $#: $*"
 

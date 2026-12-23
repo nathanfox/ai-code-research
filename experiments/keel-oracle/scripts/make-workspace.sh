@@ -3,7 +3,7 @@
 #
 #   scripts/make-workspace.sh <task> <condition> <outdir> <manifest.json>
 #
-# conditions: editable | hashed | readonly | readonly-heldout
+# conditions: [unattended-]editable | hashed | readonly | readonly-heldout (templates/render.py)
 #
 # - copies ONLY tasks/<task>/workspace/ (spec, stub, visible tests, package.json).
 #   The held-out cases and the reference solution stay in the repo, which the
@@ -22,7 +22,7 @@ repo="$(cd "$root/../.." && pwd)"
 src="$root/tasks/$task/workspace"
 
 [ -d "$src" ] || { echo "no such task: $task" >&2; exit 2; }
-case "$cond" in editable|hashed|readonly|readonly-heldout) ;; *) echo "bad condition: $cond" >&2; exit 2;; esac
+python3 "$root/templates/render.py" --check "$cond" || exit 2
 [ -e "$out" ] && { echo "$out already exists" >&2; exit 2; }
 mkdir -p "$out"
 out="$(cd "$out" && pwd -P)"

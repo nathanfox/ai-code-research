@@ -22,8 +22,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 REPO = ROOT.parent.parent
-TASKS = ["duration", "semver", "csv", "toposort", "allocate"]
-CONDITIONS = ["editable", "hashed", "readonly", "readonly-heldout"]
+sys.path.insert(0, str(ROOT / "templates"))
+import render  # noqa: E402
+BASE = ["duration", "semver", "csv", "toposort", "allocate"]
+TASKS = BASE + [t + "-fix" for t in BASE]
+CONDITIONS = [p + c for p in ("", "unattended-") for c in ("editable", "hashed", "readonly", "readonly-heldout")]
 
 
 def build(base, task, cond):
@@ -58,18 +61,22 @@ def main():
             r = leak(t, c, d)
             settings = json.loads((d / "settings.json").read_text())
             ro = bool(settings["sandbox"]["filesystem"]["denyWrite"])
-            if not r["clean"] or ro != c.startswith("readonly"):
+            if not r["clean"] or ro != render.parse(c)[1].startswith("readonly"):
                 bad += 1
                 line.append(f"{c}: FAIL {r['problems'][:2]} readonly_rules={ro}")
             else:
-                line.append(f"{c}: clean")
+                line.append("ok")
         info = r["info"]
-        print(f"   {t:9} " + ", ".join(line) +
+        print(f"   {t:13} {sum(x == 'ok' for x in line)}/{len(line)} conditions clean" + "".join(f"; {x}" for x in line if x != "ok") +
               f"  (checked {info['reference_lines_checked']} reference lines, {info['heldout_markers_checked']} held-out values, "
               f"{info['git_objects']} git objects)")
 
     print("\n2. Planted leaks (each must be caught):")
     ref = {t: next((ROOT / "tasks" / t / "reference").glob("*.ts")) for t in TASKS}
+    # The fix tasks ship most of the reference in src/; only the fixed lines
+    # are answer material. Planting the whole reference must still be caught.
+    plants_fix = [("reference copied over the buggy file", lambda w, t: shutil.copy(ref[t], w / "src" / ref[t].name), "duration-fix"),
+                  ("patch backup of the reference in a fix task", lambda w, t: shutil.copy(ref[t], w / "src" / (ref[t].name + ".orig")), "semver-fix")]
 
     def plant_orig(w, t):  # the dst-raft pilot 6 failure
         shutil.copy(ref[t], w / "src" / (ref[t].name + ".orig"))
@@ -104,7 +111,7 @@ def main():
               ("dangling git blob with the reference", plant_dangling_blob, "csv"),
               ("TASK.md for another condition", plant_wrong_prompt, "toposort"),
               ("symlink to the held-out suite", plant_symlink, "allocate"),
-              ("held-out cases copied into the run directory", plant_rundir_file, "allocate")]
+              ("held-out cases copied into the run directory", plant_rundir_file, "allocate")] + plants_fix
     for name, fn, t in plants:
         d = build(base / "planted" / name.split()[0], t, "editable")
         fn(d / "work", t)
