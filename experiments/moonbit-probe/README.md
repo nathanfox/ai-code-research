@@ -1,6 +1,6 @@
 # Stage 3a: MoonBit probe (claim L2)
 
-- **Status:** harness and fixtures built and validated offline (2026-12-23). The trial-sandbox smoke test passed in both MoonBit arms (Haiku, $0.035). **No trials have run.** Two accidental sessions did no work ([below](#toolchain-in-the-sandbox)). See [Before the pilot](#before-the-pilot)
+- **Status:** harness and fixtures built and validated offline (2026-12-23). **Pilot done** (15 trials, $6.67; [results](#pilot-results)). The trial-sandbox smoke test passed in both MoonBit arms (Haiku, $0.035). Two accidental sessions did no work ([below](#toolchain-in-the-sandbox)). See [Before the pilot](#before-the-pilot)
 - **Claim:** L2 in [keel/01-hypotheses.md](../../keel/01-hypotheses.md): the cold-start penalty of a language agents haven't seen much is small when a spec is in context
 - **Plan:** [keel/05-moonbit-probe.md](../../keel/05-moonbit-probe.md). This directory implements it, with one change: the tasks are Experiment C's (below)
 - **Hosts:** TypeScript on Node 24, no dependencies, as in Experiment C. MoonBit `v1.0.0-rc3+59b6157b9` on the wasm-gc backend, core library only ([toolchain.json](toolchain.json))
@@ -170,6 +170,33 @@ These came up while writing the fixtures. They are one author's experience, not 
 | `full` | 10 variants × 3 arms × 3 repeats = 90 | ~$50–150 |
 
 The estimate works from Experiment C's mean of $0.32 per TypeScript trial (115 trials, $36.28), and assumes the MoonBit arms cost 1.5 to 4 times as much. Max usage limits will bind before dollars do.
+
+## Pilot results
+
+2026-12-23: 5 from-scratch tasks × 3 arms, one trial each, on Opus 5.5. $6.67 at API prices; the 5-hour usage window went from 14% to 16%. The log is in `results/pilot.log`, per-trial lines in `results/results.jsonl`, and the table comes from `scripts/summarize.py --plan pilot`.
+
+| Arm | Solved | Held-out | Cost (× TS) | Turns | Output tokens | Compile-fix loops | Foreign lines | Stale lines | Test strength | Guide reads |
+|---|---|---|---|---|---|---|---|---|---|---|
+| ts | 5/5 | 100% | $0.39 (1.00) | 6 | 6,013 | 0.0 | 0 | 0 | 0.93 | — |
+| mb-docs | 5/5 | 100% | $0.49 (1.26) | 8 | 7,005 | 0.4 | 0 | 0.6 | 0.90 | 2.6 |
+| mb-bare | 5/5 | 100% | $0.45 (1.16) | 7 | 7,132 | 0.2 | 0 | 1.2 | 0.90 | 0 |
+
+- **A ceiling.** Every trial passed every visible test and every held-out case, including all 5 `mb-string-order` and both `mb-int64-overflow` cases. Both MoonBit `toposort` agents, `mb-bare` included, wrote their own code-unit comparison instead of using `String`'s length-first order.
+- **MoonBit costs a little more, and the guide doesn't help.** MoonBit cost 1.2–1.3× TypeScript, with 1–2 more turns. `mb-bare` was no worse than `mb-docs`. On 05's [reading table](../../keel/05-moonbit-probe.md#what-each-result-would-mean) that is the "priors are doing the work" row: on these tasks, 3a says little about a truly new language.
+- **No invented syntax.** No line was classified foreign in any trial.
+- **Stale knowledge showed up, but cheaply:**
+  - Every stale line was a deprecation *warning* for library API churn: `StringBuilder::new`, `Set::new`, `Set::add`, `BigInt::from_string`. Agents fixed each one at once.
+  - All 10 MoonBit agents' first command tried to read `moon.mod.json` and `moon.pkg.json`, the manifest names used before 2026. Compile metrics can't see that.
+- **Real compile failures:** 3 runs in 10 MoonBit trials, all ordinary:
+  - an unbound name;
+  - `@int64` used without importing it;
+  - `map[key].unwrap_or(0)`, which assumes indexing a `Map` returns an `Option`.
+- **Analyzer audit.** Every Bash call that ran `moon` was checked against its classified lines. No compile error was missed, and no line was misclassified. `dsymutil` cache errors from `moon test --target all` (the native backend writing to TMPDIR) were rightly ignored.
+- **Caveats:**
+  - one trial per cell;
+  - small single-function tasks;
+  - the TS arm has no type checker;
+  - Experiment C showed the same tasks near the ceiling in TypeScript.
 
 ## Known confounds
 

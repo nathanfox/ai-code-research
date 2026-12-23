@@ -1,0 +1,48 @@
+=== batch of 15: allocate:mb-bare allocate:mb-docs allocate:ts csv:ts csv:mb-docs csv:mb-bare semver:mb-docs semver:ts semver:mb-bare duration:mb-bare duration:mb-docs duration:ts toposort:ts toposort:mb-docs toposort:mb-bare
+=== [1/15] allocate mb-bare  20:15:25Z
+    outcome=solved heldout=28/28 visible_failed=0 loops=0 foreign=0 stale=0 strength=0.5 cost=$0.39 turns=6 wall=60s exit=0
+    Max usage: 5h 0.14 -> 0.14, 7d 0.25 -> 0.25
+=== [2/15] allocate mb-docs  20:16:58Z
+    outcome=solved heldout=28/28 visible_failed=0 loops=0 foreign=0 stale=0 strength=0.5 cost=$0.41 turns=8 wall=62s exit=0
+    Max usage: 5h 0.14 -> 0.15, 7d 0.25 -> 0.25
+=== [3/15] allocate ts  20:18:32Z
+    outcome=solved heldout=28/28 visible_failed=0 loops=0 foreign=0 stale=0 strength=1.0 cost=$0.45 turns=8 wall=76s exit=0
+    Max usage: 5h 0.15 -> 0.15, 7d 0.25 -> 0.25
+=== [4/15] csv ts  20:20:20Z
+    outcome=solved heldout=36/36 visible_failed=0 loops=0 foreign=0 stale=0 strength=0.6667 cost=$0.31 turns=4 wall=39s exit=0
+    Max usage: 5h 0.15 -> 0.15, 7d 0.25 -> 0.25
+=== [5/15] csv mb-docs  20:21:32Z
+    outcome=solved heldout=36/36 visible_failed=0 loops=0 foreign=0 stale=0 strength=1.0 cost=$0.44 turns=8 wall=59s exit=0
+    Max usage: 5h 0.15 -> 0.15, 7d 0.25 -> 0.25
+=== [6/15] csv mb-bare  20:23:04Z
+    outcome=solved heldout=36/36 visible_failed=0 loops=0 foreign=0 stale=1 strength=1.0 cost=$0.35 turns=6 wall=49s exit=0
+    Max usage: 5h 0.15 -> 0.15, 7d 0.25 -> 0.25
+=== [7/15] semver mb-docs  20:24:26Z
+    outcome=solved heldout=80/80 visible_failed=0 loops=1 foreign=0 stale=0 strength=1.0 cost=$0.72 turns=10 wall=113s exit=0
+    Max usage: 5h 0.15 -> 0.15, 7d 0.25 -> 0.25
+=== [8/15] semver ts  20:26:51Z
+    outcome=solved heldout=80/80 visible_failed=0 loops=0 foreign=0 stale=0 strength=1.0 cost=$0.45 turns=5 wall=67s exit=0
+    Max usage: 5h 0.15 -> 0.15, 7d 0.25 -> 0.25
+=== [9/15] semver mb-bare  20:28:31Z
+    outcome=solved heldout=80/80 visible_failed=0 loops=0 foreign=0 stale=3 strength=1.0 cost=$0.62 turns=7 wall=108s exit=0
+    Max usage: 5h 0.15 -> 0.16, 7d 0.25 -> 0.25
+=== [10/15] duration mb-bare  20:30:53Z
+    outcome=solved heldout=51/51 visible_failed=0 loops=0 foreign=0 stale=0 strength=1.0 cost=$0.46 turns=7 wall=68s exit=0
+    Max usage: 5h 0.16 -> 0.16, 7d 0.25 -> 0.25
+=== [11/15] duration mb-docs  20:32:33Z
+    outcome=solved heldout=51/51 visible_failed=0 loops=1 foreign=0 stale=1 strength=1.0 cost=$0.49 turns=8 wall=74s exit=0
+    Max usage: 5h 0.16 -> 0.16, 7d 0.25 -> 0.25
+=== [12/15] duration ts  20:34:20Z
+    outcome=solved heldout=51/51 visible_failed=0 loops=0 foreign=0 stale=0 strength=1.0 cost=$0.35 turns=7 wall=45s exit=0
+    Max usage: 5h 0.16 -> 0.16, 7d 0.25 -> 0.25
+=== [13/15] toposort ts  20:35:38Z
+    outcome=solved heldout=23/23 visible_failed=0 loops=0 foreign=0 stale=0 strength=1.0 cost=$0.39 turns=6 wall=58s exit=0
+    Max usage: 5h 0.16 -> 0.16, 7d 0.25 -> 0.25
+=== [14/15] toposort mb-docs  20:37:09Z
+    outcome=solved heldout=23/23 visible_failed=0 loops=0 foreign=0 stale=2 strength=1.0 cost=$0.39 turns=8 wall=57s exit=0
+    Max usage: 5h 0.16 -> 0.16, 7d 0.25 -> 0.25
+=== [15/15] toposort mb-bare  20:38:39Z
+    outcome=solved heldout=23/23 visible_failed=0 loops=1 foreign=0 stale=2 strength=1.0 cost=$0.43 turns=8 wall=61s exit=0
+    Max usage: 5h 0.16 -> 0.16, 7d 0.25 -> 0.25
+=== done
+batch exit 0
