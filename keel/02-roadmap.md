@@ -25,6 +25,14 @@ Build a Keel profile on one host language, then test its features one at a time.
 - **Its tooling covers most of the profile column in docs/06 §4.** That means strict mode, fast-check for properties, Stryker for mutation, and fake timers with a seeded RNG for determinism.
 - **The type-constrained decoding paper evaluated TypeScript** (docs/01 §1.2), which matters if K8 is ever tested.
 
+**What a single-threaded runtime rules out.** Node runs code on one thread, so a TypeScript profile can't test shared-memory concurrency bugs: data races, lock-ordering deadlocks, memory visibility, misuse of atomics. Worker threads with `SharedArrayBuffer` exist but are rare in real code. Any experiment about agents and threads stays in Go, which already has the dst simulator and trial harness. Nothing else in stage 1 is affected:
+
+- **Async interleaving bugs remain.** Every `await` lets other work run, so check-then-act races, lost updates and out-of-order completions are all possible. The Raft bugs were of this kind (message ordering, delays, crashes, partitions), and the Go simulator itself ran everything on one goroutine with an event queue.
+- **Simulation is easier.** Promise resolution order is fixed by the spec, and map and object iteration follow insertion order, unlike Go's random map order. What remains to control is `Date.now`, `Math.random`, timers, `crypto.randomUUID` and real I/O. Third-party libraries that call these directly are the main leak, which is the stage 2 audit's question.
+- **A chaos-test baseline still works.** Real timers and real sockets between several Node processes make runs nondeterministic through timing. It lacks the thread-scheduling randomness Go adds, so it's somewhat weaker at stumbling on bugs.
+- **Running many seeds needs a worker pool.** A simulator uses one core per seed.
+- **It matches Keel's target.** Keel has no ambient threads (docs/06 §2.4) and targets Wasm components. The repo's notes on WASI 0.3 cover async, not shared-memory threads (docs/04).
+
 The alternatives:
 - **Go** would reuse the dst harness, but it has fewer mature options for contracts and properties.
 - **Python** is what docs/07 suggests for Experiment B, and its tools are the most mature (Hypothesis, mutmut, CrossHair). But its distance from Keel's syntax would muddy the stage 3 comparison.
