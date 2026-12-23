@@ -1,0 +1,16 @@
+{
+  "ts": {
+    "lang": "ts",
+    "setup": "Tests are in `test/`. Run them with `npm test`. Add tests for anything in `SPEC.md` they don't cover."
+  },
+  "mb-bare": {
+    "lang": "mb",
+    "setup": "This is a MoonBit project. Tests are in `{{visible_tests}}`. Run them with `moon test`. Add tests for anything in `SPEC.md` they don't cover."
+  },
+  "mb-docs": {
+    "lang": "mb",
+    "setup": "This is a MoonBit project. Tests are in `{{visible_tests}}`. Run them with `moon test`. Add tests for anything in `SPEC.md` they don't cover.\n\nA MoonBit language guide is in `MOONBIT_GUIDE.md`.",
+    "guide": "guide/moonbit-agent-guide/SKILL.md",
+    "guide_as": "MOONBIT_GUIDE.md"
+  }
+}
