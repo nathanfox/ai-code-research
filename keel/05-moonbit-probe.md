@@ -1,7 +1,7 @@
 # 05: MoonBit Probe (Stage 3a)
 
 - **Purpose:** the cheapest estimate of the cold-start penalty (claim L2). Agents write MoonBit, a language with little training data, and the result is compared with TypeScript on the same tasks. Nothing has to be built except fixtures
-- **Status:** plan only. Nothing is installed, and no trials have run
+- **Status:** fixtures and harness built and validated offline in [experiments/moonbit-probe](../experiments/moonbit-probe/README.md) (2026-12-23). The toolchain is installed (below). No trials have run
 - **Measured the same way as Keel-lite** ([03-language-probe.md](03-language-probe.md#measuring-the-cold-start-penalty)), so 3a and 3b results sit in one table
 
 ---
@@ -33,6 +33,15 @@ The December 2026 reading ([04-prior-art.md](04-prior-art.md#moonbit-in-detail))
 
 ## Tasks
 
+**Changed (2026-12-23): 3a uses Experiment C's five tasks** (`duration`, `semver`, `csv`, `toposort`, `allocate`), ported to MoonBit, and their fix variants. They replace the four CLI tasks below.
+- **Comparable with stage 1:** the TS arm is Experiment C's workspace without its deliberately wrong test.
+- **Graded without porting tests:** Experiment C's held-out cases are JSON arguments and expected results, so both languages are graded on the same 218 cases by the same code.
+- **The planted-bug task already exists:** the fix variants are task 4.
+- **Details:** porting rules, dropped cases and language traps are in the [experiment README](../experiments/moonbit-probe/README.md#tasks).
+- **Mini-Git:** task 1, with its change requests, fits stage 1's long-horizon Experiment A better.
+
+The original plan, kept for reference:
+
 Stage 1 hasn't built its task set yet, so 3a defines four tasks in the same style. Build them so that they become the stage 3b (Keel-lite) and stage 1 TypeScript fixtures too.
 
 - **Graded by input and output, not unit tests.** Each task is a small CLI that reads files or arguments and writes output. The held-out grader runs the binary against golden cases. One grader then works for TypeScript, MoonBit and Keel-lite (`keel run`), and no held-out test has to be ported between languages, which would be a source of bias.
@@ -51,8 +60,8 @@ For the pilot, use tasks 2, 3 and 4. They are smaller and don't need the file-sy
 
 | Arm | Language | Agent gets |
 |---|---|---|
-| **TS** | Strict TypeScript, or `keel-ts` if stage 1 has built it by then | Normal tooling: `tsc`, a test runner, fast-check |
-| **MB-docs** | MoonBit 1.0 RC | A MoonBit language guide in the workspace, capped at about the Keel-lite spec's size (≈8,500 words). Use the vendor's agent skill ([moonbit-agent-guide SKILL.md](https://github.com/moonbitlang/moonbit-agent-guide), vendor, about 6,000 words) plus the testing and quickcheck pages if they fit. Not the full `llms.txt`, which is about 80,000 tokens |
+| **TS** | TypeScript on Node 24, as in Experiment C | `node:test`. No `tsc`: there is no network to install it, and Node only strips types. A confound, reported with the results |
+| **MB-docs** | MoonBit 1.0 RC | The vendor's agent skill as `MOONBIT_GUIDE.md`: [moonbit-agent-guide SKILL.md](https://github.com/moonbitlang/moonbit-agent-guide) at commit `b26f0f2` (vendor, Apache-2.0). At 8,671 words it is about the Keel-lite spec's size, so nothing else was added. Not the full `llms.txt`, which is about 80,000 tokens |
 | **MB-bare** | MoonBit 1.0 RC | `moon` on the PATH and a one-line instruction ("this is a MoonBit project; `moon check`, `moon test`"), with no docs |
 
 - All three arms use the same model, prompt, tasks and budget.
@@ -70,7 +79,7 @@ These are the same as in [03](03-language-probe.md#metrics), so the tables line 
 | Compile-and-fix loops before first green | Count `moon check`/`moon build` (or `tsc`) runs that end in an error, up to the first clean build plus passing visible tests |
 | **Invented-syntax rate** | Classify each compile error from `moon check --output-json`: (a) *foreign*: a construct from another language, such as `class`, `interface`, `try`/`catch` used for propagation, `++`, `await`, TS arrow lambdas or `impl` blocks in TS style. Seed the list from the vendor skill's "common LLM mistakes"; (b) *stale*: syntax deprecated or removed by 0.8 or later, including deprecation warnings; (c) other. Report (a) per 100 lines of final code. Keel-lite reports (a) directly as E1xx codes |
 | Spec lookups | Reads of the guide file in the transcript (MB-docs only) |
-| Test strength | Five hand-planted mutants per task, applied to the agent's final code. Count how many the agent's own tests kill. This replaces 03's "contract strength", because MoonBit has no runtime contracts. Run the same measure on the TS and Keel-lite arms |
+| Test strength | 2–4 subtle mutants per task (14 in all), each written as the same mistake in both languages. Each passes the visible tests and fails held-out cases. Every mutant is run under the agent's own tests, and counts as killed if a test that passes on the reference fails on it. Mutating the agent's own code (the original plan) can't be done consistently across agents. This replaces 03's "contract strength", because MoonBit has no runtime contracts. The prompt asks every arm to add tests for anything the spec covers that the visible tests don't |
 
 ## Toolchain
 
@@ -89,7 +98,8 @@ These are the same as in [03](03-language-probe.md#metrics), so the tables line 
 - **Smoke test.** Run under `sandbox-exec` with network denied, on a `moon new` project:
   - `moon check --frozen`, `moon test --frozen` and `moon check --output-json` all work offline. The JSON diagnostics are one object per line, with `error_code`, `path`, `loc` and `message`.
   - `Int` addition wraps at 2³¹, as documented.
-  - Not yet tested: inside Claude Code's trial sandbox (`trial-settings.py`).
+  - Not yet tested: inside Claude Code's trial sandbox. The smoke test for it is ready (`experiments/moonbit-probe/validation/sandbox-smoke.sh`, a few cents on Haiku).
+- **`moon ide doc` needs a cache the sandbox can't create.** One unsandboxed run of `moon ide doc String` type-checked the core library for all four backends. That wrote 4,587 files (361 MB) under `~/.moon/lib/core/_build`, so `~/.moon` is now 705 MB. Preflight checks for the cache.
 
 ### Found during the smoke test, and what each means for fixtures
 
@@ -128,21 +138,21 @@ What MoonBit needs:
   - The dst harness runs `claude -p` in a sandbox, which needs `$MOON_HOME/bin` on its PATH and read access to `$MOON_HOME`.
   - Agent workspaces must not contain the guide in the MB-bare arm.
   - The leak check from the dst lessons (02-roadmap) applies: no answer files and no cached build output from fixture authoring.
-- **Fixtures** (S–M):
-  - a reference solution per task in TypeScript and MoonBit, used only to validate the golden cases
-  - the golden cases themselves
-  - the five planted mutants per task
-  - an error classifier for `moon check --output-json`
-  - The classifier must be validated in both directions against real transcripts, as the dst analyzer was.
+- **Fixtures:** built (2026-12-23), see the [experiment README](../experiments/moonbit-probe/README.md#fixtures-and-their-validation).
+  - **References:** in both languages; each passes 218 of 218 held-out cases.
+  - **Mutants:** 32, each with the same held-out footprint in both languages.
+  - **Error classifier:** gets 60 of 60 labelled snippets right in both directions.
+  - **Self-test:** 115 checks.
+  - **Still to do:** validating the classifier against real transcripts, after the pilot.
 
 ## Cost
 
-Per-trial costs from the dst experiments were $0.35–$3.71. Tasks here are smaller than the Raft bugs, but the MoonBit arms will take more compile loops.
+Per-trial costs from the dst experiments were $0.35–$3.71. Experiment C's TypeScript trials on these same tasks averaged $0.32 (115 trials, $36.28). The MoonBit arms will take more compile loops; the estimates assume 1.5–4× that.
 
 | Run | Trials | Estimate | Time, run one at a time |
 |---|---|---|---|
-| Pilot | 3 tasks × 3 arms × 2 repeats = 18 | ~$15–35 | ~3–5 hours |
-| Full | 4 tasks × 3 arms × 5 repeats = 60 | ~$60–120 | ~10–15 hours, over several days |
+| Pilot | 5 tasks × 3 arms = 15, then the 5 fix variants × 3 arms = 15 | ~$8–25 each | ~2–4 hours each |
+| Full | 10 variants × 3 arms × 3 repeats = 90 | ~$50–150 | ~12–20 hours, over several days |
 
 The pilot fits 02-roadmap's stage 3a estimate (~$20–40); the full run is a little over its ~$100. Fixture building is the larger cost, and its golden cases and mutants are reused by stage 3b and stage 1. As with the dst work, Max usage limits will bind before dollars do.
 
@@ -154,7 +164,7 @@ The pilot fits 02-roadmap's stage 3a estimate (~$20–40); the full run is a lit
 | Stale pre-0.8 syntax in model priors | Count it separately from invented syntax. Pin the version |
 | The spec in context differs in size and quality from Keel-lite's | Cap the guide at Keel-lite's word count. Record which sections were read |
 | MoonBit is a larger language (generics, traits, `moon ide`, `moon fix`) | Report it. If anything, it biases 3a toward a smaller penalty than Keel-lite would show. Don't tell agents about `moon fix` in any arm, and record whether they find it |
-| `Int` is 32-bit and wraps in MoonBit, while Keel-lite's `Int` is unbounded | Keep golden cases within 32-bit range. Add one overflow-adjacent case per task, and report it separately |
+| `Int` is 32-bit and wraps in MoonBit, while Keel-lite's `Int` is unbounded | The ported signatures use `Int64`. Cases where `Int64` overflows (`allocate`, tagged `mb-int64-overflow`) are reported separately, alongside TypeScript's float-precision cases |
 | Registry or network variation | Core library only, with `--frozen` |
 
 ## What each result would mean
