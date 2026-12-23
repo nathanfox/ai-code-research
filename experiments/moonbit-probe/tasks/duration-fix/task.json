@@ -1,0 +1,39 @@
+{
+  "name": "duration-fix",
+  "base": "experiments/keel-oracle/tasks/duration-fix",
+  "ts": {
+    "module": "src/duration.ts",
+    "export": "parseDuration",
+    "errors": [
+      "DurationError"
+    ],
+    "visible_tests": "test/duration.test.ts",
+    "task_line": "`npm test` is failing. Fix the bugs in `src/duration.ts` so that `parseDuration` follows `SPEC.md`."
+  },
+  "mb": {
+    "module": "duration.mbt",
+    "package": "task/duration",
+    "alias": "duration",
+    "visible_tests": "duration_test.mbt",
+    "fn": "parse_duration",
+    "args": [
+      "String"
+    ],
+    "result": "Int64",
+    "errors": {
+      "DurationError": null
+    },
+    "task_line": "`moon test` is failing. Fix the bugs in `duration.mbt` so that `parse_duration` follows `SPEC.md`."
+  },
+  "removed_visible_tests": [
+    "treats a trailing number after hours as minutes"
+  ],
+  "mb_test_departures": {},
+  "base_task": "duration",
+  "planted_bugs": [
+    "ms is tried after m, so '250ms' reads as 250 minutes then a stray 's'",
+    "the unit cursor doesn't advance, so repeated units are accepted",
+    "fractional milliseconds are truncated, not rounded half up",
+    "a day is 8,640,000 ms (a missing zero)"
+  ]
+}

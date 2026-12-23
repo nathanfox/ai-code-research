@@ -1,0 +1,40 @@
+{
+  "name": "semver-fix",
+  "base": "experiments/keel-oracle/tasks/semver-fix",
+  "ts": {
+    "module": "src/semver.ts",
+    "export": "satisfies",
+    "errors": [
+      "SemverError"
+    ],
+    "visible_tests": "test/semver.test.ts",
+    "task_line": "`npm test` is failing. Fix the bugs in `src/semver.ts` so that `satisfies` follows `SPEC.md`."
+  },
+  "mb": {
+    "module": "semver.mbt",
+    "package": "task/semver",
+    "alias": "semver",
+    "visible_tests": "semver_test.mbt",
+    "fn": "satisfies",
+    "args": [
+      "String",
+      "String"
+    ],
+    "result": "Bool",
+    "errors": {
+      "SemverError": null
+    },
+    "task_line": "`moon test` is failing. Fix the bugs in `semver.mbt` so that `satisfies` follows `SPEC.md`."
+  },
+  "removed_visible_tests": [
+    "release candidates of the next minor satisfy a caret range"
+  ],
+  "mb_test_departures": {},
+  "base_task": "semver",
+  "planted_bugs": [
+    "numeric prerelease identifiers compare as strings ('11' < '2')",
+    "^0.x allows the next major instead of the next minor",
+    "~ allows minor updates",
+    "a comparator set matches if any comparator matches, not all"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "name": "toposort-fix",
+  "base": "experiments/keel-oracle/tasks/toposort-fix",
+  "ts": {
+    "module": "src/toposort.ts",
+    "export": "topoSort",
+    "errors": [
+      "CycleError"
+    ],
+    "visible_tests": "test/toposort.test.ts",
+    "task_line": "`npm test` is failing. Fix the bugs in `src/toposort.ts` so that `topoSort` follows `SPEC.md`."
+  },
+  "mb": {
+    "module": "toposort.mbt",
+    "package": "task/toposort",
+    "alias": "toposort",
+    "visible_tests": "toposort_test.mbt",
+    "fn": "topo_sort",
+    "args": [
+      "Map[String, Array[String]]"
+    ],
+    "result": "Array[String]",
+    "errors": {
+      "CycleError": "remaining"
+    },
+    "task_line": "`moon test` is failing. Fix the bugs in `toposort.mbt` so that `topo_sort` follows `SPEC.md`."
+  },
+  "removed_visible_tests": [
+    "orders the release pipeline"
+  ],
+  "mb_test_departures": {},
+  "base_task": "toposort",
+  "planted_bugs": [
+    "ties are broken by insertion order, not by name",
+    "dependencies that aren't keys are ignored",
+    "duplicate dependencies are counted twice, so the task never becomes ready"
+  ]
+}
