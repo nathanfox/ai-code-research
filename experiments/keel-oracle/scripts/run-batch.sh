@@ -24,7 +24,9 @@ if [ -z "${BATCH_CAFFEINATED:-}" ] && command -v caffeinate >/dev/null 2>&1; the
   BATCH_CAFFEINATED=1 exec caffeinate -is "$0" "$@"
 fi
 
-# --next N: run the next N trials of the pilot plan not yet in results.jsonl.
+# --next N: run the next N trials of $PLAN (default: pilot) not yet in results.jsonl.
+# PLAN is exported, so every trial records which plan it belongs to.
+export PLAN="${PLAN:-pilot}"
 if [ "${1:-}" = "--next" ]; then
   # shellcheck disable=SC2046
   set -- $(python3 "$root/scripts/plan-pilot.py" --next "${2:?--next needs a count}")

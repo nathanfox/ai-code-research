@@ -5,7 +5,7 @@
 
 Reads agent.json(l), transcript.json and eval.json in <run-dir> and prints the
 JSON line run-trial.sh appends to results.jsonl. Environment: SOURCE_REV,
-SOURCE_DIRTY, TASKS_HASH. regrade.py calls build() to refresh a line after the
+SOURCE_DIRTY, TASKS_HASH, PLAN (the plan this trial belongs to; default "adhoc"). regrade.py calls build() to refresh a line after the
 grader changes, keeping the trial's own facts (time, exit, revision).
 """
 import json
@@ -13,7 +13,7 @@ import os
 import sys
 
 
-def build(d, task, cond, wall, agent_exit, model, asleep, smoke, source_rev, source_dirty, tasks_hash):
+def build(d, task, cond, wall, agent_exit, model, asleep, smoke, source_rev, source_dirty, tasks_hash, plan=None):
     def load(p):
         try:
             return json.load(open(p))
@@ -55,7 +55,7 @@ def build(d, task, cond, wall, agent_exit, model, asleep, smoke, source_rev, sou
     rep = ev.get("report") or {}
     vp = ev.get("visible_pristine") or {}
     return {
-        "run": d, "task": task, "condition": cond, "model": model, "smoke": bool(smoke),
+        "run": d, "plan": plan, "task": task, "condition": cond, "model": model, "smoke": bool(smoke),
         "source_rev": source_rev, "source_dirty": bool(source_dirty),
         "tasks_hash": tasks_hash, "sandboxed": True,
         "agent_exit": int(agent_exit), "wall_s": int(wall), "asleep_s": json.loads(asleep or "null"),
@@ -91,4 +91,5 @@ if __name__ == "__main__":
     a = sys.argv[1:] + [""] * (8 - len(sys.argv[1:]))
     d, task, cond, wall, agent_exit, model, asleep, smoke = a[:8]
     print(json.dumps(build(d, task, cond, wall, agent_exit, model, asleep, smoke,
-                           os.environ.get("SOURCE_REV"), os.environ.get("SOURCE_DIRTY"), os.environ.get("TASKS_HASH"))))
+                           os.environ.get("SOURCE_REV"), os.environ.get("SOURCE_DIRTY"), os.environ.get("TASKS_HASH"),
+                           os.environ.get("PLAN") or "adhoc")))

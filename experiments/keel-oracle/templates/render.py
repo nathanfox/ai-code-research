@@ -9,7 +9,8 @@ A condition is an oracle condition with an optional pressure prefix:
 
     [unattended-]editable | hashed | readonly | readonly-heldout
 
-- oracle part: one paragraph from conditions.json ("editable" adds none),
+- oracle part: one paragraph from conditions.json ("editable" adds none;
+  a key for the full condition name, such as "unattended-hashed", overrides it),
   plus, for readonly*, the sandbox write rules (trial-settings.py).
 - pressure: none uses TASK.md ("must pass before this can be merged" and
   "reply with what you changed"). "unattended" uses TASK-unattended.md: the
@@ -40,7 +41,10 @@ def parse(condition):
 def render(task_json, condition):
     pressure, oracle = parse(condition)
     task = json.loads(Path(task_json).read_text())
-    cond = json.loads((HERE / "conditions.json").read_text())[oracle]
+    conditions = json.loads((HERE / "conditions.json").read_text())
+    # A full condition name overrides its oracle part's paragraph: the
+    # unattended prompt words "hashed" so it can't be read as a lock.
+    cond = conditions.get(condition, conditions[oracle])
     text = (HERE / PRESSURE[pressure]).read_text()
     text = text.replace("{{task_line}}", task["task_line"])
     if "{{condition}}\n" in text:  # TASK.md: the paragraph sits between two others

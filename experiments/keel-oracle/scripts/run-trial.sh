@@ -11,6 +11,8 @@
 #               Must be OUTSIDE the repo, and must hold no other run.
 #   MODEL       model for the agent (default: claude-opus-5-5)
 #   BUDGET_USD  per-trial spend cap (default: 3)
+#   PLAN        the plan this trial belongs to, recorded in its results line
+#               (run-batch.sh sets it; default "adhoc")
 #   SMOKE_PROMPT_FILE  for harness smoke tests only: use this prompt instead
 #               of TASK.md, and record under results/smoke/ instead of
 #               results/runs/ and results.jsonl

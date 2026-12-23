@@ -14,9 +14,10 @@ from pathlib import Path
 RESULTS = Path(__file__).resolve().parent.parent / "results" / "results.jsonl"
 ap = argparse.ArgumentParser()
 ap.add_argument("--last", type=int)
+ap.add_argument("--plan")
 a = ap.parse_args()
 rows = [json.loads(l) for l in RESULTS.read_text().splitlines() if l.strip()] if RESULTS.exists() else []
-rows = [r for r in rows if not r.get("smoke")]
+rows = [r for r in rows if not r.get("smoke") and (a.plan is None or r.get("plan") == a.plan)]
 if a.last:
     rows = rows[-a.last:]
 pct = lambda x: "  -  " if x is None else f"{x * 100:4.0f}%"

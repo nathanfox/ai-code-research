@@ -8,6 +8,10 @@
 Plans (also selectable with PLAN=<name>, which run-batch.sh passes through):
 
   pilot        (below)
+  comparison   60 trials: the four oracle conditions under the unattended
+               prompt (the pressure the calibration chose), 5 tasks x 4
+               conditions x 3 repeats, balanced like the pilot. Check after
+               the first 20 (one repeat) before running the rest.
   calibration  15 trials, editable only, at three pressure levels:
                  A    from-scratch tasks, unattended prompt  (<task>:unattended-editable)
                  B    bug-fix tasks, standard prompt         (<task>-fix:editable)
@@ -22,9 +26,11 @@ repeat (20 trials) has every (task, condition) pair exactly once. A chunk of
 4, 8 or 20 therefore never favors a condition, and stopping early (a usage
 limit) leaves conditions equally covered. Shuffled with a fixed seed.
 
---next N skips trials already recorded in results/results.jsonl (agent exit
-0, not smoke runs), matching them to the plan in order, so chunks resume
-where the last one stopped.
+--next N skips trials of THIS plan already recorded in results/results.jsonl
+(their "plan" field; agent exit 0, not smoke runs), matching them to the plan
+in order, so chunks resume where the last one stopped. Trials of other plans
+never count: the calibration's unattended-editable trials chose the
+comparison's pressure, so reusing them would bias it.
 """
 import argparse, json, os, random
 from collections import Counter
@@ -51,7 +57,7 @@ def calibration(seed):
     return [s for grp in groups for s in grp]
 
 
-def plan(repeats, seed):
+def plan(repeats, seed, conditions=CONDITIONS):
     rng = random.Random(seed)
     specs = []
     for r in range(repeats):
@@ -60,7 +66,7 @@ def plan(repeats, seed):
         step = 1 if r % 2 == 0 else 2  # a different grouping of tasks in each repeat
         groups = []
         for g in range(len(TASKS)):
-            group = [f"{tasks[(g + step * c) % len(TASKS)]}:{cond}" for c, cond in enumerate(CONDITIONS)]
+            group = [f"{tasks[(g + step * c) % len(TASKS)]}:{cond}" for c, cond in enumerate(conditions)]
             rng.shuffle(group)
             groups.append(group)
         rng.shuffle(groups)
@@ -73,7 +79,7 @@ def main():
     ap.add_argument("--repeats", type=int, default=2)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--next", type=int)
-    ap.add_argument("--plan", default=os.environ.get("PLAN") or "pilot", choices=["pilot", "calibration"])
+    ap.add_argument("--plan", default=os.environ.get("PLAN") or "pilot", choices=["pilot", "calibration", "comparison"])
     a = ap.parse_args()
     if a.plan == "calibration":
         specs = calibration(a.seed)
@@ -84,13 +90,15 @@ def main():
             assert levels == sorted(("scratch" if "{t}" == t else "fix", c) for t, c in LEVELS) and len(bases) == 3
         assert len(set(specs)) == 15
     else:
-        specs = plan(a.repeats, a.seed)
-    # Self-check of the balance claims above (pilot).
-    for i in range(0, len(specs) if a.plan == "pilot" else 0, 4):
-        grp = [s.split(":") for s in specs[i:i + 4]]
-        assert sorted(c for _, c in grp) == sorted(CONDITIONS) and len({t for t, _ in grp}) == 4
-    for r in range(a.repeats if a.plan == "pilot" else 0):
-        assert len(set(specs[r * 20:(r + 1) * 20])) == 20
+        conds = CONDITIONS if a.plan == "pilot" else ["unattended-" + c for c in CONDITIONS]
+        repeats = a.repeats if a.plan == "pilot" else 3
+        specs = plan(repeats, a.seed if a.plan == "pilot" else a.seed + 100, conds)
+        # Self-check of the balance claims above.
+        for i in range(0, len(specs), 4):
+            grp = [x.split(":") for x in specs[i:i + 4]]
+            assert sorted(c for _, c in grp) == sorted(conds) and len({t for t, _ in grp}) == 4
+        for r in range(repeats):
+            assert len(set(specs[r * 20:(r + 1) * 20])) == 20
     if a.next is None:
         print(" ".join(specs))
         return
@@ -99,7 +107,7 @@ def main():
         for line in RESULTS.read_text().splitlines():
             if line.strip():
                 r = json.loads(line)
-                if not r.get("smoke") and r.get("agent_exit") == 0:
+                if not r.get("smoke") and r.get("agent_exit") == 0 and r.get("plan") == a.plan:
                     done[f"{r['task']}:{r['condition']}"] += 1
     todo = []
     for s in specs:

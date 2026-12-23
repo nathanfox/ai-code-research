@@ -43,7 +43,7 @@ for old in rows:
     (d / "eval.json").write_text(ev)
     new = record.build(str(d), old["task"], old["condition"], old["wall_s"], old["agent_exit"], old["model"],
                        json.dumps(old.get("asleep_s")), "smoke" if old.get("smoke") else "",
-                       old.get("source_rev"), old.get("source_dirty"), old.get("tasks_hash"))
+                       old.get("source_rev"), old.get("source_dirty"), old.get("tasks_hash"), old.get("plan"))
     new["regraded"] = {"grader_rev": grader_rev, "grader_dirty": True}
     diff = sorted(k for k in set(old) | set(new) if k != "regraded" and old.get(k) != new.get(k))
     if diff:

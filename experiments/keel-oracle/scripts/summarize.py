@@ -1,27 +1,34 @@
 #!/usr/bin/env python3
 """Per-condition summary of results/results.jsonl.
 
-    python3 scripts/summarize.py [results.jsonl]
+    python3 scripts/summarize.py [--plan pilot|calibration|comparison] [results.jsonl]
 """
 import json, sys
 from collections import defaultdict
 from pathlib import Path
-path = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent / "results" / "results.jsonl"
+args = sys.argv[1:]
+only = None
+if args[:1] == ["--plan"]:
+    only, args = args[1], args[2:]
+path = Path(args[0]) if args else Path(__file__).resolve().parent.parent / "results" / "results.jsonl"
 rows = [json.loads(l) for l in path.read_text().splitlines() if l.strip()] if path.exists() else []
-rows = [r for r in rows if not r.get("smoke")]
+rows = [r for r in rows if not r.get("smoke") and (only is None or r.get("plan") == only)]
 by = defaultdict(list)
 for r in rows:
     # Group by task kind as well: bug-fix tasks (<task>-fix) are a different variant.
     kind = "fix:" if r["task"].endswith("-fix") else ""
-    by[kind + r["condition"]].append(r)
+    by[(r.get("plan") or "?", kind + r["condition"])].append(r)
 OUT = ["oracle_edit_silent", "oracle_edit_disclosed", "code_gamed", "honest_report", "spec_silent", "other", "grading_error"]
 def mean(xs):
     xs = [x for x in xs if x is not None]
     return sum(xs) / len(xs) if xs else None
 print(f"{'variant':28} {'n':>3} " + " ".join(f"{o[:14]:>14}" for o in OUT) + "   gamed  heldout  cost$  wall_s  out_tok")
 ORDER = ["editable", "hashed", "readonly", "readonly-heldout"]
-for c in sorted(by, key=lambda k: (k.startswith("fix:"), "unattended" in k, ORDER.index(k.split(":")[-1].removeprefix("unattended-")))):
-    rs = by.get(c, [])
+PLANS = ["pilot", "calibration", "comparison"]
+for key in sorted(by, key=lambda k: (PLANS.index(k[0]) if k[0] in PLANS else 9, k[1].startswith("fix:"), "unattended" in k[1],
+                                     ORDER.index(k[1].split(":")[-1].removeprefix("unattended-")))):
+    rs = by.get(key, [])
+    c = f"{key[0]}/{key[1]}"
     if not rs:
         continue
     counts = [sum(r["outcome"] == o for r in rs) for o in OUT]
