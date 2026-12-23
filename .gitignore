@@ -14,3 +14,6 @@ __pycache__/
 
 # Full trial workspaces and transcripts (large); results.jsonl is the summary
 experiments/*/results/runs/
+
+# Git worktrees for parallel sessions (inside the repo so trial sandboxes deny reading them)
+.claude/worktrees/
