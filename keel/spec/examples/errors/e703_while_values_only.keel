@@ -1,0 +1,10 @@
+// edition: values-only
+// expect: E703 line 6
+// A loop in the values-only edition.
+
+fn count_down(n: Int) -> Int {
+  while n > 0 {
+    return n;
+  }
+  0
+}

@@ -1,0 +1,100 @@
+// edition: both
+// expect: ok
+// A recursive enum, nested and guarded patterns, `?` on Result, literal
+// patterns, and an ensures clause that the implicit contract property checks.
+
+enum Expr {
+  Num { value: Int },
+  Neg { inner: Expr },
+  Add { left: Expr, right: Expr },
+  Mul { left: Expr, right: Expr },
+  Div { left: Expr, right: Expr },
+}
+
+enum EvalError {
+  DivideByZero,
+}
+
+fn num(v: Int) -> Expr {
+  Expr.Num { value: v }
+}
+
+fn eval(e: Expr) -> Result<Int, EvalError> {
+  match e {
+    Expr.Num { value } => Ok(value),
+    Expr.Neg { inner } => Ok(-eval(inner)?),
+    Expr.Add { left, right } => Ok(eval(left)? + eval(right)?),
+    Expr.Mul { left, right } => Ok(eval(left)? * eval(right)?),
+    Expr.Div { left, right } => {
+      let d = eval(right)?;
+      if d == 0 {
+        return Err(EvalError.DivideByZero);
+      }
+      Ok(eval(left)? / d)
+    },
+  }
+}
+
+fn simplify(e: Expr) -> Expr
+  ensures eval(result) == eval(e)
+{
+  match e {
+    Expr.Add { left: Expr.Num { value: 0 }, right } => simplify(right),
+    Expr.Add { left, right: Expr.Num { value: 0 } } => simplify(left),
+    Expr.Mul { left: Expr.Num { value: 1 }, right } => simplify(right),
+    Expr.Neg { inner: Expr.Neg { inner } } => simplify(inner),
+    Expr.Add { left, right } => Expr.Add {
+      left: simplify(left),
+      right: simplify(right),
+    },
+    Expr.Mul { left, right } => Expr.Mul {
+      left: simplify(left),
+      right: simplify(right),
+    },
+    Expr.Div { left, right } => Expr.Div {
+      left: simplify(left),
+      right: simplify(right),
+    },
+    Expr.Neg { inner } => Expr.Neg { inner: simplify(inner) },
+    Expr.Num { .. } => e,
+  }
+}
+
+fn size(e: Expr) -> Int
+  ensures result >= 1
+{
+  match e {
+    Expr.Num { .. } => 1,
+    Expr.Neg { inner } => 1 + size(inner),
+    Expr.Add { left, right } => 1 + size(left) + size(right),
+    Expr.Mul { left, right } => 1 + size(left) + size(right),
+    Expr.Div { left, right } => 1 + size(left) + size(right),
+  }
+}
+
+fn describe(n: Int) -> String {
+  match n {
+    0 => "zero",
+    1 => "one",
+    _ if n < 0 => "negative",
+    _ => "many",
+  }
+}
+
+example eval(Expr.Div { left: num(-7), right: num(2) }) == Ok(-3)
+
+example eval(Expr.Neg { inner: num(5) }) == Ok(-5)
+
+example {
+  let e = Expr.Div { left: num(1), right: num(0) };
+  eval(e) == Err(EvalError.DivideByZero)
+}
+
+example simplify(Expr.Add { left: num(0), right: num(4) }) == num(4)
+
+example [describe(0), describe(1), describe(-3), describe(9)]
+  == ["zero", "one", "negative", "many"]
+
+property simplify_never_grows(e: Expr) {
+  size(simplify(e)) <= size(e)
+}

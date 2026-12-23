@@ -1,0 +1,7 @@
+// edition: both
+// expect: E201 line 6
+// Misspelled variable.
+
+fn area(width: Int, height: Int) -> Int {
+  width * heigth
+}

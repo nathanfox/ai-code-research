@@ -1,0 +1,9 @@
+// edition: both
+// expect: E604 line 9
+// An example must be a Bool.
+
+fn double(x: Int) -> Int {
+  x * 2
+}
+
+example double(2)

@@ -1,0 +1,91 @@
+// edition: both
+// expect: ok
+// The clock, random and console effects, effects passed up through callers,
+// a Bool match, `return;` in a unit function, and effectful examples and
+// properties that run in the simulated runtime (spec §6.3).
+
+struct Roll {
+  at_ms: Int,
+  value: Int,
+}
+
+fn roll_die() -> Int
+  ensures result >= 1 && result <= 6
+  effects { random.int }
+{
+  random.int(1, 7)
+}
+
+fn timed_roll() -> Roll
+  effects { random.int, clock.now }
+{
+  let value = roll_die();
+  Roll { at_ms: clock.now_ms(), value }
+}
+
+fn roll_many(n: Int) -> List<Roll>
+  requires n >= 0
+  effects { random.int, clock.now }
+{
+  if n == 0 {
+    return [];
+  }
+  roll_many(n - 1).push(timed_roll())
+}
+
+fn label(value: Int) -> String
+  requires value >= 1 && value <= 6
+{
+  if value == 6 {
+    "six"
+  } else if value == 1 {
+    "one"
+  } else {
+    "other"
+  }
+}
+
+fn announce(r: Roll)
+  effects { console.print }
+{
+  match r.value == 6 {
+    true => console.print(format("{}ms: six!", r.at_ms)),
+    false => console.print(format("{}ms: {}", r.at_ms, label(r.value))),
+  }
+}
+
+fn announce_from(rolls: List<Roll>, i: Int)
+  effects { console.print }
+{
+  if i >= rolls.len() {
+    return;
+  }
+  announce(rolls[i]);
+  announce_from(rolls, i + 1)
+}
+
+example label(6) == "six"
+
+example effects { random.int, clock.now } {
+  roll_many(3).map(|r| r.at_ms) == [0, 1, 2]
+}
+
+example effects { console.print } {
+  let rolls = [Roll { at_ms: 0, value: 6 }, Roll { at_ms: 1, value: 2 }];
+  announce_from(rolls, 0) == ()
+}
+
+property dice_stay_in_range(n: Int)
+  requires n >= 0 && n <= 50
+  effects { random.int, clock.now }
+{
+  roll_many(n).all(|r| r.value >= 1 && r.value <= 6)
+}
+
+property clock_only_moves_forward(n: Int)
+  requires n >= 2 && n <= 20
+  effects { random.int, clock.now }
+{
+  let rolls = roll_many(n);
+  rolls.zip(rolls.drop(1)).all(|(a, b)| a.at_ms < b.at_ms)
+}

@@ -1,0 +1,5 @@
+// edition: both
+// expect-test: P002 line 5
+// `unwrap` on None panics.
+
+example "x".to_int().unwrap() == 0

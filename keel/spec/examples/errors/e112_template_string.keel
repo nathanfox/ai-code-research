@@ -1,0 +1,7 @@
+// edition: both
+// expect: E112 line 6
+// Template strings; use `format`.
+
+fn greet(name: String) -> String {
+  `hello ${name}`
+}

@@ -1,0 +1,7 @@
+// edition: both
+// expect: E605 line 5
+// A property with no parameters is an example.
+
+property always_true() {
+  1 + 1 == 2
+}

@@ -1,0 +1,9 @@
+// edition: values-only
+// expect: E702 line 7
+// Assignment in the values-only edition.
+
+fn next(n: Int) -> Int {
+  let m = n;
+  m = m + 1;
+  m
+}

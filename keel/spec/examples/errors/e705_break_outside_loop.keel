@@ -1,0 +1,10 @@
+// edition: local-mutation
+// expect: E705 line 7
+// `break` outside a loop.
+
+fn f(x: Int) -> Int {
+  if x > 0 {
+    break;
+  }
+  x
+}

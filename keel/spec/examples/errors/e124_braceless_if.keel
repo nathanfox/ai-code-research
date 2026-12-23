@@ -1,0 +1,8 @@
+// edition: both
+// expect: E124 line 6
+// `if` without braces.
+
+fn sign(n: Int) -> Int {
+  if n < 0 return -1;
+  1
+}

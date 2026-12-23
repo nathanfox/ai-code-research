@@ -1,0 +1,73 @@
+// edition: local-mutation
+// expect: ok
+// Insertion sort with nested loops and break, `for` over enumerate with
+// continue, copying a var into a let before a lambda (spec §5.8), and a
+// property whose block uses var.
+
+fn sort(xs: List<Int>) -> List<Int>
+  ensures result.is_sorted()
+  ensures result.is_permutation_of(xs)
+{
+  var out: List<Int> = [];
+  for x in xs {
+    var i = 0;
+    while i < out.len() {
+      if x <= out[i] {
+        break;
+      }
+      i = i + 1;
+    }
+    out = out.take(i).push(x).concat(out.drop(i));
+  }
+  out
+}
+
+fn odd_positions(xs: List<Int>) -> List<Int>
+  ensures result.all(|i| xs[i] % 2 != 0)
+{
+  var out: List<Int> = [];
+  for (i, x) in xs.enumerate() {
+    if x % 2 == 0 {
+      continue;
+    }
+    out = out.push(i);
+  }
+  out
+}
+
+fn count_above_mean(xs: List<Int>) -> Int {
+  if xs.is_empty() {
+    return 0;
+  }
+  var total = 0;
+  for x in xs {
+    total = total + x;
+  }
+  let mean = total / xs.len();
+  xs.filter(|x| x > mean).len()
+}
+
+example sort([3, 1, 2]) == [1, 2, 3]
+
+example sort([]) == []
+
+example sort([2, -1, 2, 0]) == [-1, 0, 2, 2]
+
+example odd_positions([1, 2, 3, -5, 4]) == [0, 2, 3]
+
+example count_above_mean([1, 2, 3, 10]) == 1
+
+property sort_is_idempotent(xs: List<Int>) {
+  sort(sort(xs)) == sort(xs)
+}
+
+property sorted_neighbours_are_ordered(xs: List<Int>) {
+  let s = sort(xs);
+  var ok = true;
+  var i = 1;
+  while i < s.len() {
+    ok = ok && s[i - 1] <= s[i];
+    i = i + 1;
+  }
+  ok
+}

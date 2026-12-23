@@ -1,0 +1,7 @@
+// edition: both
+// expect: E309 line 5
+// A struct that contains itself directly has no finite values.
+
+struct Chain {
+  next: Chain,
+}

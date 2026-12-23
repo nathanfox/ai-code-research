@@ -1,0 +1,11 @@
+// edition: both
+// expect-test: T002 line 9
+// A buggy reverse; the counterexample shrinks to xs = [0, 0, 0].
+
+fn rev(xs: List<Int>) -> List<Int> {
+  xs.reverse().take(2).concat(xs.reverse().drop(3))
+}
+
+property reverse_twice(xs: List<Int>) {
+  rev(rev(xs)) == xs
+}

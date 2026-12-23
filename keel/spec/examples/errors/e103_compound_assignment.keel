@@ -1,0 +1,11 @@
+// edition: local-mutation
+// expect: E103 line 8
+// No `+=`.
+
+fn total(xs: List<Int>) -> Int {
+  var sum = 0;
+  for x in xs {
+    sum += x;
+  }
+  sum
+}

@@ -1,0 +1,7 @@
+// edition: both
+// expect: W802 line 5
+// camelCase instead of snake_case.
+
+fn totalBalance(xs: List<Int>) -> Int {
+  xs.sum()
+}

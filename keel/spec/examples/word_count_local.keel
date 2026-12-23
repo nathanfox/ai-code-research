@@ -1,0 +1,64 @@
+// edition: local-mutation
+// expect: ok
+// The same program as word_count_values.keel, written with var and loops.
+
+fn words(text: String) -> List<String> {
+  var out: List<String> = [];
+  var current = "";
+  for ch in text.to_lower().chars() {
+    if ch == " " || ch == "\n" {
+      if !current.is_empty() {
+        out = out.push(current);
+        current = "";
+      }
+      continue;
+    }
+    current = current + ch;
+  }
+  if !current.is_empty() {
+    out = out.push(current);
+  }
+  out
+}
+
+fn count_words(text: String) -> Map<String, Int>
+  ensures result.values().sum() == words(text).len()
+  ensures result.keys().all(|w| !w.is_empty())
+{
+  var counts: Map<String, Int> = Map.new();
+  for w in words(text) {
+    counts = counts.insert(w, counts.get(w).unwrap_or(0) + 1);
+  }
+  counts
+}
+
+fn top_words(counts: Map<String, Int>, n: Int) -> List<(String, Int)>
+  requires n >= 0
+  ensures result.len() <= n
+  ensures result.all(|(w, c)| counts.get(w) == Some(c))
+{
+  var out: List<(String, Int)> = [];
+  for (w, c) in counts.entries().sort_by(|(_, count)| -count) {
+    if out.len() == n {
+      break;
+    }
+    out = out.push((w, c));
+  }
+  out
+}
+
+fn report(counts: Map<String, Int>) -> String {
+  top_words(counts, 3).map(|(w, c)| format("{}: {}", w, c)).join("\n")
+}
+
+example count_words("The cat\nthe hat").get("the") == Some(2)
+
+example count_words("a b a").len() == 2
+
+example count_words("  ").is_empty()
+
+example report(count_words("b a b c b a d")) == "b: 3\na: 2\nc: 1"
+
+property counts_are_positive(text: String) {
+  count_words(text).values().all(|c| c > 0)
+}

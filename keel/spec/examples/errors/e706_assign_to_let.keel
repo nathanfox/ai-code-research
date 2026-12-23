@@ -1,0 +1,9 @@
+// edition: local-mutation
+// expect: E706 line 7
+// Reassigning a `let`; declare it with `var`.
+
+fn next(n: Int) -> Int {
+  let m = n;
+  m = m + 1;
+  m
+}

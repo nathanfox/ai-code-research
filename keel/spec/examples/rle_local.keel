@@ -1,0 +1,57 @@
+// edition: local-mutation
+// expect: ok
+// The same program as rle_values.keel, written with var and loops.
+
+fn encode(s: String) -> List<(String, Int)>
+  ensures result.all(|(_, n)| n > 0)
+{
+  var runs: List<(String, Int)> = [];
+  var current = "";
+  var count = 0;
+  for ch in s.chars() {
+    if ch == current {
+      count = count + 1;
+      continue;
+    }
+    if count > 0 {
+      runs = runs.push((current, count));
+    }
+    current = ch;
+    count = 1;
+  }
+  if count > 0 {
+    runs = runs.push((current, count));
+  }
+  runs
+}
+
+fn repeat(s: String, n: Int) -> String
+  requires n >= 0
+  ensures result.len() == s.len() * n
+{
+  var out = "";
+  for _ in 0..n {
+    out = out + s;
+  }
+  out
+}
+
+fn decode(runs: List<(String, Int)>) -> String {
+  var out = "";
+  for (ch, n) in runs {
+    if n >= 0 {
+      out = out + repeat(ch, n);
+    }
+  }
+  out
+}
+
+example encode("aaab") == [("a", 3), ("b", 1)]
+
+example encode("") == []
+
+example decode([("x", 2), ("y", 0)]) == "xx"
+
+property decode_inverts_encode(s: String) {
+  decode(encode(s)) == s
+}

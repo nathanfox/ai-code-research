@@ -1,0 +1,31 @@
+// edition: local-mutation
+// expect: ok
+// The loop version of index_of from keel/03-language-probe.md.
+
+fn index_of(xs: List<Int>, target: Int) -> Option<Int>
+  ensures match result {
+    Some(i) => xs[i] == target && !xs.take(i).contains(target),
+    None => !xs.contains(target),
+  }
+{
+  var i = 0;
+  while i < xs.len() {
+    if xs[i] == target {
+      return Some(i);
+    }
+    i = i + 1;
+  }
+  None
+}
+
+example index_of([5, 7, 9], 7) == Some(1)
+
+example index_of([5, 7, 7], 7) == Some(1)
+
+example index_of([], 3) == None
+
+example index_of(0..20000, 19999) == Some(19999)
+
+property index_of_finds_appended(xs: List<Int>, x: Int) {
+  index_of(xs.push(x), x).is_some()
+}

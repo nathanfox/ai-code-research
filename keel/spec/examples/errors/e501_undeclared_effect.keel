@@ -1,0 +1,7 @@
+// edition: both
+// expect: E501 line 6
+// Reads a file without declaring `fs.read`.
+
+fn load(path: String) -> Result<String, IoError> {
+  fs.read_to_string(path)
+}

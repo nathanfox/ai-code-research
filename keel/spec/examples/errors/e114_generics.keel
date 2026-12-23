@@ -1,0 +1,7 @@
+// edition: both
+// expect: E114 line 5
+// User-defined generics.
+
+fn first<T>(xs: List<T>) -> Option<T> {
+  xs.first()
+}

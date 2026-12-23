@@ -1,0 +1,12 @@
+// edition: both
+// expect: E113 line 11
+// Rust `::` instead of `.`.
+
+enum Color {
+  Red,
+  Green,
+}
+
+fn default_color() -> Color {
+  Color::Red
+}

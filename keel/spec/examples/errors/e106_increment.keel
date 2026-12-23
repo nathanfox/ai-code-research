@@ -1,0 +1,11 @@
+// edition: local-mutation
+// expect: E106 line 8
+// No `++`.
+
+fn count(xs: List<Int>) -> Int {
+  var n = 0;
+  for x in xs {
+    n++;
+  }
+  n
+}

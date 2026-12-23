@@ -1,0 +1,8 @@
+// edition: both
+// expect: E302 line 6
+// An empty list with no expected type.
+
+fn empty_count() -> Int {
+  let xs = [];
+  xs.len()
+}

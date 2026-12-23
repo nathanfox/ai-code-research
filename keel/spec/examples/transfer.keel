@@ -1,0 +1,79 @@
+// edition: both
+// expect: ok
+// The transfer sample from keel/03-language-probe.md in canonical form, with
+// requires added to the property (see keel/spec/decisions.md, decision 6).
+
+struct Account {
+  id: Int,
+  balance: Int,
+}
+
+enum TransferError {
+  SameAccount,
+  InsufficientFunds { needed: Int, available: Int },
+}
+
+fn transfer(from: Account, to: Account, amount: Int)
+  -> Result<(Account, Account), TransferError>
+  requires amount > 0
+  ensures match result {
+    Ok((a, b)) => a.balance + b.balance == from.balance + to.balance,
+    Err(_) => true,
+  }
+{
+  if from.id == to.id {
+    return Err(TransferError.SameAccount);
+  }
+  if from.balance < amount {
+    let available = from.balance;
+    return Err(TransferError.InsufficientFunds { needed: amount, available });
+  }
+  Ok((
+    Account { balance: from.balance - amount, ..from },
+    Account { balance: to.balance + amount, ..to },
+  ))
+}
+
+property transfer_conserves_money(a: Account, b: Account, n: Int)
+  requires n > 0
+{
+  match transfer(a, b, n) {
+    Ok((x, y)) => x.balance + y.balance == a.balance + b.balance,
+    Err(_) => true,
+  }
+}
+
+property transfer_rejects_same_account(a: Account, n: Int)
+  requires n > 0
+{
+  transfer(a, a, n) == Err(TransferError.SameAccount)
+}
+
+example {
+  let a = Account { id: 1, balance: 10 };
+  let b = Account { id: 2, balance: 0 };
+  let paid = Account { id: 1, balance: 5 };
+  let received = Account { id: 2, balance: 5 };
+  transfer(a, b, 5) == Ok((paid, received))
+}
+
+example {
+  let a = Account { id: 1, balance: 3 };
+  let b = Account { id: 2, balance: 0 };
+  let short = TransferError.InsufficientFunds { needed: 5, available: 3 };
+  transfer(a, b, 5) == Err(short)
+}
+
+fn record_transfer(log: String, from: Account, to: Account, amount: Int)
+  -> Result<(), IoError>
+  effects { fs.append }
+{
+  fs.append(log, format("{} -> {}: {}\n", from.id, to.id, amount))
+}
+
+example effects { fs.append, fs.read } {
+  let a = Account { id: 1, balance: 10 };
+  let b = Account { id: 2, balance: 0 };
+  let written = record_transfer("log.txt", a, b, 5);
+  written == Ok(()) && fs.read_to_string("log.txt") == Ok("1 -> 2: 5\n")
+}

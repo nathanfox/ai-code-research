@@ -1,0 +1,9 @@
+// edition: values-only
+// expect-test: P005 line 9
+// Unbounded tail recursion runs out of fuel instead of hanging.
+
+fn spin(n: Int) -> Int {
+  spin(n + 1)
+}
+
+example spin(0) == 0

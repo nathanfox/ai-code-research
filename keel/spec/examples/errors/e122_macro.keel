@@ -1,0 +1,9 @@
+// edition: both
+// expect: E122 line 8
+// Rust macro call.
+
+fn main()
+  effects { console.print }
+{
+  println!("hi");
+}

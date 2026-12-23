@@ -1,0 +1,13 @@
+// edition: both
+// expect-test: T004 P102 line 6
+// A wrong `ensures` caught by the implicit contract property; shrinks to n = 0.
+
+fn my_abs(n: Int) -> Int
+  ensures result >= 0
+{
+  if n < 0 {
+    -n
+  } else {
+    n - 1
+  }
+}

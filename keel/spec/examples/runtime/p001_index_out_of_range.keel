@@ -1,0 +1,5 @@
+// edition: both
+// expect-test: P001 line 5
+// Indexing past the end panics.
+
+example [1, 2, 3][3] == 0

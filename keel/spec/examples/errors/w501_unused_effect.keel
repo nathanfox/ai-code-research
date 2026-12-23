@@ -1,0 +1,9 @@
+// edition: both
+// expect: W501 line 6
+// Declares an effect it never needs.
+
+fn double(x: Int) -> Int
+  effects { fs.read }
+{
+  x * 2
+}

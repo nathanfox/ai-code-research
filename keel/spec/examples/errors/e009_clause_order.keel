@@ -1,0 +1,10 @@
+// edition: both
+// expect: E009 line 7
+// `effects` must come after `requires`.
+
+fn read_first(path: String) -> Result<String, IoError>
+  effects { fs.read }
+  requires !path.is_empty()
+{
+  fs.read_to_string(path)
+}

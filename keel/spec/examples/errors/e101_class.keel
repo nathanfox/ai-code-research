@@ -1,0 +1,7 @@
+// edition: both
+// expect: E101 line 5
+// TypeScript-style class.
+
+class Account {
+  id: Int,
+}

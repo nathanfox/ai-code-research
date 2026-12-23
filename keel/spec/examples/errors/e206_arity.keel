@@ -1,0 +1,11 @@
+// edition: both
+// expect: E206 line 10
+// Wrong number of arguments.
+
+fn add(a: Int, b: Int) -> Int {
+  a + b
+}
+
+fn three() -> Int {
+  add(1, 1, 1)
+}

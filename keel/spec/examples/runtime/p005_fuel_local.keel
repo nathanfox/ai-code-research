@@ -1,0 +1,13 @@
+// edition: local-mutation
+// expect-test: P005 line 13
+// An infinite loop runs out of fuel instead of hanging.
+
+fn wait() -> Int {
+  var n = 0;
+  while true {
+    n = n + 1;
+  }
+  n
+}
+
+example wait() == 0

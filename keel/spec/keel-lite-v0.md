@@ -155,7 +155,7 @@ effects     = "effects" "{" List1(effect_label) "}" ;
 effect_label = LIDENT "." LIDENT ;
 
 example     = "example" ( effects block | expr<any> ) ;
-property    = "property" LIDENT "(" List1(param) ")"
+property    = "property" LIDENT "(" List0(param) ")"
               { requires } [ effects ] block ;
 ```
 
@@ -352,7 +352,10 @@ Some expressions can't be inferred without an expected type: `[]`, `None`, `Ok(e
 | **[LM]** `for p in e { B }` | `e : List<T>`. `p` is irrefutable for `T`. `B : ()` | `()` |
 | **[LM]** `break`, `continue` | Inside a loop, and not inside a lambda that is inside it [E705] | `Never` |
 
-- **No shadowing.** A name may be declared only once in a function, across parameters, `let` and pattern bindings [E205]. A binding in one `match` arm does not clash with the same name in another arm, or in a sibling block.
+- **No shadowing.** A binding may not reuse a name that is already in scope: a parameter, an earlier `let`, or an enclosing pattern or lambda parameter [E205].
+  - Sibling scopes don't clash. Two `match` arms, two lambdas or two blocks may each bind `x`.
+  - **[LM]** The same rule applies to `var`.
+  - Each contract clause is its own scope, containing only the parameters (and `result` in `ensures`). A name bound inside a contract may also be used in the body, as `i` is in §7.1's `index_of`.
 - **No missing tail.** If a function's body has type `()` but its return type is something else, the error is [E312], and the fix is to add a tail expression.
 
 ### 5.3 Evaluation
@@ -411,7 +414,7 @@ There are no exceptions. A function that can fail returns `Result<T, E>` or `Opt
 - **Purity.** A lambda body is checked with Δ = ∅, so it may not perform effects or call effectful functions [E503]. A function name passed as an argument must have no effects.
 - **[LM]** A lambda may read parameters and `let` bindings. It may not mention a `var` [E707]. Copy the value first: `let limit = n; xs.filter(|x| x < limit)`.
 - `return` and `?` are not allowed in a lambda body [E602].
-- **[LM]** Nor are `break` and `continue` [E705]. `var` declarations count toward the no-shadowing rule too.
+- **[LM]** Nor are `break` and `continue` [E705].
 
 ### 5.9 Recursion, stack and fuel
 
@@ -419,6 +422,7 @@ There are no exceptions. A function that can fail returns `Result<T, E>` or `Opt
 - **Other recursion.** Any other recursion may nest at most 10,000 calls deep. The 10,001st nested call panics [P004]. The limit is a counter, not the host's stack size, so it is the same on every machine.
 - **Fuel.** Under `keel test`, each function call uses one unit of *fuel*.
   - **[LM]** So does each loop iteration.
+  - A built-in that builds or visits a list, map or string uses one unit per element or code point, so `0..1_000_000_000` runs out of fuel instead of memory.
   - Each example, and each property case, gets 10,000,000 units (`--fuel N` changes this). Running out panics [P005], so an infinite loop or recursion fails reproducibly instead of hanging. `keel run` has no fuel limit.
 - Keel-lite does not check termination.
 
@@ -579,7 +583,7 @@ Every type has a built-in generator. Generators are derived from the type alone.
 
 | Type | Generated values | Shrinks toward |
 |---|---|---|
-| `Int` | Mostly in `[-100, 100]`, with boundary values `0`, `±1` and occasional values up to ±2⁶⁴ | `0` |
+| `Int` | In `[-1000, 1000]`, mostly near 0, with `0` and `±1` often | `0` |
 | `Bool` | `true`, `false` | `false` |
 | `String` | Length 0–16, mostly printable ASCII, sometimes other code points | `""` |
 | `List<T>` | Length 0–16 | shorter lists, then smaller elements |
@@ -587,8 +591,9 @@ Every type has a built-in generator. Generators are derived from the type alone.
 | `Option<T>` | `None` about 1 time in 5 | `None` |
 | `Result<T, E>` | Either variant, evenly | `Ok` |
 | tuple, `struct` | Each field independently | each field |
-| `enum` | A variant chosen evenly, then its fields. Recursive variants become rarer with depth, and stop by depth 8 | the first non-recursive variant |
+| `enum` | A variant chosen evenly, then its fields | the first non-recursive variant |
 
+- **Recursive types.** Values of a recursive type get smaller with nesting depth: recursive variants become rarer, and lists and maps inside the type get shorter. At depth 8, every recursive position gets a non-recursive variant, an empty list or map, or `None`.
 - **Invariants are not respected.** A generator knows the type, not your intentions: an `Account` may have a negative balance. Constrain inputs with `requires` on the property.
 - **Implementation.** Generators are built from fast-check arbitraries, and their shrinking is fast-check's.
 
@@ -692,7 +697,7 @@ Every program has exactly one canonical text. `keel fmt` rewrites files into it.
    - Exactly one blank line between top-level items.
    - Inside a block, blank lines between statements are kept, but collapsed to at most one.
    - No blank line directly after `{` or before `}`.
-3. **Always one item per line.** Struct and enum declarations, `match` arms and block contents always put one item per line, each field, variant and arm ending in `,`.
+3. **Always one item per line.** Struct and enum declarations, `match` arms and block contents always put one item per line, each field, variant and arm ending in `,`. A variant's own field list follows rule 6: `InsufficientFunds { needed: Int, available: Int },`.
 4. **Blocks are never on one line.** Every block with contents spans lines, including `if` and `else` branches. An empty block is `{}`. `} else {` and `} else if c {` stay on one line.
 5. **Function headers.**
    - With no clauses, and if `fn name(params) -> T {` fits, the header is one line.
@@ -862,7 +867,7 @@ These report code written as if Keel-lite were TypeScript, Rust or another famil
 | E202 | Unknown type |
 | E203 | Unknown field or method for this type. If a user function of that name exists, the fix shows the call by name |
 | E204 | Duplicate definition of a function, type, variant, field or property |
-| E205 | Name already declared in this function. Keel-lite has no shadowing, so the fix is to rename |
+| E205 | Name already in scope (§5.2). Keel-lite has no shadowing, so the fix is to rename |
 | E206 | Wrong number of arguments |
 | E207 | Unknown enum variant |
 | E208 | Struct literal is missing a field, repeats a field or names an unknown field. Also `..base` not last, or used in a variant |

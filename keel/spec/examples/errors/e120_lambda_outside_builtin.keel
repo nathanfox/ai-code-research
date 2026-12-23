@@ -1,0 +1,8 @@
+// edition: both
+// expect: E120 line 6
+// A lambda bound to a name.
+
+fn doubled(xs: List<Int>) -> List<Int> {
+  let double = |x| x * 2;
+  xs.map(double)
+}

@@ -1,0 +1,7 @@
+// edition: both
+// expect: E007 line 6
+// Comparisons don't chain.
+
+fn between(a: Int, b: Int, c: Int) -> Bool {
+  a < b < c
+}

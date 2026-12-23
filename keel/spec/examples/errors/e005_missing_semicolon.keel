@@ -1,0 +1,8 @@
+// edition: both
+// expect: E005 line 6
+// A statement without its `;`.
+
+fn f(x: Int) -> Int {
+  let y = x + 1
+  y
+}

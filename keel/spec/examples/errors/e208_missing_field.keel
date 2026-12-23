@@ -1,0 +1,12 @@
+// edition: both
+// expect: E208 line 11
+// Struct literal missing a field.
+
+struct Account {
+  id: Int,
+  balance: Int,
+}
+
+fn open(id: Int) -> Account {
+  Account { id }
+}

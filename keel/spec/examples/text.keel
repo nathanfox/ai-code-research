@@ -1,0 +1,108 @@
+// edition: both
+// expect: ok
+// String and Int built-ins, if/else-if chains, any/find/reverse/zip, and
+// contracts with several requires and ensures clauses.
+
+fn clamp(n: Int, lo: Int, hi: Int) -> Int
+  requires lo <= hi
+  ensures result >= lo
+  ensures result <= hi
+{
+  n.max(lo).min(hi)
+}
+
+fn initials(name: String) -> String {
+  name.split(" ").filter(|p| !p.is_empty()).map(|p| p.slice(0, 1)).join("")
+}
+
+fn shout(s: String) -> String {
+  s.trim().to_upper().replace(" ", "_") + "!"
+}
+
+fn is_palindrome(s: String) -> Bool {
+  let cs = s.chars();
+  cs == cs.reverse()
+}
+
+fn first_long(words: List<String>, n: Int) -> Option<String> {
+  words.find(|w| w.len() > n)
+}
+
+fn sign(n: Int) -> String {
+  if n > 0 {
+    "positive"
+  } else if n < 0 {
+    "negative"
+  } else {
+    "zero"
+  }
+}
+
+fn is_yes(answer: String) -> Bool {
+  match answer.trim().to_lower() {
+    "y" => true,
+    "yes" => true,
+    _ => false,
+  }
+}
+
+fn name_of(n: Int) -> String {
+  match n {
+    -1 => "minus one",
+    0 => "zero",
+    _ => n.to_string(),
+  }
+}
+
+fn distance(a: Int, b: Int) -> Int
+  ensures result == (b - a).abs()
+{
+  (a - b).abs()
+}
+
+fn pairs_differ(xs: List<Int>, ys: List<Int>) -> Bool {
+  xs.zip(ys).any(|(x, y)| x != y)
+}
+
+fn safe_divide(a: Int, b: Int) -> Result<Int, String> {
+  if b == 0 {
+    return Err("division by zero");
+  }
+  Ok(a / b)
+}
+
+example clamp(15, 0, 10) == 10
+
+example is_yes(" Yes ") && !is_yes("no")
+
+example [name_of(-1), name_of(0), name_of(7)] == ["minus one", "zero", "7"]
+
+example initials("Ada  Lovelace") == "AL"
+
+example shout(" hi there ") == "HI_THERE!"
+
+example is_palindrome("level") && !is_palindrome("levels")
+
+example first_long(["a", "abc", "abcd"], 2) == Some("abc")
+
+example [sign(3), sign(-3), sign(0)] == ["positive", "negative", "zero"]
+
+example -7 % 2 == -1 && -7 / 2 == -3
+
+example safe_divide(1, 0).ok().is_none() && safe_divide(9, 3).unwrap() == 3
+
+example safe_divide(1, 0).is_err() && [1, 2, 3].set(1, 9) == [1, 9, 3]
+
+example "abc".ends_with("bc") && "abc".contains("b")
+
+example "42".to_int() == Some(42) && "4x".to_int() == None
+
+property clamp_is_idempotent(n: Int, lo: Int, hi: Int)
+  requires lo <= hi
+{
+  clamp(clamp(n, lo, hi), lo, hi) == clamp(n, lo, hi)
+}
+
+property distance_is_symmetric(a: Int, b: Int) {
+  distance(a, b) == distance(b, a)
+}

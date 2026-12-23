@@ -1,0 +1,13 @@
+// edition: both
+// expect-test: T002 P101 line 11
+// Calling outside a precondition fails the property; shrinks to n = 0.
+
+fn reciprocal_floor(n: Int) -> Int
+  requires n != 0
+{
+  100 / n
+}
+
+property bounded(n: Int) {
+  reciprocal_floor(n).abs() <= 100
+}

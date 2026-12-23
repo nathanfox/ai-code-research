@@ -1,0 +1,7 @@
+// edition: both
+// expect: E301 line 6
+// Returns a String where Int is declared.
+
+fn one() -> Int {
+  "one"
+}

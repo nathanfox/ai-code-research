@@ -1,0 +1,13 @@
+// edition: both
+// expect: E102 line 8
+// Exceptions don't exist.
+
+fn load(path: String) -> String
+  effects { fs.read }
+{
+  try {
+    fs.read_to_string(path).unwrap()
+  } catch (e) {
+    ""
+  }
+}

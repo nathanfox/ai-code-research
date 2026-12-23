@@ -1,0 +1,55 @@
+// edition: both
+// expect: ok
+// A struct that recurses through a List (spec §4, finite types), named
+// functions passed to map, and generators for a recursive type (spec §8.3).
+
+struct Tree {
+  label: String,
+  children: List<Tree>,
+}
+
+fn leaf(label: String) -> Tree {
+  Tree { label, children: [] }
+}
+
+fn count_nodes(t: Tree) -> Int
+  ensures result >= 1
+{
+  1 + t.children.map(count_nodes).sum()
+}
+
+fn depth(t: Tree) -> Int
+  ensures result >= 1 && result <= count_nodes(t)
+{
+  1 + t.children.map(depth).max().unwrap_or(0)
+}
+
+fn labels(t: Tree) -> List<String> {
+  t.children.fold([t.label], |acc, child| acc.concat(labels(child)))
+}
+
+fn find_path(t: Tree, target: String) -> Option<List<String>> {
+  if t.label == target {
+    return Some([t.label]);
+  }
+  let found = t.children.map(|c| find_path(c, target)).find(|p| p.is_some());
+  match found {
+    Some(Some(path)) => Some([t.label].concat(path)),
+    _ => None,
+  }
+}
+
+example {
+  let t = Tree { label: "root", children: [leaf("a"), leaf("b")] };
+  count_nodes(t) == 3 && depth(t) == 2 && labels(t) == ["root", "a", "b"]
+}
+
+example {
+  let middle = Tree { label: "m", children: [leaf("x")] };
+  let t = Tree { label: "r", children: [middle] };
+  find_path(t, "x") == Some(["r", "m", "x"]) && find_path(t, "q") == None
+}
+
+property labels_has_one_entry_per_node(t: Tree) {
+  labels(t).len() == count_nodes(t)
+}

@@ -1,0 +1,10 @@
+// edition: both
+// expect: E107 line 7
+// No null; use Option.
+
+fn find(xs: List<Int>) -> Option<Int> {
+  if xs.is_empty() {
+    return null;
+  }
+  xs.first()
+}

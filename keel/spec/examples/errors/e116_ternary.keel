@@ -1,0 +1,7 @@
+// edition: both
+// expect: E116 line 6
+// Conditional operator.
+
+fn max(a: Int, b: Int) -> Int {
+  a > b ? a : b
+}

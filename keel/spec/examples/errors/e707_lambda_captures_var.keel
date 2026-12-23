@@ -1,0 +1,9 @@
+// edition: local-mutation
+// expect: E707 line 8
+// A lambda that mentions a `var`.
+
+fn above(xs: List<Int>, start: Int) -> List<Int> {
+  var limit = start;
+  limit = limit + 1;
+  xs.filter(|x| x > limit)
+}

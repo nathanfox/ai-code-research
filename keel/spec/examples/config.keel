@@ -1,0 +1,153 @@
+// edition: both
+// expect: ok
+// A "key = value" config loader. File effects, `?` with map_err into an error
+// enum that wraps IoError, field shorthand, struct patterns, Option `?`,
+// `main`, and examples that run in the simulated file system.
+
+struct Config {
+  name: String,
+  retries: Int,
+  extra: Map<String, String>,
+}
+
+enum ConfigError {
+  Io { inner: IoError },
+  BadLine { line: Int, text: String },
+  BadNumber { key: String, text: String },
+  Missing { key: String },
+}
+
+fn parse_line(n: Int, line: String)
+  -> Result<Option<(String, String)>, ConfigError>
+{
+  let trimmed = line.trim();
+  if trimmed.is_empty() || trimmed.starts_with("#") {
+    return Ok(None);
+  }
+  let parts = trimmed.split("=");
+  if parts.len() != 2 {
+    return Err(ConfigError.BadLine { line: n, text: line });
+  }
+  Ok(Some((parts[0].trim(), parts[1].trim())))
+}
+
+fn collect(lines: List<String>, i: Int, acc: Map<String, String>)
+  -> Result<Map<String, String>, ConfigError>
+{
+  match lines.get(i) {
+    None => Ok(acc),
+    Some(line) => match parse_line(i + 1, line)? {
+      None => collect(lines, i + 1, acc),
+      Some((key, value)) => collect(lines, i + 1, acc.insert(key, value)),
+    },
+  }
+}
+
+fn get_number(pairs: Map<String, String>, key: String)
+  -> Result<Int, ConfigError>
+{
+  match pairs.get(key) {
+    None => Err(ConfigError.Missing { key }),
+    Some(text) => match text.to_int() {
+      Some(n) => Ok(n),
+      None => Err(ConfigError.BadNumber { key, text }),
+    },
+  }
+}
+
+fn parse_config(text: String) -> Result<Config, ConfigError>
+  ensures match result {
+    Ok(c) => c.retries >= 0 && !c.extra.contains_key("name"),
+    Err(_) => true,
+  }
+{
+  let pairs = collect(text.lines(), 0, Map.new())?;
+  let name = pairs.get("name").unwrap_or("unnamed");
+  let retries = if pairs.contains_key("retries") {
+    get_number(pairs, "retries")?
+  } else {
+    3
+  };
+  if retries < 0 {
+    let shown = retries.to_string();
+    return Err(ConfigError.BadNumber { key: "retries", text: shown });
+  }
+  let extra = pairs.remove("name").remove("retries");
+  Ok(Config { name, retries, extra })
+}
+
+fn first_extra_key(c: Config) -> Option<String> {
+  let key = c.extra.keys().first()?;
+  Some(key.to_upper())
+}
+
+fn load_config(path: String) -> Result<Config, ConfigError>
+  effects { fs.read }
+{
+  let text = fs.read_to_string(path).map_err(|e| ConfigError.Io { inner: e })?;
+  parse_config(text)
+}
+
+fn ensure_config(path: String) -> Result<Config, ConfigError>
+  effects { fs.read, fs.write }
+{
+  if !fs.exists(path) {
+    let written = fs.write_string(path, "name = default\nretries = 3\n");
+    written.map_err(|e| ConfigError.Io { inner: e })?;
+  }
+  load_config(path)
+}
+
+fn main(args: List<String>) -> Result<(), ConfigError>
+  effects { fs.read, fs.write, console.print }
+{
+  let path = args.first().unwrap_or("app.conf");
+  let Config { name, retries, .. } = ensure_config(path)?;
+  console.print(format("{} retries={}", name, retries));
+  Ok(())
+}
+
+example {
+  let expected = Config { name: "demo", retries: 5, extra: Map.new() };
+  parse_config("name = demo\nretries = 5\n") == Ok(expected)
+}
+
+example {
+  let bad = ConfigError.BadLine { line: 2, text: "oops" };
+  parse_config("name = x\noops\n") == Err(bad)
+}
+
+example {
+  let bad = ConfigError.BadNumber { key: "retries", text: "-1" };
+  parse_config("retries = -1") == Err(bad)
+}
+
+example get_number(Map.new(), "x") == Err(ConfigError.Missing { key: "x" })
+
+example {
+  let c = parse_config("# comment\nname = a\ncolour = red\n").unwrap();
+  first_extra_key(c) == Some("COLOUR")
+}
+
+example effects { fs.read, fs.write } {
+  let first = ensure_config("app.conf");
+  let again = load_config("app.conf");
+  first.is_ok() && first == again && fs.exists("app.conf")
+}
+
+example effects { fs.read } {
+  match load_config("missing.conf") {
+    Err(ConfigError.Io { inner: IoError.NotFound { .. } }) => true,
+    _ => false,
+  }
+}
+
+property retries_round_trip(n: Int)
+  requires n >= 0
+{
+  let text = format("name = x\nretries = {}\n", n);
+  match parse_config(text) {
+    Ok(c) => c.retries == n,
+    Err(_) => false,
+  }
+}

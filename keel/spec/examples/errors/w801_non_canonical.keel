@@ -1,0 +1,5 @@
+// edition: both
+// expect: W801 line 5
+// Valid, but not canonical: one-line block, missing spaces.
+
+fn double(x: Int)->Int { x*2 }

@@ -1,0 +1,9 @@
+// edition: both
+// expect: E210 line 6
+// `result` in a `requires` clause.
+
+fn half(n: Int) -> Int
+  requires result >= 0
+{
+  n / 2
+}

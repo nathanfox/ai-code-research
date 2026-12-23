@@ -1,0 +1,16 @@
+// edition: both
+// expect: E401 line 12
+// A missing variant.
+
+enum Shape {
+  Circle { r: Int },
+  Square { side: Int },
+  Empty,
+}
+
+fn area(s: Shape) -> Int {
+  match s {
+    Shape.Circle { r } => 3 * r * r,
+    Shape.Square { side } => side * side,
+  }
+}

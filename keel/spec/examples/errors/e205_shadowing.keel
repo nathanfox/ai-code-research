@@ -1,0 +1,8 @@
+// edition: both
+// expect: E205 line 6
+// No shadowing: `x` is already a parameter.
+
+fn next(x: Int) -> Int {
+  let x = x + 1;
+  x
+}

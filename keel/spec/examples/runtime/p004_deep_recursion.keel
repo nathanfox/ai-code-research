@@ -1,0 +1,14 @@
+// edition: both
+// expect-test: P004 line 14
+// Non-tail recursion deeper than 10,000 calls panics; 5,000 is fine.
+
+fn sum_to(n: Int) -> Int {
+  if n == 0 {
+    return 0;
+  }
+  n + sum_to(n - 1)
+}
+
+example sum_to(5000) == 12502500
+
+example sum_to(20000) == 200010000

@@ -1,0 +1,9 @@
+// edition: both
+// expect: E503 line 8
+// Lambdas are pure, even inside an effectful function.
+
+fn existing(paths: List<String>) -> List<String>
+  effects { fs.read }
+{
+  paths.filter(|p| fs.exists(p))
+}

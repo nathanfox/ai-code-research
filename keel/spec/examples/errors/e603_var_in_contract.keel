@@ -1,0 +1,12 @@
+// edition: local-mutation
+// expect: E603 line 7
+// Contracts are written without mutation, even in this edition.
+
+fn total(xs: List<Int>) -> Int
+  ensures {
+    var t = 0;
+    t == 0 || result == xs.sum()
+  }
+{
+  xs.sum()
+}

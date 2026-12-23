@@ -1,0 +1,15 @@
+// edition: both
+// expect: E008 line 11
+// A struct literal in an `if` condition needs parentheses.
+
+struct Point {
+  x: Int,
+  y: Int,
+}
+
+fn is_origin(p: Point) -> Bool {
+  if p == Point { x: 0, y: 0 } {
+    return true;
+  }
+  false
+}

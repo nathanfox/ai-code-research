@@ -1,0 +1,7 @@
+// edition: both
+// expect: E119 line 5
+// Function-typed parameter.
+
+fn apply(f: fn(Int) -> Int, x: Int) -> Int {
+  f(x)
+}

@@ -1,0 +1,9 @@
+// edition: both
+// expect-test: T003 line 7
+// Generated Ints are within ±1000, so this requires almost never holds.
+
+property rare(n: Int)
+  requires n == 123456
+{
+  n > 0
+}

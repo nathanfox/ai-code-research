@@ -1,0 +1,14 @@
+// edition: local-mutation
+// expect: E104 line 12
+// Values are immutable; use struct update.
+
+struct Account {
+  id: Int,
+  balance: Int,
+}
+
+fn deposit(a: Account, amount: Int) -> Account {
+  var out = a;
+  out.balance = out.balance + amount;
+  out
+}

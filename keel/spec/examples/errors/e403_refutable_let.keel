@@ -1,0 +1,8 @@
+// edition: both
+// expect: E403 line 6
+// `let` needs an irrefutable pattern.
+
+fn head(xs: List<Int>) -> Int {
+  let Some(x) = xs.first();
+  x
+}

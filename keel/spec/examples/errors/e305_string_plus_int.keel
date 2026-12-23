@@ -1,0 +1,7 @@
+// edition: both
+// expect: E305 line 6
+// `String + Int`; use `format`.
+
+fn label(n: Int) -> String {
+  "item " + n
+}

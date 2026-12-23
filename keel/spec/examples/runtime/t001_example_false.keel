@@ -1,0 +1,9 @@
+// edition: both
+// expect-test: T001 line 9
+// A false example reports both sides: left 6, right 5.
+
+fn add(a: Int, b: Int) -> Int {
+  a + b + 1
+}
+
+example add(2, 3) == 5

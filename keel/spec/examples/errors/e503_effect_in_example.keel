@@ -1,0 +1,11 @@
+// edition: both
+// expect: E503 line 11
+// An example without `effects` calls an effectful function.
+
+fn stamp() -> Int
+  effects { clock.now }
+{
+  clock.now_ms()
+}
+
+example stamp() == 0

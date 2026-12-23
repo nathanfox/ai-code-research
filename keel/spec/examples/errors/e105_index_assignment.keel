@@ -1,0 +1,9 @@
+// edition: local-mutation
+// expect: E105 line 7
+// Lists are immutable; use `set`.
+
+fn zero_first(xs: List<Int>) -> List<Int> {
+  var out = xs;
+  out[0] = 0;
+  out
+}

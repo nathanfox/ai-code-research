@@ -1,0 +1,10 @@
+// edition: local-mutation
+// expect: E708 line 7
+// Parameters can't be reassigned.
+
+fn clamp_low(n: Int) -> Int {
+  if n < 0 {
+    n = 0;
+  }
+  n
+}

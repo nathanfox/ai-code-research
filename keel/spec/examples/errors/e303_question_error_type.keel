@@ -1,0 +1,17 @@
+// edition: both
+// expect: E303 line 16
+// `?` on a Result whose error type differs from the function's.
+
+fn parse(s: String) -> Result<Int, String> {
+  match s.to_int() {
+    Some(n) => Ok(n),
+    None => Err(s),
+  }
+}
+
+fn load(path: String) -> Result<Int, IoError>
+  effects { fs.read }
+{
+  let text = fs.read_to_string(path)?;
+  Ok(parse(text)?)
+}

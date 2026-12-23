@@ -1,0 +1,38 @@
+// edition: values-only
+// expect: ok
+// The recursive version of index_of from keel/03-language-probe.md. The
+// 20,000-element example checks that the self tail call in index_from runs in
+// constant stack (spec §5.9); without it the call would panic with P004.
+
+fn index_of(xs: List<Int>, target: Int) -> Option<Int>
+  ensures match result {
+    Some(i) => xs[i] == target && !xs.take(i).contains(target),
+    None => !xs.contains(target),
+  }
+{
+  index_from(xs, target, 0)
+}
+
+fn index_from(xs: List<Int>, target: Int, i: Int) -> Option<Int>
+  requires i >= 0
+{
+  if i >= xs.len() {
+    return None;
+  }
+  if xs[i] == target {
+    return Some(i);
+  }
+  index_from(xs, target, i + 1)
+}
+
+example index_of([5, 7, 9], 7) == Some(1)
+
+example index_of([5, 7, 7], 7) == Some(1)
+
+example index_of([], 3) == None
+
+example index_of(0..20000, 19999) == Some(19999)
+
+property index_of_finds_appended(xs: List<Int>, x: Int) {
+  index_of(xs.push(x), x).is_some()
+}

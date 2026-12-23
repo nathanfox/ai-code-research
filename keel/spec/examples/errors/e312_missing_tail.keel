@@ -1,0 +1,7 @@
+// edition: both
+// expect: E312 line 5
+// The body ends in a statement, so it has type ().
+
+fn next(x: Int) -> Int {
+  x + 1;
+}

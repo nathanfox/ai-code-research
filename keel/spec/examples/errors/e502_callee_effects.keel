@@ -1,0 +1,13 @@
+// edition: both
+// expect: E502 line 12
+// Calls a function whose effect the caller doesn't declare.
+
+fn stamp() -> Int
+  effects { clock.now }
+{
+  clock.now_ms()
+}
+
+fn label(name: String) -> String {
+  format("{}@{}", name, stamp())
+}
