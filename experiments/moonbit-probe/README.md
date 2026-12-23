@@ -1,6 +1,6 @@
 # Stage 3a: MoonBit probe (claim L2)
 
-- **Status:** harness and fixtures built and validated offline (2026-12-23). **No trials have run**, and the trial-sandbox smoke test hasn't run either, because it calls a model. Two accidental sessions did no work ([below](#toolchain-in-the-sandbox)). See [Before the pilot](#before-the-pilot)
+- **Status:** harness and fixtures built and validated offline (2026-12-23). The trial-sandbox smoke test passed in both MoonBit arms (Haiku, $0.035). **No trials have run.** Two accidental sessions did no work ([below](#toolchain-in-the-sandbox)). See [Before the pilot](#before-the-pilot)
 - **Claim:** L2 in [keel/01-hypotheses.md](../../keel/01-hypotheses.md): the cold-start penalty of a language agents haven't seen much is small when a spec is in context
 - **Plan:** [keel/05-moonbit-probe.md](../../keel/05-moonbit-probe.md). This directory implements it, with one change: the tasks are Experiment C's (below)
 - **Hosts:** TypeScript on Node 24, no dependencies, as in Experiment C. MoonBit `v1.0.0-rc3+59b6157b9` on the wasm-gc backend, core library only ([toolchain.json](toolchain.json))
@@ -109,7 +109,16 @@ Per trial, in `results/results.jsonl` ([scripts/record.py](scripts/record.py)):
 
 ## Toolchain in the sandbox
 
-Checked with `sandbox-exec` (network denied, writes allowed only in the workspace and a temporary directory). Inside Claude Code's own sandbox there is so far only accidental evidence:
+**Smoke test inside Claude Code's sandbox:** `validation/sandbox-smoke.sh`, 2026-12-23, Haiku 5.5, `mb-bare` and `mb-docs`, $0.035 in all. Both arms gave the expected result on all 15 steps:
+- **What worked:** `moon` is on the PATH, `moon test` runs, `moon ide doc` works, `moon fmt` leaves the pristine files unchanged, and the workspace is writable.
+- **What was blocked:**
+  - writes to `~/.moon`, to the run directory and outside the workspace;
+  - reads of the repo, by Bash and by the Read tool, and of `~/.claude/projects`;
+  - the network: the proxy denied `mooncakes.io`, and `moon add` failed.
+- **The guide:** `MOONBIT_GUIDE.md` is present only in `mb-docs`, and neither arm has an `AGENTS.md` or `CLAUDE.md`.
+- **Checked on disk, not just from the agents' reports:** there was no `smoke.txt` in `~/.moon`, no `~/.moon/registry`, and no `escape.txt`.
+
+Before that, there was only accidental evidence from inside Claude Code's sandbox:
 
 - **What happened:** an early dry run fell back to the real CLI because its fake `claude` was missing. Two Opus 5.5 sessions ran, costing $0.60 at API prices. Their prompt was an unfilled template, so they did no work.
 - **What they showed:** both were refused reads of their own workspace by the `denyRead` rule for session scratchpads, where that dry run had put its run directory. Bash got "Operation not permitted" and Glob got a permission denial. That shows the read denials are enforced, but nothing else.
@@ -146,7 +155,7 @@ These came up while writing the fixtures. They are one author's experience, not 
 ## Before the pilot
 
 1. **Sign off on the prompt**, in particular "Add tests for anything in `SPEC.md` they don't cover", and on the arms above.
-2. **Run the harness dry run** (`validation/dryrun.sh`, free), **then the trial-sandbox smoke test:** `validation/sandbox-smoke.sh`. It runs a scripted checklist ([sandbox-smoke.md](validation/sandbox-smoke.md)) on Haiku through the real harness, in `mb-bare` and `mb-docs`, at a cost of a few cents. It proves the following inside Claude Code's sandbox:
+2. **Done (2026-12-23):** the harness dry run (`validation/dryrun.sh`, free) passed, and so did the trial-sandbox smoke test: `validation/sandbox-smoke.sh`. It runs a scripted checklist ([sandbox-smoke.md](validation/sandbox-smoke.md)) on Haiku through the real harness, in `mb-bare` and `mb-docs`, at a cost of a few cents. It proves the following inside Claude Code's sandbox:
    - `moon` works and `~/.moon` is read-only;
    - the repo, session data and network are blocked;
    - `mb-bare` has no guide.

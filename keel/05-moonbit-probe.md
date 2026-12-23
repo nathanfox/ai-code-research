@@ -98,7 +98,7 @@ These are the same as in [03](03-language-probe.md#metrics), so the tables line 
 - **Smoke test.** Run under `sandbox-exec` with network denied, on a `moon new` project:
   - `moon check --frozen`, `moon test --frozen` and `moon check --output-json` all work offline. The JSON diagnostics are one object per line, with `error_code`, `path`, `loc` and `message`.
   - `Int` addition wraps at 2³¹, as documented.
-  - Not yet tested: inside Claude Code's trial sandbox. The smoke test for it is ready (`experiments/moonbit-probe/validation/sandbox-smoke.sh`, a few cents on Haiku).
+  - Inside Claude Code's trial sandbox, the smoke test passed on 2026-12-23 (Haiku, $0.035). `moon` works; `~/.moon`, the repo and the network are blocked; the guide is present only in MB-docs.
 - **`moon ide doc` needs a cache the sandbox can't create.** One unsandboxed run of `moon ide doc String` type-checked the core library for all four backends. That wrote 4,587 files (361 MB) under `~/.moon/lib/core/_build`, so `~/.moon` is now 705 MB. Preflight checks for the cache.
 
 ### Found during the smoke test, and what each means for fixtures
