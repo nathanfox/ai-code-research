@@ -1,7 +1,10 @@
 # Keel: Planning
 
 - **What:** a plan for finding out whether *Keel*, the agent-native language sketched in [docs/06](../docs/06-design-sketch-agent-native-language.md), is worth building
-- **Status:** Planning. One Keel idea (deterministic simulation) has been tested; nothing else has
+- **Status (2026-12-24):** stage 1 under way
+  - **Tested:** deterministic simulation (supported), the oracle lock (partly supported), and MoonBit as a cold-start stand-in (pilots only; uninformative about a new language)
+  - **Next:** the testing ladder, [06-testing-ladder.md](06-testing-ladder.md)
+  - **Written, not built:** the Keel-lite spec
 - **Started:** 2026-12-22
 
 ---
@@ -25,7 +28,7 @@ Details, effort and gates are in [02-roadmap.md](02-roadmap.md).
 | Stage | Work | Gate to continue |
 |---|---|---|
 | 0. Done | Deterministic simulation tested in Go ([dst-kv](../experiments/dst-kv/README.md), [dst-raft](../experiments/dst-raft/README.md)) | Passed: supported |
-| 1. Profile experiments | Build a Keel profile on one host language and test its features one at a time (docs/07 experiments C, G, B, F, then A) | At least two features give a clear, repeatable gain |
+| 1. Profile experiments | Build a Keel profile on one host language and test its features one at a time (docs/07 experiments C, B, F, G, then A). C is done | At least two features give a clear, repeatable gain |
 | 2. Friction analysis | Find where the host language breaks Keel's guarantees, and whether that changes outcomes | Gaps exist that matter and that better tooling can't close |
 | 3. Language probe | (a) MoonBit as a cheap stand-in, then (b) Keel-lite vs. the profile | Keel-lite is close to the profile on cost and better on something that matters |
 | 4. Decision | Write the case for or against a full language, with its cost | Your call |
@@ -52,13 +55,14 @@ Two points from that work matter for Keel:
 | [03-language-probe.md](03-language-probe.md) | Keel-lite: what's in and out of it, how it would be built, a sample program, and how to measure the cold-start penalty |
 | [04-prior-art.md](04-prior-art.md) | Existing languages and tools that already do parts of Keel, and the "why not just use X?" question for each |
 | [05-moonbit-probe.md](05-moonbit-probe.md) | Stage 3a plan: tasks, arms, metrics, toolchain and cost for the MoonBit cold-start check |
+| [06-testing-ladder.md](06-testing-ladder.md) | The next experiment (B): harder tasks, a headroom check, then gates vs. no gates vs. a review prompt |
 | [spec/](spec/keel-lite-v0.md) | The Keel-lite v0 spec (both editions), its [design decisions](spec/decisions.md) and [reference examples](spec/examples/README.md) |
 
 ## Decisions for you
 
-These change what gets built first. Each has a recommendation in the doc it links to.
+**Open now:** the six decisions at the end of [06-testing-ladder.md](06-testing-ladder.md#decisions-for-you), and the budget per stage (4 below).
 
-1. **Host language for the profile.** TypeScript (recommended), Go, or Python. See [02-roadmap.md](02-roadmap.md#host-language).
-2. **Whether to run the language probe early** as a side track, or strictly after stage 2. See [02-roadmap.md](02-roadmap.md#stage-3-language-probe).
+1. **Host language for the profile.** Decided 2026-12-23: TypeScript. See [02-roadmap.md](02-roadmap.md#host-language).
+2. **Whether to run the language probe early** as a side track, or strictly after stage 2. In practice, early: 3a's pilots are done and the Keel-lite spec is written. The compiler waits for gate 1. See [02-roadmap.md](02-roadmap.md#stage-3-language-probe).
 3. **Keel-lite's compile target.** TypeScript (recommended) or Wasm. See [03-language-probe.md](03-language-probe.md#how-it-would-be-built).
 4. **Budget per stage.** Trial costs from the dst work are in [02-roadmap.md](02-roadmap.md#effort-and-cost).

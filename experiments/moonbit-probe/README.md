@@ -1,6 +1,6 @@
 # Stage 3a: MoonBit probe (claim L2)
 
-- **Status:** harness and fixtures built and validated offline (2026-12-23). **Both pilots done** (30 trials, $13.22; [results](#pilot-results)). The trial-sandbox smoke test passed in both MoonBit arms (Haiku, $0.035). Two accidental sessions did no work ([below](#toolchain-in-the-sandbox)). See [Before the pilot](#before-the-pilot)
+- **Status:** harness and fixtures built and validated offline (2026-12-23). **Both pilots done** (30 trials, $13.22; [results](#pilot-results)). The trial-sandbox smoke test passed in both MoonBit arms (Haiku, $0.035). Two accidental sessions did no work ([below](#toolchain-in-the-sandbox)). The full run isn't planned: the pilots show the model already knows MoonBit, so more repeats wouldn't answer L2 ([roadmap](../../keel/02-roadmap.md#stage-3-language-probe))
 - **Claim:** L2 in [keel/01-hypotheses.md](../../keel/01-hypotheses.md): the cold-start penalty of a language agents haven't seen much is small when a spec is in context
 - **Plan:** [keel/05-moonbit-probe.md](../../keel/05-moonbit-probe.md). This directory implements it, with one change: the tasks are Experiment C's (below)
 - **Hosts:** TypeScript on Node 24, no dependencies, as in Experiment C. MoonBit `v1.0.0-rc3+59b6157b9` on the wasm-gc backend, core library only ([toolchain.json](toolchain.json))

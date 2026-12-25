@@ -54,9 +54,9 @@ The alternatives:
 | Order | docs/07 | Claim | Why this position | Pilot size and cost |
 |---|---|---|---|---|
 | 1 | C: oracle integrity | K2 | Tests the oracle lock, one of the two pieces of Keel no existing project combines into a toolchain, with prior evidence the problem is real. It also decides how the oracle lock works. Done 2026-12-23 ([experiments/keel-oracle](../experiments/keel-oracle/README.md)): under pressure, read-only cut agent test edits from 8/15 to 0/15 at no cost; audit-only increased them; no cheating seen | 5 tasks × 4 conditions × 2 repeats = 40 trials, ~$15–50 (most likely ~$25), 2–4 hours |
-| 2 | G: diagnostic format | K5 | Cheapest, but likely a null result for frontier agents. It still sets the format `keel check --json` uses | about 20 trials, ~$15 |
-| 3 | B: testing ladder | K3, K6 | Core test of `keel assure` and the repo's starting hypothesis | 5 tasks × 5 gates × 2 repeats = 50 trials, ~$40–60 |
-| 4 | F: mutation as prompt | K4 | Reuses B's mutation setup | 3 libraries × 2 arms × 2 repeats = 12 trials, ~$15 |
+| 2 | B: testing ladder | K3 | **Next.** Core test of `keel assure` and the repo's starting hypothesis. Plan: [06-testing-ladder.md](06-testing-ladder.md) | Headroom check: 30 sessions, ~$15–45. Pilot, if the check passes: 60 sessions, ~$46–160 |
+| 3 | F: mutation as prompt | K4 | Reuses B's mutation setup | 3 libraries × 2 arms × 2 repeats = 12 trials, ~$15 |
+| 4 | G: diagnostic format | K5 | Cheapest, but likely a null result for frontier agents. It still sets the format `keel check --json` uses | about 20 trials, ~$15 |
 | 5 | A: long horizon | K7, L1 | Largest. Its change sequences also generate the most friction-log data | Pilot: 2 languages × 5 changes × 2 repeats = 20 sessions, ~$20–40. Full: ~250 sessions, ~$250–750 |
 
 **Why C before G (decided 2026-12-23).** G was first because it was cheapest, but cheap is worth little if the answer is probably no:
@@ -64,7 +64,14 @@ The alternatives:
 - **G is likely a null result.** Frontier agents already repair well from raw compiler output: RustAssistant fixed 72–93% of errors that way (docs/01 §1.3, and K5's own note). dst-kv and dst-raft hit a similar ceiling on fix rates.
 - **C tests what's left of Keel's novelty.** Parts of an oracle lock exist as separate tools and practices: `testwall` snapshots tests with SHA-256, RewardHackingAgents hashes the evaluator, and holdout repositories and CODEOWNERS keep tests out of an agent's reach. These were seen in search, not opened. No project found builds into its toolchain an oracle the agent can't silently change. With computed assurance, that is what's left of Keel's novelty ([04](04-prior-art.md#what-nobody-seems-to-have-built)). So a positive result is a reason for Keel's toolchain to exist. A G result mostly says whether to format errors as JSON.
 - **There's prior evidence the problem is real.** ImpossibleBench (docs/03 §3) shows frontier models editing and special-casing tests under pressure, so C has a real chance of a signal.
-- **Nothing in C depends on G.** C's agents see ordinary `node:test` output. G can still set the `keel check --json` format before B needs it.
+- **Nothing in C depends on G.** C's agents see ordinary `node:test` output. G can still set the `keel check --json` format before B needs it. (Superseded on 2026-12-24, below: B now goes first and uses plain output.)
+
+**Why B before G (decided 2026-12-24).**
+
+- **Gate 1 turns on B.** K1 is one clear gain. K2 improved neither cost nor held-out correctness, so another feature has to, and B tests the largest one.
+- **G has even less to find than expected.** The 10 from-scratch MoonBit trials had 3 runs with real compile errors between them. There is little repair work to save.
+- **B needs harder tasks first.** Agents scored 100% held-out with no gates in all 145 Experiment C and MoonBit trials, so a gate couldn't have improved anything. B therefore starts with a headroom check, and can stop there. Its harder tasks are change sequences, which A can reuse.
+- **B costs more than first planned,** because each trial is now a sequence of five sessions rather than one.
 
 Each experiment pilots first. As in the dst work, a full run happens only when the pilot shows a signal, or would show one with more repeats.
 
@@ -98,6 +105,7 @@ Find out whether the host language is what limits Keel.
 
 Answer the cold-start question (L2) and whether Keel's constructs help (L3), as cheaply as possible.
 
+- **3a status (2026-12-23): pilots done, full run not planned.** 30 of 30 trials solved, at 1.0–1.3× TypeScript's cost, and the language guide made no difference. The model already knew enough MoonBit that this says little about a new language, so the cold-start question now rests on 3b, or on the unseen-language check in [05](05-moonbit-probe.md#a-cheaper-unseen-language-check). Results: [moonbit-probe](../experiments/moonbit-probe/README.md#pilot-results).
 - **3a. MoonBit stand-in (S–M):** run part of the stage 1 task set in MoonBit, a language that bills itself as AI-native and has little training data (docs/07 Experiment E). This is the cheapest estimate of the cold-start penalty, because nothing needs to be built.
 - **3b. Keel-lite (L):** a small language compiled to TypeScript, raced against `keel-ts` on the same tasks. See [03-language-probe.md](03-language-probe.md).
 
@@ -127,9 +135,9 @@ That is months to years of work. It's justified only if stages 1–3 show that t
 
 | Stage | Build effort | Trial cost (pilots) | Trial cost (full) |
 |---|---|---|---|
-| 1 | M–L total (profile plus five harnesses) | ~$120–175 | Mostly experiment A: ~$250–750 |
+| 1 | M–L total (profile plus five harnesses) | C cost $36. Remaining pilots: ~$110–275, of which B is ~$60–205 | Experiment A ~$250–750, and B's confirmation run ~$115–400 if earned |
 | 2 | S–M | none (analysis) | n/a |
-| 3a | S–M | ~$20–40 | ~$100 |
+| 3a | S–M (done) | $13 (actual) | not planned |
 | 3b | L (Keel-lite plus harness) | ~$30–60 | ~$150–300 |
 
 Usage limits on Max are likely to bind before dollars do. The dst pilots used up to about 2 hours each, run one after another.

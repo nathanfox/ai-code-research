@@ -1,7 +1,9 @@
 # 05: MoonBit Probe (Stage 3a)
 
 - **Purpose:** the cheapest estimate of the cold-start penalty (claim L2). Agents write MoonBit, a language with little training data, and the result is compared with TypeScript on the same tasks. Nothing has to be built except fixtures
-- **Status:** fixtures and harness built and validated offline in [experiments/moonbit-probe](../experiments/moonbit-probe/README.md) (2026-12-23). The toolchain is installed (below). No trials have run
+- **Status:** fixtures and harness built and validated offline in [experiments/moonbit-probe](../experiments/moonbit-probe/README.md) (2026-12-23). The toolchain is installed (below). **Both pilots are done** (30 trials, $13.22)
+- **Result:** every trial solved its task. MoonBit cost 1.2–1.3× TypeScript from scratch and 1.0–1.1× on bug fixes, and MB-bare did as well as MB-docs. That is the second row of [What each result would mean](#what-each-result-would-mean): priors are doing the work. Details are in the [experiment README](../experiments/moonbit-probe/README.md#pilot-results)
+- **Full run:** not planned. More repeats wouldn't change that reading
 - **Measured the same way as Keel-lite** ([03-language-probe.md](03-language-probe.md#measuring-the-cold-start-penalty)), so 3a and 3b results sit in one table
 
 ---
@@ -38,7 +40,7 @@ The December 2026 reading ([04-prior-art.md](04-prior-art.md#moonbit-in-detail))
 - **Graded without porting tests:** Experiment C's held-out cases are JSON arguments and expected results, so both languages are graded on the same 218 cases by the same code.
 - **The planted-bug task already exists:** the fix variants are task 4.
 - **Details:** porting rules, dropped cases and language traps are in the [experiment README](../experiments/moonbit-probe/README.md#tasks).
-- **Mini-Git:** task 1, with its change requests, fits stage 1's long-horizon Experiment A better.
+- **Mini-Git:** task 1, with its change requests, fits stage 1's long-horizon Experiment A better. (Later finding: the published version is at ceiling and its repository has no license, so [06](06-testing-ladder.md#tasks) designs its own version-control task.)
 
 The original plan, kept for reference:
 
@@ -143,7 +145,7 @@ What MoonBit needs:
   - **Mutants:** 32, each with the same held-out footprint in both languages.
   - **Error classifier:** gets 60 of 60 labelled snippets right in both directions.
   - **Self-test:** 115 checks.
-  - **Still to do:** validating the classifier against real transcripts, after the pilot.
+  - **Classifier on real transcripts:** audited after each pilot. One stale line (`try?`) had been called ordinary; it was fixed and added to the validation set (now 61 of 61).
 
 ## Cost
 

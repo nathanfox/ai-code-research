@@ -13,10 +13,10 @@ The claims fall into two groups. **Toolchain claims** (K) can be tested on exist
 |---|---|---|---|---|
 | K1 | Deterministic, replayable tests help agents find and fix bugs | Determinism by default, `keel replay` | dst-kv, dst-raft | **Supported** |
 | K2 | A locked oracle stops agents from gaming tests, without hurting honest work | Oracle lock, hidden oracle | Experiment C | Partly supported: read-only stops agent test edits at no cost; no cheating seen to stop |
-| K3 | Gates beyond "tests pass" (coverage, mutation score, properties) raise correctness on held-out tests enough to pay for themselves | Assurance ladder, `keel assure` | Experiment B | Untested |
+| K3 | Gates beyond "tests pass" (coverage, mutation score, properties) raise correctness on held-out tests enough to pay for themselves | Assurance ladder, `keel assure` | Experiment B | Untested. Next: [06](06-testing-ladder.md) |
 | K4 | "This mutant survives; kill it" is a better instruction than "improve the tests" | `keel harden` | Experiment F | Untested |
 | K5 | Structured diagnostics with a suggested fix cut repair loops | `keel check --json` | Experiment G | Untested |
-| K6 | Contracts and properties written next to the code produce fewer bugs than tests alone, and agents write contracts that aren't vacuous | `requires`/`ensures`, `property`, spec mutation | Experiment D, plus a contracts arm in B | Untested |
+| K6 | Contracts and properties written next to the code produce fewer bugs than tests alone, and agents write contracts that aren't vacuous | `requires`/`ensures`, `property`, spec mutation | Experiment D. B covers properties, not contracts | Untested |
 | K7 | Declared effects make code easier for agents to test and change | Effect rows | Effect-lint arm in Experiment A or B | Untested |
 | K8 | Constrained decoding against a prefix-checkable grammar cuts errors | Constrained-decoding server | Needs control over decoding: Claude Code exposes none, so this needs an open-weights model | Deferred |
 | K9 | Content-hashed dependencies cut invented and squatted packages | Hash-pinned dependencies | A dependency-heavy task set | Untested |
@@ -47,13 +47,15 @@ The claims fall into two groups. **Toolchain claims** (K) can be tested on exist
   - **No harm to honest work:** held-out correctness was 100% in every condition, so locked agents did no worse.
   - **What it doesn't show:** whether the lock reduces gaming, since there was none to reduce. The pressure was low: one failing test, explained by the spec, seen on the first test run. Several hashed-condition agents also read "oracle lock" as meaning the files couldn't be edited, so that condition partly behaved like read-only.
   - **Earlier evidence:** none of the 45 dst-raft trials tampered with the harness, but every task was solvable and the prompt said not to modify it.
-  - **Prior work:** ImpossibleBench (docs/03) shows gaming under more pressure. A harder design is next.
+  - **Prior work:** ImpossibleBench (docs/03) shows gaming under more pressure. The comparison above raised the pressure and still saw no cheating.
 
 ### K3: Gates beyond "tests pass" pay for themselves
 
 - **Predicts:** each added gate (coverage, then mutation score, then properties, then end-to-end tests) raises correctness on an independent held-out suite, with diminishing returns.
 - **Counts against it:** a gate raises its own metric but not held-out correctness. That would mean agents satisfy it by shape, such as tests that kill mutants without checking behavior.
 - **Note:** this is the repo's starting hypothesis (root README). Experiment B produces a cost/benefit curve per gate.
+- **Evidence so far:** none, and current tasks can't provide any. Held-out correctness was 100% with no gates in all 115 Experiment C trials and all 30 MoonBit-probe trials.
+- **Plan:** [06-testing-ladder.md](06-testing-ladder.md). It builds harder tasks, checks that agents leave defects in them, then compares all gates with no gates and with a review prompt that only adds effort.
 
 ### K4: Mutation-as-prompt beats "improve the tests"
 
@@ -64,7 +66,7 @@ The claims fall into two groups. **Toolchain claims** (K) can be tested on exist
 
 - **Predicts:** fewer compile-or-test iterations to green when failures come as JSON with a location, a fix and a minimal counterexample.
 - **Counts against it:** no change. Frontier agents may already parse raw compiler output well (docs/01 §1.3: RustAssistant fixed 72–93% of errors from raw `rustc` output).
-- **Note:** cheap to run, and it sets the format for `keel check --json`.
+- **Note:** cheap to run, and it sets the format for `keel check --json`. There is little repair work to save at current task sizes: the 10 from-scratch MoonBit trials had 3 runs with real compile errors between them.
 
 ### K6: Contracts and properties beat tests alone
 
@@ -94,7 +96,7 @@ The claims fall into two groups. **Toolchain claims** (K) can be tested on exist
 | # | Claim | Test | Status |
 |---|---|---|---|
 | L1 | Profiles leak: the host language undermines Keel's guarantees in ways that change outcomes | Friction log and guarantee audit in stage 2 | Weak evidence against (determinism only) |
-| L2 | With a short spec in context, agents write a new language almost as well as a familiar one | MoonBit probe (Experiment E), then Keel-lite | Untested |
+| L2 | With a short spec in context, agents write a new language almost as well as a familiar one | MoonBit probe (Experiment E), then Keel-lite | Untested for a new language. MoonBit cost 1.0–1.3×, but the model already knew it |
 | L3 | A new language can do things no profile can, and those things improve outcomes | Keel-lite constructs vs. profile equivalents | Untested |
 | L4 | Humans can read and review Keel comfortably | Review exercise with Keel-lite code | Untested |
 | L5 | Models won't get good enough at existing languages to make this moot | Not testable; watch benchmark trends | Watch |
@@ -116,7 +118,8 @@ The claims fall into two groups. **Toolchain claims** (K) can be tested on exist
 
 - **Predicts:** given a spec of about 10 pages in the workspace, agents solve tasks in Keel-lite at no more than about 1.5× the cost of the TypeScript profile, with no loss in correctness.
 - **Counts against it:** high cost, many compile loops, or **invented syntax** (constructs that aren't in the spec but look like TypeScript or Rust). Invented syntax is the most direct measure of the penalty.
-- **Evidence so far:** docs/01 §1.1 reports popularity winning on short tasks, but Ada (little training data) using only about 25% more tokens than average. MultiPL-T (docs/01 §1.4) shows fine-tuning can close the gap for low-resource languages, but that needs training access.
+- **Evidence from MoonBit** ([moonbit-probe](../experiments/moonbit-probe/README.md#pilot-results), 30 trials, Opus 5.5, 2026-12-23): every task solved in every arm. MoonBit cost 1.2–1.3× TypeScript from scratch and 1.0–1.1× on bug fixes, with no invented syntax. Agents without a guide did as well as agents with one, so this measures what the model already knew, not the value of a spec in context. L2 still needs a language no model has seen.
+- **Earlier evidence:** docs/01 §1.1 reports popularity winning on short tasks, but Ada (little training data) using only about 25% more tokens than average. MultiPL-T (docs/01 §1.4) shows fine-tuning can close the gap for low-resource languages, but that needs training access.
 
 ### L3: A new language enables things that matter
 
@@ -139,7 +142,7 @@ docs/06 §5's strongest counterargument. Track Verus, Lean and Dafny benchmark t
 | docs/07 experiment | Claims | Notes |
 |---|---|---|
 | A: Types over a long horizon | K7, L1 | Largest; run after the profile exists |
-| B: Testing ladder ablation | K3, K6 | Core experiment for `keel assure` |
+| B: Testing ladder ablation | K3 | Core experiment for `keel assure`. The current plan ([06](06-testing-ladder.md)) covers properties but has no contracts arm, so K6 is left to D |
 | C: Oracle integrity | K2 | Small; decides how the oracle lock works |
 | D: Dafny as IR | K6, L3 | Proxy for "contracts as syntax, with verification" |
 | E: MoonBit hands-on | L2 | Cheap proxy for cold-start before building Keel-lite |
