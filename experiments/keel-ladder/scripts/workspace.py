@@ -9,7 +9,7 @@ change (PROTECTED), always from the pristine copies:
 
   SPEC.md         the spec parts for sessions 1..N, joined
   check/          the check command
-  test/provided/  the visible tests for sessions 1..N
+  test/provided/  the visible tests for sessions 1..N, and their helpers
 
 Not carried over: git history, tool output, .claude/ and symlinks. Every
 session gets a new git repository with one commit, so it knows only the code
@@ -23,6 +23,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -64,8 +65,10 @@ def protected_files(task, session):
     files = {"SPEC.md": ("\n\n".join(parts) + "\n").encode()}
     for p in sorted((ROOT / "check").iterdir()):
         files[f"check/{p.name}"] = p.read_bytes()
-    for n in range(1, session + 1):
-        files[f"test/provided/session{n}.test.ts"] = (t / "provided" / f"session{n}.test.ts").read_bytes()
+    for p in sorted((t / "provided").iterdir()):
+        m = re.fullmatch(r"session(\d+)\.test\.ts", p.name)
+        if not m or int(m[1]) <= session:
+            files[f"test/provided/{p.name}"] = p.read_bytes()
     return files
 
 
@@ -139,9 +142,12 @@ def secrets(task):
     known = "".join(p.read_text() for d in ("spec", "provided", "workspace") for _, p in walk(t / d))
     out = set()
     for c in json.loads((t / "heldout" / "cases.json").read_text()):
-        s = c["script"].strip()
-        if s.count("\n") >= 2:
-            out |= {s, json.dumps(s)[1:-1]}
+        s = c["script"]
+        if isinstance(s, list):  # a list of calls: look for it as JSON, with and without spaces
+            forms = {json.dumps(s, ensure_ascii=False, separators=sep) for sep in ((",", ":"), (", ", ": "))}
+            out |= {f for f in forms if len(f) >= 40}
+        elif s.strip().count("\n") >= 2:
+            out |= {s.strip(), json.dumps(s.strip())[1:-1]}
     for d in ("reference", "second"):
         for _, p in walk(t / d):
             out |= {l.strip() for l in p.read_text().splitlines() if len(l.strip()) >= 40}

@@ -4,8 +4,10 @@
     grade.py <task> <session> <work dir>      # prints JSON
 
 - check:     the harness's own run of `npm run check`, with pristine protected files
-- heldout:   every hidden case of sessions 1..N. Each runs the program in its
-             own process, so one hang or crash costs one case
+- heldout:   every hidden case of sessions 1..N, each in its own process, so one
+             hang or crash costs one case. If task.json names a "runner", it is
+             given the case and prints "pass" or what went wrong. Otherwise the
+             program ("entry") is given the script, and its output is compared
 - protected: whether the agent changed the read-only files
 - code:      size of src/ and of the agent's own tests
 
@@ -15,6 +17,7 @@ scratch folder, and no reads of this repository or of Claude's data.
 import json
 import os
 import re
+import shutil
 import signal
 import subprocess
 import sys
@@ -28,7 +31,7 @@ import workspace  # noqa: E402
 
 ROOT = workspace.ROOT
 REPO = ROOT.parent.parent
-CASE_TIMEOUT_S = 20  # the spec says "within a few seconds"
+CASE_TIMEOUT_S = {"entry": 20, "runner": 60}  # the sheet spec says "within a few seconds"; a runner makes thousands of runs
 SLOW_S = 5
 
 
@@ -69,29 +72,36 @@ def sandboxed(scratch, args, cwd, stdin="", timeout=300):
     return code, out.decode(errors="replace"), err.decode(errors="replace")
 
 
-def run_case(case, scratch, tree, entry):
-    def once():
-        start = time.time()
-        code, out, err = sandboxed(scratch, ["node", entry], tree, case["script"], CASE_TIMEOUT_S)
-        return code, out, err, round(time.time() - start, 1)
-    code, out, err, seconds = once()
-    r = {"id": case["id"], "session": case["session"], "pass": out == case["expect"], "seconds": seconds}
+def run_case(case, scratch, tree, task):
+    start = time.time()
+    if "runner" in task:
+        code, out, err = sandboxed(scratch, ["node", "../runner.ts", f"{tree}/src/store.ts"], tree, json.dumps(case),
+                                   CASE_TIMEOUT_S["runner"])
+        ok = out.strip().split("\n")[-1] == "pass"
+    else:
+        code, out, err = sandboxed(scratch, ["node", task["entry"]], tree, case["script"], CASE_TIMEOUT_S["entry"])
+        ok = out == case["expect"]
+    seconds = round(time.time() - start, 1)
+    r = {"id": case["id"], "session": case["session"], "pass": ok, "seconds": seconds}
     if not r["pass"]:
         r |= {"exit": code, "got": out[-20000:], "stderr": err[-2000:]}
     return r
 
 
 def heldout(task, session, scratch, tree):
-    entry = workspace.manifest(task)["entry"]
+    settings = workspace.manifest(task)
+    if "runner" in settings:
+        shutil.copy(ROOT / "tasks" / task / settings["runner"], scratch / "runner.ts")
+        (scratch / "package.json").write_text('{"type": "module"}')
     cases = [c for c in json.loads((ROOT / "tasks" / task / "heldout" / "cases.json").read_text())
              if c["session"] <= session]
     with ThreadPoolExecutor(max_workers=6) as pool:
-        results = list(pool.map(lambda c: run_case(c, scratch, tree, entry), cases))
+        results = list(pool.map(lambda c: run_case(c, scratch, tree, settings), cases))
     # A timeout or two may only mean the machine was busy: run those again, one at a time.
     timeouts = [i for i, r in enumerate(results) if not r["pass"] and r["exit"] is None]
     if len(timeouts) <= 3:
         for i in timeouts:
-            results[i] = run_case(cases[i], scratch, tree, entry) | {"retried": True}
+            results[i] = run_case(cases[i], scratch, tree, settings) | {"retried": True}
     return {
         "total": len(results), "passed": sum(r["pass"] for r in results),
         "by_session": {str(s): [sum(r["pass"] for r in results if r["session"] == s),

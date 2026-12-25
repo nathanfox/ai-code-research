@@ -1,0 +1,17 @@
+{
+  "name": "kvlog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "check": "node check/run.ts",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.2.0",
+    "@types/node": "24.19.5",
+    "fast-check": "5.0.1",
+    "typescript": "7.1.2"
+  }
+}

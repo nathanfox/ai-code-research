@@ -2,7 +2,7 @@
 
 - **Question:** do gates beyond "tests pass" (coverage, mutation, properties, end-to-end) make agent code more correct, and do they pay for themselves?
 - **Plan:** [keel/06-testing-ladder.md](../../keel/06-testing-ladder.md)
-- **Status (2026-12-25):** the first task, `sheet`, and the five-session runner are built and checked. Still to build: the `vcs` task, and the coverage, mutation, property and end-to-end gates. A test sequence on Haiku is under way; no Opus trials have run
+- **Status (2026-12-25):** two tasks, `sheet` and `kvlog`, and the five-session runner are built and checked. `sheet` is too easy: Haiku 5.5 finished it without a real defect, so it won't be run on Opus. `kvlog` is next. Not built: the `vcs` task, and the coverage, mutation, property and end-to-end gates. No Opus trials have run
 
 ## Running it
 
@@ -12,6 +12,7 @@ scripts/run_sequence.py --resume <sequence id>        # after a usage limit or a
 scripts/report.py                                     # one line per session
 scripts/report.py --failures <sequence id>            # each hidden failure, for labelling by hand
 validation/dryrun.py                                  # test the harness with a fake agent: no model, 1 minute
+validation/tasks.py                                   # each task's reference passes in every session: no model, 30 seconds
 validation/sandbox-smoke.sh                           # test the real sandbox on Haiku: about $0.01
 ```
 
@@ -37,6 +38,30 @@ validation/sandbox-smoke.sh                           # test the real sandbox on
 
 - **Dry run:** a scripted fake agent hits a usage limit, edits the spec and a provided test, adds a type error, breaks working behavior, hangs on some inputs and reaches the spending cap. The harness reports each one correctly. The leak check refuses six kinds of planted leak.
 - **Real sandbox** (Haiku 5.5): the check, fast-check and Stryker all run. Writes to the read-only files, the tools and the run folder were blocked, and so were reads of this repo and Claude's session data, and the internet.
+
+## The `kvlog` task
+
+A key-value store that keeps its data on a simulated disk and must survive crashes. It replaces `sheet`, because crash bugs depend on timing and ordinary tests rarely show them.
+
+| Session | Spec | Hidden cases | Of those, combining sessions |
+|---|---|---|---|
+| 1 | [The store, the disk, crashes](tasks/kvlog/spec/1-base.md) | 19 | 0 |
+| 2 | [Compaction](tasks/kvlog/spec/2-compact.md) | 14 | 10 |
+| 3 | [Transactions](tasks/kvlog/spec/3-transactions.md) | 15 | 8 |
+| 4 | [Expiry, with a clock that can jump back](tasks/kvlog/spec/4-expiry.md) | 22 | 11 |
+| 5 | [Disk errors](tasks/kvlog/spec/5-errors.md) | 19 | 13 |
+
+- **The disk is an interface** ([disk.ts](tasks/kvlog/workspace/src/disk.ts)). Data and file names must be made durable separately, as on a real file system. After a crash, unsaved changes may be kept, lost, cut short or damaged.
+- **How it's graded:** [heldout/runner.ts](tasks/kvlog/heldout/runner.ts) runs each case on the agent's store and on a simple model, and compares everything the store shows. Depending on the case, it also crashes at every step (and again after each recovery), or makes each disk operation fail in turn. There are fewer cases than for `sheet`, but each covers up to thousands of crashes.
+- **The storage format is free.** Limits on bytes written rule out rewriting everything on each change.
+- **The visible tests** use a disk with only the simplest crash, where everything unsaved is lost. Agents who want more have to build it.
+
+**How it was checked (2026-12-25):**
+- **Two solutions pass all 89 cases.** The second was written by a separate agent from the spec alone, with a different design (numbered files and no renaming).
+- **All 29 planted bugs are caught,** each first by a case of the session it belongs to (`node build.ts --mutants`). The visible tests miss 19 of them.
+- **The spec was clarified** in six places the second author raised, such as whether a call interrupted by a crash counts as failed.
+
+**Known limits:** Claude wrote the spec, both solutions and the grader, so a shared misreading is possible. The task is a library rather than a command-line program, so the end-to-end gate would need a different definition. The grader tries representative kinds of damage, not every one.
 
 ## The `sheet` task
 
@@ -74,6 +99,7 @@ A session's `SPEC.md` is all the parts up to that session, joined in order. A se
 
 ### Known limits
 
+- **The spec contradicts itself on one case.** 5.1 says a `$` in a command's arguments is `ERR command`, and 7.1 says an invalid name is `ERR name`. The hidden case `name-invalid` expects the second for `NAME x$ B1`. Haiku followed the first, which was its only failure. Not fixed, since the task isn't used further.
 - **Same model family.** Claude wrote the spec and both solutions, so they can share a misreading. Every hidden failure in the first trials gets read by hand.
 - **31% of the cases combine sessions** (66 of 215), a little under the plan's one third.
 - **Large sheets can be slow.** Fully recomputing whole-sheet sums hundreds of times took the second solution up to 26 seconds. No hidden case does that; the longest checks thousands of simple commands.

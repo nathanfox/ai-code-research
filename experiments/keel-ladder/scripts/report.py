@@ -37,10 +37,11 @@ def failures(results, sequence):
     for cid, runs in seen.items():
         c, last = cases[cid], list(runs.values())[-1]
         print(f"\n## {cid}  [{' '.join(c['sections'])}] {c['why']}\nfailed after: {', '.join(runs)}")
-        if len(c["script"]) > 3000:
-            print("(long script)")
-        else:
-            print("--- script\n" + c["script"].rstrip())
+        script = c["script"] if isinstance(c["script"], str) else json.dumps(c["script"], ensure_ascii=False)
+        print("--- script\n" + (script.rstrip() if len(script) <= 3000 else "(long)"))
+        if "expect" not in c:  # graded by a runner, which says what went wrong
+            print("--- result\n" + (last["got"].strip() or f"exit {last['exit']}: {last['stderr'][-800:].strip()}")[:3000])
+            continue
         print("--- expected\n" + c["expect"][-1500:].rstrip() + "\n--- got\n" + last["got"][-1500:].rstrip())
         if last["exit"] != 0:
             print(f"--- exit {last['exit']}\n{last['stderr'][-800:].rstrip()}")

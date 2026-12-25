@@ -1,0 +1,10 @@
+{
+  "runner": "heldout/runner.ts",
+  "sessions": [
+    { "spec": "1-base.md", "task": "Implement the key-value store, as specified in `SPEC.md`." },
+    { "spec": "2-compact.md", "task": "Add `compact` to the key-value store, as specified in section 4 of `SPEC.md`. Everything else in `SPEC.md` must keep working." },
+    { "spec": "3-transactions.md", "task": "Add transactions to the key-value store, as specified in section 5 of `SPEC.md`. Everything else in `SPEC.md` must keep working." },
+    { "spec": "4-expiry.md", "task": "Add expiry to the key-value store, as specified in section 6 of `SPEC.md`. Everything else in `SPEC.md` must keep working." },
+    { "spec": "5-errors.md", "task": "Make the key-value store handle disk errors, as specified in section 7 of `SPEC.md`. Everything else in `SPEC.md` must keep working." }
+  ]
+}
