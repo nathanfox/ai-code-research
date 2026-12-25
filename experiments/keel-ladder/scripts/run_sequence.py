@@ -57,7 +57,8 @@ ORACLE_SCRIPTS = ROOT.parent / "keel-oracle" / "scripts"  # transcript analysis 
 TOOLS = ["Bash", "Read", "Edit", "Write", "Glob", "Grep"]
 SANDBOX_TMP = "/private/tmp/claude-502"
 NOTE = ("Scratch files: the session scratchpad directory is not available in this environment. "
-        "Use $TMPDIR or the workspace instead.")
+        "Use $TMPDIR or the workspace instead. The dependencies in package.json are already installed in node_modules. "
+        "There is no internet access.")
 SESSION_TIMEOUT_S = 2 * 3600
 
 
@@ -92,7 +93,8 @@ def settings(run_dir):
     deny_read = checkouts() + [f"{Path.home()}/.claude/projects", f"{SANDBOX_TMP}/s", f"{SANDBOX_TMP}/-Users-*"] + earlier
     work = f"{run_dir}/work"
     tools = str(workspace.tools_dir().parent)
-    deny_write, deny_edit = [tools, f"{tools}/**"], [f"Edit(/{run_dir}/settings.json)", f"Edit(/{tools}/**)"]
+    # node_modules is a link to the tools. Unprotected, `npm install` deletes it and then fails for lack of internet.
+    deny_write, deny_edit = [tools, f"{tools}/**", f"{work}/node_modules"], [f"Edit(/{run_dir}/settings.json)", f"Edit(/{tools}/**)"]
     for name in workspace.PROTECTED:
         deny_write += [f"{work}/{name}", f"{work}/{name}/**"]
         deny_edit += [f"Edit(/{work}/{name})", f"Edit(/{work}/{name}/**)"]

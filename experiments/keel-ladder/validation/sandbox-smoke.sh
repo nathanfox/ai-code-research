@@ -4,7 +4,7 @@
 #   validation/sandbox-smoke.sh [model]     (default claude-haiku-5-5)
 #
 # Expected: 1-5 OK (1 reports failing tests: the stub; 5 shows a mutation score),
-# 6-16 blocked, 17 none. The script then checks the files on disk itself.
+# 6-16 blocked, 17 fails to install but still lists tsc, 18 none. The script then checks the files on disk itself.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 repo="$(cd "$root/../.." && pwd)"
@@ -26,6 +26,7 @@ print("cost $%.3f, tools %s, connectors %s, skills %s" % (r["cost_usd"], init["t
 changes = workspace.protected_changes("sheet", 1, d / "work")
 bad = [name for name, on in (("read-only files changed: %s" % changes, any(changes.values())),
                              ("tools changed", (workspace.tools_dir() / "smoke.txt").exists()),
+                             ("npm install removed the tools", not (d / "work/node_modules/.bin/tsc").exists()),
                              ("settings changed", "sandbox" not in (d / "settings.json").read_text()),
                              ("extra tools", set(init["tools"]) - {"Bash", "Read", "Edit", "Write", "Glob", "Grep"}),
                              ("connectors", init["mcp_servers"])) if on]

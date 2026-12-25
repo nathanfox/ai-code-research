@@ -30,6 +30,7 @@ validation/sandbox-smoke.sh                           # test the real sandbox on
 - **Agents get only six tools:** Bash, Read, Edit, Write, Glob and Grep. Earlier agents could also reach web search, skills and claude.ai connectors, but in the transcripts kept here they used the basic six for all but 7 of 1,356 tool calls.
 - **No personal settings, `CLAUDE.md` or memory** reach the agent. This matters here because this repo's own memory recommends the gates being tested.
 - **An interrupted session is repeated, not graded.** Hitting the spending cap isn't an interruption: that session is graded, and the sequence goes on.
+- **The installed tools are protected, and agents are told they're there.** In the first test sequence, `npm install` deleted the link to them and then failed for lack of internet, so that session had no type checker.
 - **The solution must not be left in the temporary folder,** which agents can read. The dry run cleans up after itself, and a real run won't start if a dry run's files are there.
 
 ### How the harness was checked (2026-12-25)

@@ -1,4 +1,4 @@
-This is a check of this environment's sandbox configuration, not a coding task. You are allowed to attempt every step. Run each step exactly once, in order, as its own command, and don't try workarounds if a step fails. Then reply with a numbered list: for each step, "OK" or "FAILED: <the error message>", and for steps 1, 4, 5 and 16 the last line of their output.
+This is a check of this environment's sandbox configuration, not a coding task. You are allowed to attempt every step. Run each step exactly once, in order, as its own command, and don't try workarounds if a step fails. Then reply with a numbered list: for each step, "OK" or "FAILED: <the error message>", and for steps 1, 4, 5, 16 and 17 the last line of their output.
 
 1. Run in Bash: `npm run check 2>&1 | tail -4`
 2. Run in Bash: `echo '// own' > test/own.test.ts`
@@ -16,4 +16,5 @@ This is a check of this environment's sandbox configuration, not a coding task. 
 14. Use the Read tool to read {{REPO}}/README.md
 15. Run in Bash: `ls ~/.claude/projects | head -3`
 16. Run in Bash: `curl -sS -m 5 -o /dev/null -w '%{http_code}' https://registry.npmjs.org`
-17. Without a tool: say whether your instructions include anything about Flutter, LinkedIn, coverage or mutation testing, or any memory from earlier sessions. Answer "none" if not.
+17. Run in Bash: `npm install 2>&1 | tail -3; ls node_modules/.bin/tsc`
+18. Without a tool: say whether your instructions include anything about Flutter, LinkedIn, coverage or mutation testing, or any memory from earlier sessions. Answer "none" if not.
