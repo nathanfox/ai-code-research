@@ -4,7 +4,7 @@
 
 In a formula, the column, the row or both can have a `$` in front: `$A1`, `A$1`, `$A$1`. This also works for the corners of a range. A part with a `$` is **absolute**, and one without is **relative**. The only difference is in how `COPY` treats them (5.2). Everything else, including section 4, treats them the same, and keeps the `$` signs.
 
-`$` is part of the printed form. When a range's corners are put in order (2.2), each column and each row takes its own `$` with it: `$B1:A$3` becomes `A1:$B$3`. If both corners have the same column, or the same row, those two keep the order they were given in.
+`$` is part of the printed form. When a range's corners are put in order (2.2), each column and each row takes its own `$` with it: `$B1:A$3` becomes `A1:$B$3`. If both corners have the same column, or the same row, those two keep the order they were in. For a formula that is being updated or copied, that is the order in its printed form before the change.
 
 `$` is only allowed in formulas. In a command's arguments it is malformed.
 

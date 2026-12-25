@@ -516,6 +516,31 @@
   "expect": "OK\nERR command\nERR command\nERR command\nA1 = 1\n"
  },
  {
+  "id": "texts-like-errors",
+  "session": 1,
+  "sections": [
+   "1.3",
+   "3.1",
+   "3.3"
+  ],
+  "cross": false,
+  "why": "an error value typed as content is a text",
+  "script": "SET A1 #REF!\nSET A2 #DIV/0!\nSET B1 =A1\nSET B2 =A1+1\nSET B3 =COUNT(A1:A2)\nSET B4 =IF(1,A2,0)\nSHOW\nFORMULA A1\n",
+  "expect": "OK\nOK\nOK\nOK\nOK\nOK\nA1 = #REF!\nB1 = #REF!\nA2 = #DIV/0!\nB2 = #VALUE!\nB3 = 0\nB4 = #DIV/0!\n#REF!\n"
+ },
+ {
+  "id": "if-empty-in-aggregate",
+  "session": 1,
+  "sections": [
+   "3",
+   "3.3"
+  ],
+  "cross": false,
+  "why": "a chosen empty cell gives a real 0, which counts",
+  "script": "SET B1 =COUNT(IF(1,A1,5))\nSET B2 =MIN(IF(0,5,A1),3)\nSET B3 =(A1)\nSET B4 =COUNT(B3,A1)\nSHOW\n",
+  "expect": "OK\nOK\nOK\nOK\nB1 = 1\nB2 = 0\nB3 = 0\nB4 = 1\n"
+ },
+ {
   "id": "insert-moves-cells",
   "session": 2,
   "sections": [
@@ -1437,6 +1462,19 @@
   "why": "a table moved, extended and trimmed",
   "script": "SET A1 1\nSET A2 2\nSET A3 3\nSET B1 =A1*$A$3\nCOPY B1 B2:B3\nCOPY B1 B2\nCOPY B1 B3\nSET C1 =SUM(B1:B3)\nMOVE A1:B3 D4\nFORMULA E5\nFORMULA C1\nDELETE ROW 5\nFORMULA C1\nFORMULA E5\nINSERT COL E\nCOPY F4 F5\nSHOW\n",
   "expect": "OK\nOK\nOK\nOK\nERR command\nOK\nOK\nOK\nOK\n=D5*$D$6\n=SUM(E4:E6)\nOK\n=SUM(E4:E5)\n=D5*$D$5\nOK\nOK\nC1 = 12\nD4 = 1\nF4 = 3\nD5 = 3\nF5 = 9\n"
+ },
+ {
+  "id": "tied-corners-after-rewrite",
+  "session": 3,
+  "sections": [
+   "5.1",
+   "5.2",
+   "4.2"
+  ],
+  "cross": true,
+  "why": "corners that become equal keep their printed order",
+  "script": "SET C1 =SUM(A3:A$5)\nCOPY C1 C3\nFORMULA C3\nSET D9 =SUM(A$5:A4)\nFORMULA D9\nDELETE ROW 4\nFORMULA D8\nSET E1 =SUM($C1:B2)\nCOPY E1 F1\nFORMULA F1\n",
+  "expect": "OK\nOK\n=SUM(A5:A$5)\nOK\n=SUM(A4:A$5)\nOK\n=SUM(A4:A$4)\nOK\nOK\n=SUM(C1:$C2)\n"
  },
  {
   "id": "undo-set",

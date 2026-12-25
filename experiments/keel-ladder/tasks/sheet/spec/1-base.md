@@ -7,7 +7,7 @@
 
 The input is printable ASCII, with lines separated by `\n`. Every output line ends with `\n`. A script with no commands produces no output.
 
-Scripts can be thousands of lines long, and a formula can use the same cell many times. Any script should finish within a few seconds.
+Scripts can be thousands of lines long, and a formula can use the same cell many times. Any script should finish within a few seconds. Scripts don't produce integers of more than about a thousand digits, or nest parentheses more than 100 deep.
 
 ## 1. The sheet
 
@@ -77,7 +77,7 @@ argument   = range | expression
 - `digits` is one or more digits.
 - Spaces may appear anywhere except inside digits, a cell name, a function name, `#REF!`, or one of the operators `<>`, `<=`, `>=`. In a range, spaces may appear around the `:`.
 - There are no text values in a formula, other than through references.
-- `#REF!` stands for a reference that no longer exists.
+- `#REF!` stands for a reference that no longer exists. Its letters can be in either case too.
 
 A cell name outside the sheet, such as `A100` or `AA1`, makes the formula invalid. So does an unknown function, or the wrong number of arguments.
 
@@ -102,7 +102,7 @@ A formula is printed as `=` followed by its parts in order, with no spaces, lett
 
 ## 3. Values
 
-The value of an integer or a text is itself. The value of a formula is an integer, a text or an **error value**. Values always reflect the current content of the sheet. A formula that is just a reference to another cell, such as `=A1`, takes that cell's value, including a text. If that cell is empty, the value is 0.
+The value of an integer or a text is itself. The value of a formula is an integer, a text or an **error value**. Values always reflect the current content of the sheet. A formula that is just a reference to another cell, such as `=A1`, takes that cell's value, including a text. A formula never has an empty value: if its result is an empty cell, as with `=A1` or `=(A1)` when A1 is empty, its value is the integer 0.
 
 ### 3.1 Error values
 
@@ -112,6 +112,8 @@ The value of an integer or a text is itself. The value of a formula is an intege
 | `#VALUE!` | A text was used where an integer is needed |
 | `#DIV/0!` | Division by zero |
 | `#CYCLE!` | The cell depends on itself (3.4) |
+
+Only formulas have error values. A text that looks like one, such as the content `#REF!` without `=`, is an ordinary text.
 
 ### 3.2 Operators
 
@@ -125,7 +127,7 @@ The value of an integer or a text is itself. The value of a formula is an intege
 
 **`SUM`, `MIN`, `MAX` and `COUNT`** go through their arguments from left to right:
 
-- **A range** contributes the integers among its cells' values. Empty cells and texts are skipped. Cells are visited row by row from the top, and left to right within a row.
+- **A range** contributes the integers among its cells' values. Empty cells and texts are skipped. A cell with a formula is never empty, so if its value is 0 it contributes 0. Cells are visited row by row from the top, and left to right within a row.
 - **An argument that is just a cell name** is treated like a range of that one cell, so an empty cell or a text is skipped. This applies only to a bare cell name: `(A1)`, `-A1` and `A1+0` are expressions.
 - **Any other expression** must be an integer. A text gives `#VALUE!`. An expression that is an empty cell, such as `(A1)`, contributes 0.
 - The first error value met, in the order above, is the result of the function. This includes the `#VALUE!` from a text expression. It applies to `COUNT` as well.

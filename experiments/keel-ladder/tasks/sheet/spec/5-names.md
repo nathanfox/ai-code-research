@@ -15,7 +15,7 @@ A name is a letter followed by any number of letters, digits and underscores. Up
 - one or more letters followed by one or more digits and nothing else, such as `A1`, `Q100` or `TAX2024`, whether or not it is a cell on the sheet
 - the name of a function
 
-`NAME` with a word that isn't a valid name, and `UNNAME` with a name that doesn't exist, print `ERR name` and change nothing. If the number of arguments is wrong or the target is malformed, the line is `ERR command`, whatever the name is.
+`NAME` with a word that isn't a valid name, and `UNNAME` with any word that isn't an existing name, print `ERR name` and change nothing. If the number of arguments is wrong or the target is malformed, the line is `ERR command`, whatever the name is.
 
 A range target is kept with its corners in order (2.2), and `A1:A1` is a range.
 

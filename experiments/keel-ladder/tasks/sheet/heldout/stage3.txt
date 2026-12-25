@@ -356,3 +356,14 @@ FORMULA E5
 INSERT COL E
 COPY F4 F5
 SHOW
+## tied-corners-after-rewrite | 5.1 5.2 4.2 | corners that become equal keep their printed order
+SET C1 =SUM(A3:A$5)
+COPY C1 C3
+FORMULA C3
+SET D9 =SUM(A$5:A4)
+FORMULA D9
+DELETE ROW 4
+FORMULA D8
+SET E1 =SUM($C1:B2)
+COPY E1 F1
+FORMULA F1

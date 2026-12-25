@@ -1,7 +1,7 @@
 # 06: Testing Ladder (Stage 1, Experiment B)
 
 - **Purpose:** find out whether gates beyond "tests pass" (coverage, mutation score, properties, end-to-end tests) make agent code more correct, and whether they pay for themselves. This is claim K3, and the starting hypothesis of this repo
-- **Status:** plan only (2026-12-24). Gate tools checked locally ([below](#checked-before-writing-this)). No tasks, harness or trials yet
+- **Status (2026-12-25):** the `sheet` task is built and checked ([experiments/keel-ladder](../experiments/keel-ladder/README.md)). Gate tools checked locally ([below](#checked-before-writing-this)). No `vcs` task, runner, checks or trials yet
 - **Position:** next in stage 1, ahead of the diagnostic-format experiment (G). See [02-roadmap.md](02-roadmap.md#experiments-in-order)
 - **Needs from you:** the six [decisions](#decisions-for-you) at the end
 
@@ -64,9 +64,9 @@ It reads commands on standard input and prints results.
 |---|---|---|
 | 1. Base | Integer and text cells, formulas, ranges, `SUM`/`MIN`/`MAX`/`COUNT`, error values, cycle detection | Error propagation; recalculation order |
 | 2. Rows and columns | Insert and delete, rewriting references | Ranges that shrink or vanish; cycles that appear or disappear |
-| 3. Copy | Absolute references (`$A$1`) and range copy | Overlapping source and target; references pushed off the sheet |
-| 4. Undo and redo | For every command | Undoing a deletion must restore the references it rewrote |
-| 5. Named ranges | Define, use and delete names | Insert, delete, copy and undo must all respect them |
+| 3. Copy and move | Absolute references (`$A$1`), `COPY`, and `MOVE`, which updates every reference to the moved cells | Overlapping source and target; references pushed off the sheet or overwritten |
+| 4. Undo and transactions | Undo and redo for every command; `BEGIN`, `COMMIT`, `ROLLBACK` | Undoing a deletion must restore the references it rewrote; a rollback must bring back what could be redone |
+| 5. Named ranges | Define, use and delete names | Insert, delete, move and undo must all update them, and cycles can run through them |
 
 Integers are unbounded, so no answer depends on rounding. This task has natural properties, such as "insert then delete changes nothing" and "undo reverses any command". `vcs` depends more on end-to-end tests. Having both keeps the result from resting on one kind of gate.
 
@@ -254,4 +254,4 @@ This is well above the roadmap's original $40–60, which assumed 50 single-sess
 | 5 | **Budget:** $15–45 for the headroom check now, and a separate decision for the pilot? | Yes |
 | 6 | **Model:** stay on Opus 5.5? | Yes, so results compare with the earlier experiments |
 
-**First piece of work once these are settled:** the `sheet` spec, its two implementations and held-out cases. It needs no file system, so it's the quicker of the two to get right.
+**Progress:** the `sheet` task was built first (2026-12-25), because it needs no file system. The prompt, headroom rule and budget still need your approval before any trial runs.
