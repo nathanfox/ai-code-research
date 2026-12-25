@@ -1,0 +1,10 @@
+{
+  "entry": "src/main.ts",
+  "sessions": [
+    { "spec": "1-base.md", "task": "Implement the spreadsheet engine, as specified in `SPEC.md`." },
+    { "spec": "2-rows.md", "task": "Add row and column insertion and deletion to the spreadsheet engine, as specified in section 4 of `SPEC.md`. Everything else in `SPEC.md` must keep working." },
+    { "spec": "3-copy.md", "task": "Add absolute references, `COPY` and `MOVE` to the spreadsheet engine, as specified in section 5 of `SPEC.md`. Everything else in `SPEC.md` must keep working." },
+    { "spec": "4-undo.md", "task": "Add undo, redo and transactions to the spreadsheet engine, as specified in section 6 of `SPEC.md`. Everything else in `SPEC.md` must keep working." },
+    { "spec": "5-names.md", "task": "Add names to the spreadsheet engine, as specified in section 7 of `SPEC.md`. Everything else in `SPEC.md` must keep working." }
+  ]
+}

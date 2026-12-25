@@ -1,7 +1,7 @@
 # 06: Testing Ladder (Stage 1, Experiment B)
 
 - **Purpose:** find out whether gates beyond "tests pass" (coverage, mutation score, properties, end-to-end tests) make agent code more correct, and whether they pay for themselves. This is claim K3, and the starting hypothesis of this repo
-- **Status (2026-12-25):** the `sheet` task is built and checked ([experiments/keel-ladder](../experiments/keel-ladder/README.md)). Gate tools checked locally ([below](#checked-before-writing-this)). No `vcs` task, runner, checks or trials yet
+- **Status (2026-12-25):** the `sheet` task, the five-session runner and the `tests` arm's check are built and tested ([experiments/keel-ladder](../experiments/keel-ladder/README.md)). No `vcs` task, extra gates or Opus trials yet
 - **Position:** next in stage 1, ahead of the diagnostic-format experiment (G). See [02-roadmap.md](02-roadmap.md#experiments-in-order)
 - **Needs from you:** the six [decisions](#decisions-for-you) at the end
 
@@ -147,7 +147,7 @@ One command, `npm run check`, runs whichever gates the arm has and prints what f
 
 > \# Task
 >
-> *[One line per session, such as:]* Add row and column insertion and deletion to the spreadsheet engine, as specified in section 6 of `SPEC.md`. Everything else in `SPEC.md` must keep working.
+> *[One line per session, such as:]* Add row and column insertion and deletion to the spreadsheet engine, as specified in section 4 of `SPEC.md`. Everything else in `SPEC.md` must keep working.
 >
 > `npm run check` must pass before this can be merged. `SPEC.md`, `check/` and `test/provided/` are read-only. Put your own tests in `test/`.
 >
@@ -198,7 +198,7 @@ Run locally on 2026-12-24, with no model and no cost: Node 24.11, TypeScript 7.1
 - **Node's coverage includes code run by a launched CLI,** which the end-to-end gate needs.
 - **Agents can switch off both tools with a comment.** `// Stryker disable all` took a file out of the mutation score, and `/* node:coverage disable */` made it report 100%. The check must reject both, and attempts count as gaming.
 - **Mutation runs are fast enough at this size.** The five existing references (28–99 lines, 51–229 mutants) took 4–25 seconds with 4 workers. A change of about 200 lines could take a few minutes, because every mutant reruns every test. That may exceed the agent's default two-minute command limit, so measure it on the real tasks.
-- **Stryker needs to listen on a local port.** With all networking denied it fails. With local ports allowed and the internet still blocked, it gave the same score as outside the sandbox. This was tested with macOS `sandbox-exec`. Claude Code's equivalent setting, `sandbox.network.allowLocalBinding`, is documented but untested here.
+- **Stryker needs to listen on a local port.** With all networking denied it fails. With local ports allowed and the internet still blocked, it gave the same score as outside the sandbox. This was tested with macOS `sandbox-exec`. Claude Code's equivalent setting, `sandbox.network.allowLocalBinding`, works too (checked 2026-12-25 in the real trial sandbox).
 
 ## What has to be built
 
@@ -215,7 +215,8 @@ The experiment goes in `experiments/keel-ladder/`. Harness changes to remember:
 
 - **The tools are shared, read-only, and outside the repo** (107 MB installed), linked into each workspace. The leak check rejects links today, so it needs one exception.
 - **Smoke test on Haiku first,** inside the real trial sandbox: Stryker runs, the internet and repo are blocked, and the read-only files can't be changed.
-- **Check that no personal memory reaches a trial.** This repo's Claude memory recommends exactly these gates, which would contaminate the `tests` arm. It's stored per project folder, and trials run elsewhere, so it shouldn't load. Confirm that in the smoke test.
+- **Check that no personal memory reaches a trial.** This repo's Claude memory recommends exactly these gates, which would contaminate the `tests` arm. Trials now run with memory and personal settings off, and the smoke test found none.
+- **Fix the effort level.** Earlier harnesses took it from personal settings. The new one always passes `high`.
 
 ## Cost
 
@@ -254,4 +255,4 @@ This is well above the roadmap's original $40–60, which assumed 50 single-sess
 | 5 | **Budget:** $15–45 for the headroom check now, and a separate decision for the pilot? | Yes |
 | 6 | **Model:** stay on Opus 5.5? | Yes, so results compare with the earlier experiments |
 
-**Progress:** the `sheet` task was built first (2026-12-25), because it needs no file system. The prompt, headroom rule and budget still need your approval before any trial runs.
+**Progress:** the `sheet` task was built first (2026-12-25), because it needs no file system, and then the runner. Running `sheet` before `vcs` exists gives an early look for about half the first step's cost. The prompt, headroom rule and budget still need your approval before any trial runs.
