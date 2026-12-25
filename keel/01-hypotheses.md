@@ -13,7 +13,7 @@ The claims fall into two groups. **Toolchain claims** (K) can be tested on exist
 |---|---|---|---|---|
 | K1 | Deterministic, replayable tests help agents find and fix bugs | Determinism by default, `keel replay` | dst-kv, dst-raft | **Supported** |
 | K2 | A locked oracle stops agents from gaming tests, without hurting honest work | Oracle lock, hidden oracle | Experiment C | Partly supported: read-only stops agent test edits at no cost; no cheating seen to stop |
-| K3 | Gates beyond "tests pass" (coverage, mutation score, properties) raise correctness on held-out tests enough to pay for themselves | Assurance ladder, `keel assure` | Experiment B | Untested. Next: [06](06-testing-ladder.md) |
+| K3 | Gates beyond "tests pass" (coverage, mutation score, properties) raise correctness on held-out tests enough to pay for themselves | Assurance ladder, `keel assure` | Experiment B | Untested. The experiment stopped early: no defects for gates to fix ([06](06-testing-ladder.md#outcome)) |
 | K4 | "This mutant survives; kill it" is a better instruction than "improve the tests" | `keel harden` | Experiment F | Untested |
 | K5 | Structured diagnostics with a suggested fix cut repair loops | `keel check --json` | Experiment G | Untested |
 | K6 | Contracts and properties written next to the code produce fewer bugs than tests alone, and agents write contracts that aren't vacuous | `requires`/`ensures`, `property`, spec mutation | Experiment D. B covers properties, not contracts | Untested |
@@ -54,8 +54,8 @@ The claims fall into two groups. **Toolchain claims** (K) can be tested on exist
 - **Predicts:** each added gate (coverage, then mutation score, then properties, then end-to-end tests) raises correctness on an independent held-out suite, with diminishing returns.
 - **Counts against it:** a gate raises its own metric but not held-out correctness. That would mean agents satisfy it by shape, such as tests that kill mutants without checking behavior.
 - **Note:** this is the repo's starting hypothesis (root README). Experiment B produces a cost/benefit curve per gate.
-- **Evidence so far:** none, and current tasks can't provide any. Held-out correctness was 100% with no gates in all 115 Experiment C trials and all 30 MoonBit-probe trials.
-- **Plan:** [06-testing-ladder.md](06-testing-ladder.md). It builds harder tasks, checks that agents leave defects in them, then compares all gates with no gates and with a review prompt that only adds effort.
+- **Evidence so far:** none on the gates themselves. Held-out correctness was 100% with no gates in all 115 Experiment C trials and all 30 MoonBit-probe trials. Two harder five-session tasks didn't change that: Haiku 5.5 left no confirmed defects in one sequence of each, and wrote randomized tests and test-breaking checks unprompted ([results](../experiments/keel-ladder/README.md#results)).
+- **Plan:** [06-testing-ladder.md](06-testing-ladder.md). It built harder tasks and checked whether agents leave defects in them. They didn't, so gates and no gates were never compared.
 
 ### K4: Mutation-as-prompt beats "improve the tests"
 

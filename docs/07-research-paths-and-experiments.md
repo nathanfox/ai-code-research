@@ -95,7 +95,7 @@
 
 ## Suggested next steps for this repo
 
-> **Superseded.** This is the original list. Experiments H, C and E (pilots) have since run, and B is next, in TypeScript. The current order is in [keel/02-roadmap.md](../keel/02-roadmap.md#experiments-in-order), and B's plan is in [keel/06-testing-ladder.md](../keel/06-testing-ladder.md).
+> **Superseded.** This is the original list. Experiments H, C and E (pilots) have since run, and B stopped at its headroom check. The current order is in [keel/02-roadmap.md](../keel/02-roadmap.md#experiments-in-order), and B's plan is in [keel/06-testing-ladder.md](../keel/06-testing-ladder.md).
 
 1. Create `experiments/` with a shared harness: task specs, hidden test suites, an agent runner script, and result logging (JSONL).
 2. Run **Experiment B** first. It directly tests the starting hypothesis and needs only Python tooling (pytest, coverage, mutmut, Hypothesis, Playwright).

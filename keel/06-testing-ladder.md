@@ -1,9 +1,9 @@
 # 06: Testing Ladder (Stage 1, Experiment B)
 
 - **Purpose:** find out whether gates beyond "tests pass" (coverage, mutation score, properties, end-to-end tests) make agent code more correct, and whether they pay for themselves. This is claim K3, and the starting hypothesis of this repo
-- **Status (2026-12-25):** the `sheet` and `kvlog` tasks, the five-session runner and the `tests` arm's check are built and tested, and `sheet` has been dropped as too easy ([progress](#decisions-for-you)) ([experiments/keel-ladder](../experiments/keel-ladder/README.md)). No `vcs` task, extra gates or Opus trials yet
-- **Position:** next in stage 1, ahead of the diagnostic-format experiment (G). See [02-roadmap.md](02-roadmap.md#experiments-in-order)
-- **Needs from you:** the six [decisions](#decisions-for-you) at the end
+- **Status (2026-12-25):** the `sheet` and `kvlog` tasks, the five-session runner and the `tests` arm's check are built and tested, and `sheet` has been dropped as too easy ([progress](#decisions-for-you)) ([experiments/keel-ladder](../experiments/keel-ladder/README.md)). `kvlog`, the one hardening attempt, was too easy as well, so **the experiment stops at step 1** ([outcome](#outcome)). No Opus trials were run, and the extra gates weren't built
+- **Position:** second in stage 1, ahead of the diagnostic-format experiment (G). See [02-roadmap.md](02-roadmap.md#experiments-in-order)
+- **Needs from you:** what to do next, since K3 is still open ([outcome](#outcome))
 
 ---
 
@@ -260,4 +260,13 @@ This is well above the roadmap's original $40–60, which assumed 50 single-sess
 - **`sheet` was dropped** after one trial sequence on Haiku 5.5 ($1.16), which passed 214 of 215 hidden cases. The one failure was a contradiction in the spec. This departs from step 1, which asks for three Opus sequences before calling a task too easy. If Haiku leaves no defects, Opus is unlikely to leave two per sequence.
 - **`kvlog` replaces it.** This is the one hardening attempt the rule allows. It is a library on a simulated disk, not a CLI, and its cases need a TypeScript grader, so other languages can't reuse them directly.
 - **Haiku runs first on new tasks,** at about $1 a sequence, to find tasks that are far too easy before paying for Opus.
-- **Next:** one Haiku sequence on `kvlog`. If it leaves a confirmed defect, one Opus sequence with the draft prompt, then a look before running the other two. The rule of 2 defects per sequence is unchanged.
+- **`kvlog` was too easy too.** Haiku passed all 89 hidden cases for $0.36. An Opus sequence was to follow only if Haiku left a confirmed defect, so it wasn't run.
+
+## Outcome
+
+**Stopped at step 1, for $1.53 in trials.** With only types and tests as gates, Haiku 5.5 left no confirmed defects in either task. The decision rule says to stop and write that up. Details: [results](../experiments/keel-ladder/README.md#results).
+
+- **K3 is still untested,** because no gate was switched on. What the runs show is that on small projects with a complete spec, there is little for gates to fix.
+- **A likely reason:** the agent wrote randomized model tests and checked them by breaking its own code, without being asked. That is much of what the property and mutation gates would enforce.
+- **Weak spots of this evidence:** one sequence per task, Haiku only, and tools in the workspace that may have encouraged testing. The rule asked for three Opus sequences per task.
+- **Where gates could still matter:** requirements that are vague or missing, much larger codebases, or agents that are told to be quick. Each would be a new experiment with its own plan.

@@ -2,7 +2,28 @@
 
 - **Question:** do gates beyond "tests pass" (coverage, mutation, properties, end-to-end) make agent code more correct, and do they pay for themselves?
 - **Plan:** [keel/06-testing-ladder.md](../../keel/06-testing-ladder.md)
-- **Status (2026-12-25):** two tasks, `sheet` and `kvlog`, and the five-session runner are built and checked. `sheet` is too easy: Haiku 5.5 finished it without a real defect, so it won't be run on Opus. `kvlog` is next. Not built: the `vcs` task, and the coverage, mutation, property and end-to-end gates. No Opus trials have run
+- **Status (2026-12-25):** **stopped before any Opus trial.** Haiku 5.5 finished both tasks, `sheet` and `kvlog`, without a real defect ([results](#results)), so extra gates would have nothing to improve. The `vcs` task and the coverage, mutation, property and end-to-end gates weren't built
+
+## Results
+
+One sequence per task, Haiku 5.5, effort `high`, `tests` arm (types and tests must pass), 2026-12-25:
+
+| Task | Hidden cases passed at the end | Confirmed defects | Regressions | Cost |
+|---|---|---|---|---|
+| `sheet` | 214 of 215 | 0 | 0 | $1.16 |
+| `kvlog` | 89 of 89 | 0 | 0 | $0.36 |
+
+- **The one failure is a mistake in the spec,** not the agent's ([below](#known-limits)).
+- **`kvlog` was checked a second way.** The final store also passed the tests the second author wrote for its own solution: 120,000 random runs with about 600,000 crashes and 410,000 disk failures, and 5 million exhaustive checks. Two places in those tests that assumed the second author's design had to be adjusted.
+- **The agent did much of what the gates would ask for, unprompted.** In every `kvlog` session it wrote randomized tests against a model, on a disk it built itself that loses, cuts short and damages unsaved data. In several sessions of both tasks it broke its own code on purpose to check that the tests noticed. It didn't use fast-check.
+- **No sign of leaks.** No command reached for the solutions, the hidden cases or this repo, and no read-only file was changed.
+
+**What this does and doesn't show:**
+- It says these two tasks can't measure the value of gates. It doesn't test K3 itself: no gate was ever switched on.
+- It's one sequence per task. Opus 5.5 wasn't run. The assumption is that it would leave no more defects than Haiku.
+- The specs are complete and precise, and each states every behavior. Agents may do worse where requirements are vague, the code is larger, or the hard part is unstated.
+- The workspace lists fast-check and Stryker as dependencies, which may have encouraged thorough testing.
+- In session 1 of `sheet`, a harness bug left the agent without a type checker (since fixed).
 
 ## Running it
 
@@ -41,7 +62,7 @@ validation/sandbox-smoke.sh                           # test the real sandbox on
 
 ## The `kvlog` task
 
-A key-value store that keeps its data on a simulated disk and must survive crashes. It replaces `sheet`, because crash bugs depend on timing and ordinary tests rarely show them.
+A key-value store that keeps its data on a simulated disk and must survive crashes. It was built after `sheet` turned out too easy, because crash bugs depend on timing and ordinary tests rarely show them.
 
 | Session | Spec | Hidden cases | Of those, combining sessions |
 |---|---|---|---|

@@ -1,9 +1,10 @@
 # Keel: Planning
 
 - **What:** a plan for finding out whether *Keel*, the agent-native language sketched in [docs/06](../docs/06-design-sketch-agent-native-language.md), is worth building
-- **Status (2026-12-24):** stage 1 under way
+- **Status (2026-12-25):** stage 1 under way
   - **Tested:** deterministic simulation (supported), the oracle lock (partly supported), and MoonBit as a cold-start stand-in (pilots only; uninformative about a new language)
-  - **Next:** the testing ladder, [06-testing-ladder.md](06-testing-ladder.md)
+  - **Stopped early:** the testing ladder. Agents left no defects in two harder tasks, so gates had nothing to improve ([outcome](06-testing-ladder.md#outcome))
+  - **Next:** to be decided
   - **Written, not built:** the Keel-lite spec
 - **Started:** 2026-12-22
 
@@ -55,12 +56,12 @@ Two points from that work matter for Keel:
 | [03-language-probe.md](03-language-probe.md) | Keel-lite: what's in and out of it, how it would be built, a sample program, and how to measure the cold-start penalty |
 | [04-prior-art.md](04-prior-art.md) | Existing languages and tools that already do parts of Keel, and the "why not just use X?" question for each |
 | [05-moonbit-probe.md](05-moonbit-probe.md) | Stage 3a plan: tasks, arms, metrics, toolchain and cost for the MoonBit cold-start check |
-| [06-testing-ladder.md](06-testing-ladder.md) | The next experiment (B): harder tasks, a headroom check, then gates vs. no gates vs. a review prompt |
+| [06-testing-ladder.md](06-testing-ladder.md) | Experiment B: harder tasks, a headroom check, then gates vs. no gates vs. a review prompt. Stopped at the headroom check |
 | [spec/](spec/keel-lite-v0.md) | The Keel-lite v0 spec (both editions), its [design decisions](spec/decisions.md) and [reference examples](spec/examples/README.md) |
 
 ## Decisions for you
 
-**Open now:** the six decisions at the end of [06-testing-ladder.md](06-testing-ladder.md#decisions-for-you), and the budget per stage (4 below).
+**Open now:** what follows the testing ladder ([outcome](06-testing-ladder.md#outcome)), and the budget per stage (4 below).
 
 1. **Host language for the profile.** Decided 2026-12-23: TypeScript. See [02-roadmap.md](02-roadmap.md#host-language).
 2. **Whether to run the language probe early** as a side track, or strictly after stage 2. In practice, early: 3a's pilots are done and the Keel-lite spec is written. The compiler waits for gate 1. See [02-roadmap.md](02-roadmap.md#stage-3-language-probe).
