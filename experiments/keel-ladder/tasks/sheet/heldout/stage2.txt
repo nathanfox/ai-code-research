@@ -1,0 +1,293 @@
+## insert-moves-cells | 4.1 4.2 | cells and references move
+SET A1 1
+SET A2 2
+SET B3 =A2+A1
+INSERT ROW 2
+SHOW
+FORMULA B4
+## insert-count | 4.1 | several rows
+SET A1 1
+SET A2 =A1
+INSERT ROW 1 3
+SHOW
+FORMULA A5
+## insert-col | 4 | columns work the same way
+SET A1 1
+SET B1 2
+SET C1 =A1+B1
+insert col b 2
+SHOW
+FORMULA E1
+## delete-cell-ref | 4.2 | deleted cell becomes #REF!
+SET A1 1
+SET A2 2
+SET B1 =A2*2+A1
+DELETE ROW 2
+FORMULA B1
+GET B1
+SHOW
+## delete-col-ref | 4.2 | columns, and references left of the deletion stay
+SET A1 1
+SET B1 2
+SET C1 3
+SET D1 =A1+B1+C1
+DELETE COL B
+FORMULA C1
+SHOW
+## range-insert-inside | 4.2 | grows
+SET A1 1
+SET A2 2
+SET B9 =SUM(A1:A2)
+INSERT ROW 2
+FORMULA B10
+SET A2 10
+GET B10
+## range-insert-edges | 4.2 | before first moves, after last leaves alone
+SET B9 =SUM(A2:A4)
+INSERT ROW 5
+FORMULA B10
+INSERT ROW 2
+FORMULA B11
+INSERT ROW 5
+FORMULA B12
+## range-delete-shrinks | 4.2 | start, end, middle, all
+SET Z1 =SUM(A2:A6)
+DELETE ROW 6
+FORMULA Z1
+DELETE ROW 3
+FORMULA Z1
+DELETE ROW 2
+FORMULA Z1
+DELETE ROW 2 2
+FORMULA Z1
+GET Z1
+## range-delete-overlap-start | 4.2 | deletion covers rows above and the first rows
+SET Z1 =SUM(A5:A8)
+DELETE ROW 3 4
+FORMULA Z1
+SET Y1 =SUM(A5:A8)
+DELETE ROW 7 10
+FORMULA Y1
+## range-to-single | 4.2 2.2 | shrunk to one cell, still a range
+SET Z1 =SUM(A2:A3)
+DELETE ROW 3
+FORMULA Z1
+SET Y1 =COUNT(B2:D2)
+DELETE COL C 2
+FORMULA W1
+## range-ref-replaced-whole | 4.2 | one #REF! for the range, rest untouched
+SET C9 =SUM(A1:A3,(B5),007)*(1+2)
+DELETE ROW 1 3
+FORMULA C6
+GET C6
+## insert-full | 4.1 | non-empty cell would fall off
+SET A99 1
+SET B1 =A50
+INSERT ROW 1
+INSERT ROW 99
+INSERT COL A 25
+SHOW
+FORMULA B1
+INSERT COL A 26
+## insert-full-col | 4.1 | columns
+SET Z1 x
+INSERT COL C
+SET Z1 =Z2
+INSERT COL Z
+CLEAR Z1
+INSERT COL C
+SHOW
+## insert-pushes-empty-ref | 4.2 | reference to an empty cell pushed off
+SET A1 =B99
+SET A2 =B98
+INSERT ROW 50
+FORMULA A1
+GET A1
+FORMULA A2
+## insert-clamps-range | 4.2 | last row becomes 99, or whole range lost
+SET A1 =SUM(B1:B99)
+SET A2 =SUM(B97:B98)
+SET A3 =SUM(B90:B99)
+INSERT ROW 50 5
+FORMULA A1
+FORMULA A2
+FORMULA A3
+GET A2
+## insert-clamps-col | 4.2 | columns to Z
+SET A1 =SUM(X5:Z6)
+INSERT COL B
+FORMULA A1
+INSERT COL B
+FORMULA A1
+INSERT COL B
+FORMULA A1
+## delete-whole-sheet-range | 4.2 | full column range shrinks
+SET A1 =SUM(B1:B99)
+DELETE ROW 40
+FORMULA A1
+INSERT ROW 40
+FORMULA A1
+## malformed | 4 | arguments
+INSERT ROW 0
+INSERT ROW 100
+INSERT ROW 1 0
+INSERT ROW 01
+INSERT ROW 99 2
+INSERT ROW A
+INSERT COL 1
+INSERT COL AA
+INSERT COL Z 2
+INSERT 5
+INSERT ROW
+INSERT ROW 1 1 1
+DELETE ROW 90 11
+DELETE COL A 27
+DELETE CELL A1
+INSERT ROW 1 -1
+SHOW
+## max-counts | 4 | largest valid counts
+SET A1 1
+DELETE ROW 1 99
+SHOW
+SET A1 1
+DELETE COL A 26
+SHOW
+INSERT ROW 1 99
+INSERT COL A 26
+SHOW
+## malformed-before-full | 4 4.1 | malformed even when it would also be full
+SET A99 1
+INSERT ROW 50 60
+INSERT ROW 50 50
+## self-moves | 4.2 | the formula's own row moves with its references
+SET A5 =A4+A6
+SET A4 1
+SET A6 2
+INSERT ROW 5
+FORMULA A6
+GET A6
+DELETE ROW 4
+FORMULA A5
+GET A5
+## deleted-formula | 4.1 | a formula in a deleted row is gone
+SET A1 5
+SET A2 =1/0
+SET A3 =SUM(A1:A2)
+DELETE ROW 2
+SHOW
+FORMULA A2
+## delete-then-insert | 4.2 | a lost reference doesn't come back
+SET A2 7
+SET B5 =A2
+DELETE ROW 2
+INSERT ROW 2
+SET A2 7
+FORMULA B5
+GET B5
+## insert-breaks-nothing | 4.2 3.4 | cycle stays a cycle after moving
+SET A2 =A3
+SET A3 =A2
+SET B1 =A2
+INSERT ROW 3
+SHOW
+DELETE ROW 4
+SHOW
+## delete-breaks-cycle | 4.2 3.4 | removing one cell of a cycle
+SET A1 =A2+1
+SET A2 =A3
+SET A3 =A1
+DELETE ROW 3
+SHOW
+## delete-keeps-cycle | 4.2 3.4 | a shrunk range still covers its own cell
+SET A3 =SUM(A1:A3)
+SET A1 4
+DELETE ROW 2
+FORMULA A2
+GET A2
+## ref-error-in-if | 4.2 3.3 | lost reference in the unchosen argument
+SET A2 1
+SET B1 =IF(1,5,A2)
+SET C1 =COUNT(A2,3)
+DELETE ROW 2
+SHOW
+FORMULA B1
+FORMULA C1
+## printed-form-survives | 4.2 2.4 | parentheses and zeros stay canonical
+SET C3 =( a1 )*-(B3 )+ 00
+INSERT COL A
+FORMULA D3
+INSERT ROW 3
+FORMULA D4
+## text-not-rewritten | 4.2 1.3 | texts that look like references
+SET A1 A2
+SET A3 A2 =A2
+INSERT ROW 1
+SHOW
+FORMULA A2
+## both-axes | 4.2 | row and column changes combine
+SET B2 5
+SET D4 =SUM(A1:C3)+B2
+INSERT ROW 2
+INSERT COL C
+DELETE ROW 1
+DELETE COL A
+FORMULA D4
+SHOW
+## multi-refs-one-formula | 4.2 | each reference judged alone
+SET H9 =A1+A5+A9+SUM(A4:A6,A5:A5)
+DELETE ROW 5
+FORMULA H8
+## range-other-axis | 4.2 | row change leaves columns of a range alone
+SET Z9 =SUM(C3:E5)
+DELETE COL D
+FORMULA Y9
+DELETE ROW 4
+FORMULA Y8
+INSERT COL D 2
+FORMULA A1
+SHOW
+## insert-at-moved-boundary | 4.2 | range starting exactly at n
+SET Z20 =SUM(A5:A5)
+INSERT ROW 5
+FORMULA Z21
+INSERT ROW 7
+FORMULA Z22
+## formula-ok-at-edge | 4.1 4.2 | cell at row 98 moves to 99 with its formula
+SET A98 =A97+A99
+INSERT ROW 98
+FORMULA A99
+SHOW
+## error-values-after-delete | 4.2 3.2 3.3 | which error wins
+SET A1 x
+SET A2 1
+SET B1 =A1+A2
+SET C1 =SUM((A1),A2)
+SET D1 =A2+1/0
+SET E1 =1/0+A2
+DELETE ROW 2
+SHOW
+## failed-insert-rewrites-nothing | 4.1 4.2 | ERR full leaves formulas alone
+SET A1 =SUM(A5:A99)+B99
+SET C99 1
+INSERT ROW 3
+FORMULA A1
+SHOW
+## delete-tail | 4.1 | deleting the last rows
+SET A98 1
+SET A99 2
+SET B1 =SUM(A98:A99)
+DELETE ROW 99
+FORMULA B1
+GET B1
+DELETE ROW 98 2
+FORMULA B1
+## bad-axis | 4 | neither ROW nor COL, trailing junk in numbers
+SET B2 1
+INSERT X A
+DELETE COLS B
+DELETE ROWS 2
+DELETE A B
+INSERT ROW 1x
+INSERT ROW 1 2x
+INSERT COL A1
+SHOW

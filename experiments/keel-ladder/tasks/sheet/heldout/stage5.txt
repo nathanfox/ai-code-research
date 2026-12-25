@@ -1,0 +1,447 @@
+## name-basic | 7.1 7.2 | cell and range names
+SET A1 5
+SET A2 6
+NAME first A1
+NAME all A1:A2
+SET B1 =first*2+SUM(all)
+GET B1
+FORMULA B1
+NAMES
+## names-order | 7.1 | ASCII order, upper case, range corners in order
+NAME b A1
+NAME A_ A1
+NAME ab B2:A1
+NAME A1B C1:C1
+NAME a A9
+NAMES
+## names-empty | 7.1 | none, also after removal
+NAMES
+NAME x A1
+UNNAME X
+NAMES
+## name-invalid | 7.1 | words that can't be names
+NAME A1 B1
+NAME AB12 B1
+NAME Q100 B1
+NAME sum B1
+NAME If B1
+NAME 1x B1
+NAME _x B1
+NAME x-y B1
+NAME x$ B1
+NAME x1y B1
+NAME x_1 B1
+NAME x B1
+NAMES
+## name-malformed | 7.1 | ERR command comes first
+NAME x
+NAME x A1 A2
+NAME A1 A100
+NAME x A100
+NAME x $A$1
+NAME x y
+NAME x A1:
+UNNAME
+UNNAME x y
+UNNAME x
+UNNAME A1
+NAMES x
+NAMES
+## name-undefined | 7.2 | valid formula, #NAME?
+SET A1 =rate*2
+GET A1
+FORMULA A1
+NAME rate B1
+GET A1
+SET B1 4
+GET A1
+UNNAME rate
+GET A1
+FORMULA A1
+## name-redefined | 7.1 7.2 | values follow the target
+SET A1 1
+SET A2 2
+NAME x A1
+SET B1 =x
+GET B1
+NAME X A2
+GET B1
+NAME x A1:A2
+GET B1
+NAMES
+## name-invalid-in-formula | 7.2 | still invalid words
+SET A1 =AB12
+SET A1 =A100
+SET A1 =rate(1)
+SET A1 =SUM(rate:A2)
+SET A1 =SUM(A1:rate)
+SET A1 =SUM
+SET A1 =$rate
+SET A1 =ra te
+SHOW
+## name-range-misused | 7.2 | #VALUE! outside an aggregate argument
+SET A1 1
+NAME r A1:A2
+SET C1 =r
+SET C2 =SUM((r))
+SET C3 =r+1
+SET C4 =IF(r,1,2)
+SET C5 =IF(1,3,r)
+SET C6 =SUM(r,r)
+SET C7 =-r
+SET C8 =1/0+r
+SET C9 =r+1/0
+SHOW
+## name-one-cell-range | 7.2 2.2 | A1:A1 is a range, A1 is a cell
+SET A1 5
+NAME c A1
+NAME r A1:A1
+SET B1 =c+1
+SET B2 =r+1
+SET B3 =SUM(r)
+SHOW
+NAMES
+## name-bare-cell | 7.2 3.3 | bare cell rule applies to names
+SET A1 text
+NAME t A1
+NAME e A2
+SET B1 =SUM(t)
+SET B2 =SUM((t))
+SET B3 =COUNT(e)
+SET B4 =COUNT((e))
+SET B5 =t
+SET B6 =e
+SHOW
+## name-errors-order | 7.2 3.2 3.3 | #NAME? behaves like the others
+SET A1 text
+SET B1 =nope+1/0
+SET B2 =1/0+nope
+SET B3 =A1+nope
+SET B4 =SUM(1,nope,1/0)
+SET B5 =COUNT(nope)
+SET B6 =IF(1,2,nope)
+SET B7 =IF(nope,2,3)
+SHOW
+## name-cycle | 7.2 3.4 | references through names count
+NAME x B1
+SET B1 =x
+GET B1
+NAME r A1:B3
+SET A5 =SUM(r)
+SET A2 =A5
+SHOW
+UNNAME r
+SHOW
+## name-cycle-misused-range | 7.2 3.4 | a misused range still refers to its cells
+NAME r A1:A3
+SET A2 =r
+SET A3 =IF(1,5,r)
+SET B1 =r
+SHOW
+## name-cycle-appears | 7.2 3.4 | redefinition creates and removes a cycle
+SET A1 =x+1
+SET B1 7
+NAME x B1
+GET A1
+NAME x A1
+GET A1
+NAME x B1
+GET A1
+## name-insert | 7.3 4.2 | targets move and grow
+NAME c A2
+NAME r A1:A3
+INSERT ROW 2
+NAMES
+INSERT COL A 2
+NAMES
+INSERT ROW 1
+NAMES
+## name-delete | 7.3 4.2 | targets shrink and get lost
+SET A2 5
+SET C9 =c+1
+SET D9 =SUM(r)
+NAME c A2
+NAME r A2:A3
+DELETE ROW 2
+NAMES
+SHOW
+DELETE ROW 2
+NAMES
+SHOW
+FORMULA C7
+## name-ref-redefine | 7.3 | lost name can be redefined or removed
+NAME c A2
+NAME d A2
+DELETE ROW 2
+NAMES
+NAME c A1
+UNNAME d
+NAMES
+SET B1 =c
+GET B1
+## name-clamp | 7.3 4.2 | pushed off the sheet
+NAME c A99
+NAME r A1:A99
+NAME s A98:A99
+INSERT ROW 50 2
+NAMES
+## name-err-full | 7.3 4.1 | failed insert leaves names alone
+SET A99 1
+NAME c B5
+INSERT ROW 1
+NAMES
+## name-move | 7.3 5.3 | follows, replaced, partial range
+NAME src A1
+NAME dst C1
+NAME in A1:A2
+NAME part A2:A3
+NAME over C1:C2
+SET A1 5
+SET E1 =src
+SET E2 =dst
+MOVE A1:A2 C1
+NAMES
+SHOW
+## name-copy | 7.3 5.2 | copying never shifts names
+SET A1 5
+SET A2 6
+NAME c A1
+SET B1 =c+A1
+COPY B1 B2
+FORMULA B2
+GET B2
+COPY A1 A5
+NAMES
+## name-copy-over-target | 7.3 5.2 | target cell's new content is seen
+SET A1 5
+SET A2 6
+NAME c A1
+SET B1 =c
+COPY A2 A1
+GET B1
+NAMES
+## name-undo | 7.3 6.1 | define, redefine, remove
+NAME x A1
+NAME x A2
+UNNAME x
+NAMES
+UNDO
+NAMES
+UNDO
+NAMES
+UNDO
+NAMES
+UNDO
+REDO 3
+NAMES
+## name-undo-delete | 7.3 6.1 4.2 | target restored with the sheet
+SET A2 5
+NAME c A2
+NAME r A1:A2
+SET B1 =c+SUM(r)
+DELETE ROW 2
+GET B1
+NAMES
+UNDO
+GET B1
+NAMES
+REDO
+NAMES
+## name-undo-move | 7.3 6.1 5.3 | targets return after undoing a move
+SET A1 1
+NAME a A1
+NAME b B1
+SET C1 =a+b
+MOVE A1 B1
+NAMES
+GET C1
+UNDO
+NAMES
+GET C1
+## name-rollback | 7.3 6.2 | names roll back
+NAME x A1
+BEGIN
+NAME x B1
+NAME y C1
+INSERT ROW 1
+UNNAME x
+NAMES
+ROLLBACK
+NAMES
+UNDO
+NAMES
+## name-failed-keeps-redo | 7.1 6.1 | ERR name isn't a change
+NAME x A1
+NAME y A1
+UNDO
+NAME A1 A1
+UNNAME y
+NAMES
+REDO
+NAMES
+## name-txn-counts | 7.3 6.2 | a name change makes a transaction count
+SET A1 1
+SET A1 2
+UNDO
+BEGIN
+NAME x A1
+COMMIT
+REDO
+UNDO
+NAMES
+GET A1
+## name-redefine-same | 7.1 6.1 | redefining to the same target is a change
+NAME x A1
+SET B1 1
+UNDO
+NAME x A1
+REDO
+UNDO
+NAMES
+## name-formula-insert | 7.2 4.2 | formula keeps the name, not the target
+SET A1 5
+NAME x A1
+SET B1 =x+A1
+INSERT ROW 1
+FORMULA B2
+GET B2
+UNNAME x
+FORMULA B2
+## name-case | 7.1 7.2 | case is ignored
+NAME Total A1
+SET A1 3
+SET B1 =tOTAL+1
+FORMULA B1
+GET B1
+name TOTAL A2
+names
+## name-like-commands | 7.1 7.2 | command words are fine as names
+SET A1 2
+NAME row A1
+NAME set A1
+NAME ref A1
+SET B1 =ROW*set+ref
+GET B1
+FORMULA B1
+NAMES
+## name-moved-formula | 7.3 5.3 | moved formula keeps names, target follows
+SET A1 5
+NAME x A1
+SET B1 =x
+MOVE A1:B1 A5
+SHOW
+FORMULA B5
+NAMES
+## name-range-inside-move | 7.3 5.3 4.2 | range moves, then shrinks at its new place
+SET A1 1
+SET A2 2
+NAME r A1:A2
+SET E9 =SUM(r)
+MOVE A1:A2 C4
+GET E9
+DELETE ROW 4
+NAMES
+GET E8
+UNDO 2
+NAMES
+GET E9
+## name-lost-in-if | 7.3 3.3 | lost and undefined in the unchosen argument
+NAME c A5
+SET B1 =IF(1,5,c)
+SET B2 =IF(1,5,zz)
+SET B3 =SUM(c)
+DELETE ROW 5
+SHOW
+## name-delete-shrinks-cols | 7.3 4.2 | columns
+NAME r B1:D2
+DELETE COL C
+NAMES
+DELETE COL A
+NAMES
+DELETE COL A 2
+NAMES
+INSERT COL A
+NAMES
+## name-clear-keeps | 7.3 | clearing a target keeps the name
+SET A1 5
+NAME x A1
+SET B1 =x+1
+CLEAR A1
+GET B1
+NAMES
+## name-dollar-mix | 7.2 5.1 5.2 | names beside absolute references in a copied range formula
+SET A1 1
+SET A2 2
+NAME k A1
+SET B1 =SUM(A$1:A1)*k
+COPY B1 B2
+FORMULA B2
+GET B2
+## name-underscore-digits | 7.1 7.2 | letters and digits at the end aren't enough to rule a name out
+NAME a_b1 A1
+NAME a1b2 A2
+SET A1 4
+SET B1 =A_B1+a1b2
+GET B1
+SET B1 =A_B1:A2
+NAMES
+## name-everything | 7.2 7.3 4.2 5.2 5.3 6.1 3.3 | a named table through every kind of change
+SET A1 10
+SET A2 20
+SET A3 x
+NAME data A1:A3
+NAME rate C1
+SET C1 2
+SET D1 =SUM(data)*rate
+SET D2 =COUNT(data)+MAX(A$1:A2)
+COPY D2 D3
+MOVE C1 F9
+INSERT ROW 2
+SHOW
+NAMES
+FORMULA D3
+FORMULA D4
+DELETE ROW 10
+GET D1
+UNDO
+GET D1
+DELETE ROW 1 4
+NAMES
+SHOW
+UNDO 4
+NAMES
+SHOW
+## name-txn-restructure | 7.3 6.2 5.3 4.2 3.4 | names across a rolled back and a committed restructuring
+SET A1 1
+NAME one A1
+NAME box A1:B2
+SET C1 =SUM(box)+one
+BEGIN
+MOVE A1:B2 B1
+SHOW
+NAMES
+ROLLBACK
+SHOW
+BEGIN
+MOVE A1 B2
+NAMES
+GET C1
+UNNAME one
+COMMIT
+GET C1
+UNDO
+GET C1
+NAMES
+## name-target-overwritten-twice | 7.3 5.3 6.1 | a lost name stays lost until undone
+NAME t C3
+SET A1 1
+MOVE A1 C3
+NAMES
+MOVE C3 A1
+NAMES
+UNDO 2
+NAMES
+SET B1 =t
+MOVE C3 D4
+FORMULA B1
+NAMES

@@ -1,0 +1,464 @@
+## undo-set | 6.1 | restores old content or emptiness
+SET A1 1
+SET A1 2
+UNDO
+GET A1
+UNDO
+GET A1
+UNDO
+## redo-order | 6.1 | redo in the original order
+SET A1 1
+SET A1 2
+SET A1 3
+UNDO 3
+SHOW
+REDO
+GET A1
+REDO 2
+GET A1
+REDO
+## undo-too-many | 6.1 | all or nothing
+SET A1 1
+SET A2 2
+UNDO 3
+SHOW
+UNDO 1
+REDO 2
+SHOW
+REDO 1
+SHOW
+## undo-malformed | 6.1 | arguments
+SET A1 1
+UNDO 0
+UNDO 01
+UNDO -1
+UNDO x
+UNDO 1 1
+REDO 0
+GET A1
+UNDO 99999999999999999999
+## new-change-drops-redo | 6.1 | redo is gone after a change
+SET A1 1
+SET A1 2
+UNDO
+SET B1 5
+REDO
+SHOW
+UNDO 2
+SHOW
+## failed-keeps-redo | 6.1 | errors and queries aren't changes
+SET A1 1
+SET A1 2
+UNDO
+SET A1 =1+
+SET Q
+INSERT ROW 100
+SHOW
+GET A1
+FORMULA A1
+REDO
+GET A1
+## err-full-keeps-redo | 6.1 4.1 5.2 | ERR full isn't a change
+SET A99 1
+SET A1 2
+UNDO
+INSERT ROW 1
+COPY A1:B2 Z1
+MOVE A1:B2 Z1
+REDO
+SHOW
+## no-op-counts | 6.1 | a change that changes nothing still counts
+SET A1 1
+CLEAR B5
+SET A1 1
+UNDO
+UNDO
+GET A1
+UNDO
+GET A1
+UNDO
+## no-op-drops-redo | 6.1 5.3 | and still drops the redo
+SET A1 1
+SET A2 2
+UNDO
+MOVE A1 A1
+REDO
+SHOW
+UNDO
+SHOW
+## undo-clear-range | 6.1 | whole range back
+SET A1 1
+SET B2 =A1
+SET C3 x
+CLEAR A1:C3
+SHOW
+UNDO
+SHOW
+FORMULA B2
+## undo-delete-restores-refs | 6.1 4.2 | #REF! turns back into the reference
+SET A2 7
+SET B1 =A2+SUM(A1:A3)
+DELETE ROW 2
+FORMULA B1
+UNDO
+FORMULA B1
+GET B1
+REDO
+FORMULA B1
+GET B1
+## undo-insert-clamp | 6.1 4.2 | clamped and lost ranges return
+SET A1 =SUM(B90:B99)+COUNT(B97:B99)+C99
+INSERT ROW 50 5
+FORMULA A1
+UNDO
+FORMULA A1
+## undo-insert-not-delete | 6.1 4.2 | undoing an insert isn't a delete of the row's later content
+SET A1 1
+SET A2 =A1
+INSERT ROW 2
+SET A2 9
+UNDO 2
+SHOW
+FORMULA A2
+REDO 2
+SHOW
+## undo-copy | 6.1 5.2 | overwritten cells return
+SET A1 1
+SET B1 =A1
+SET C1 old
+SET D1 =C1
+COPY A1:B1 C1
+SHOW
+UNDO
+SHOW
+FORMULA D1
+## undo-move | 6.1 5.3 | references everywhere return
+SET A1 1
+SET C1 3
+SET D1 =A1+C1
+SET E1 =SUM(A1:A1)
+MOVE A1 C1
+FORMULA D1
+FORMULA E1
+UNDO
+FORMULA D1
+FORMULA E1
+SHOW
+REDO
+SHOW
+## undo-overlap-move | 6.1 5.3 | overlapping move and back
+SET A1 1
+SET A2 2
+SET A3 3
+MOVE A1:A2 A2
+SHOW
+UNDO
+SHOW
+REDO
+SHOW
+## undo-keeps-dollar | 6.1 5.1 4.2 | exact formula, with $ and parentheses
+SET B5 =($A$1)+A$2*-(007)
+DELETE ROW 1 2
+UNDO
+FORMULA B5
+## mixed-history | 6.1 | long history of different changes
+SET A1 1
+INSERT ROW 1
+COPY A2 B2
+MOVE B2 C1
+DELETE COL A
+SHOW
+UNDO 2
+SHOW
+UNDO 2
+SHOW
+REDO 3
+SHOW
+REDO
+SHOW
+## txn-basic | 6.2 | one change for undo and redo
+SET A1 1
+BEGIN
+SET A2 2
+SET A3 =A2
+INSERT ROW 1
+COMMIT
+SHOW
+UNDO
+SHOW
+REDO
+SHOW
+FORMULA A4
+UNDO 2
+SHOW
+## txn-sees-own-changes | 6.2 | immediate effect
+BEGIN
+SET A1 5
+SET A2 =A1*2
+GET A2
+COMMIT
+GET A2
+## txn-rollback | 6.2 | sheet back
+SET A1 1
+SET B1 =A1
+BEGIN
+DELETE ROW 1
+SET C5 9
+ROLLBACK
+SHOW
+FORMULA B1
+UNDO
+SHOW
+## rollback-restores-redo | 6.2 6.1 | redo from before BEGIN survives
+SET A1 1
+SET A1 2
+UNDO
+BEGIN
+SET A1 50
+SET B1 60
+ROLLBACK
+REDO
+SHOW
+UNDO 2
+SHOW
+## empty-commit-keeps-redo | 6.2 | a transaction without changes never happened
+SET A1 1
+SET A1 2
+UNDO
+BEGIN
+GET A1
+SET A1 =(
+INSERT COL Z 2
+COMMIT
+REDO
+GET A1
+UNDO 2
+UNDO
+## commit-drops-redo | 6.2 6.1 | a transaction with changes is a new change
+SET A1 1
+SET A1 2
+UNDO
+BEGIN
+SET B1 1
+COMMIT
+REDO
+UNDO
+GET A1
+REDO
+SHOW
+## no-op-txn-counts | 6.2 6.1 | a change without effect still makes the transaction count
+SET A1 1
+SET A1 2
+UNDO
+BEGIN
+CLEAR Z9
+COMMIT
+REDO
+UNDO
+UNDO
+SHOW
+UNDO
+## txn-errors | 6.2 | wrong place
+COMMIT
+ROLLBACK
+BEGIN
+BEGIN
+UNDO
+REDO
+SET A1 1
+UNDO
+COMMIT
+COMMIT
+GET A1
+UNDO
+SHOW
+## txn-malformed | 6.2 | arguments checked first
+BEGIN 1
+COMMIT x
+ROLLBACK 2
+BEGIN
+BEGIN now
+UNDO 0
+REDO x
+UNDO 1
+COMMIT it
+SET A1 1
+ROLLBACK
+SHOW
+COMMIT
+## txn-stays-open | 6.2 | errors don't end it
+BEGIN
+SET A1 1
+SET A2 =1+
+BEGIN
+FOO
+SET A3 3
+ROLLBACK
+SHOW
+UNDO
+## txn-open-at-end | 6.2 | nothing special
+SET A1 1
+BEGIN
+SET A1 2
+SHOW
+## txn-full-inside | 6.2 4.1 | ERR full inside keeps the rest
+SET A99 1
+BEGIN
+SET B1 =A99
+INSERT ROW 5
+DELETE ROW 5
+COMMIT
+SHOW
+FORMULA B1
+UNDO
+SHOW
+## txn-net-nothing | 6.2 | changes that cancel out still count
+SET A1 1
+BEGIN
+SET A1 2
+SET A1 1
+COMMIT
+UNDO
+GET A1
+UNDO
+GET A1
+## undo-counts-transactions | 6.1 6.2 | counts in units of transactions
+SET A1 1
+BEGIN
+SET A2 2
+SET A3 3
+SET A4 4
+COMMIT
+SET A5 5
+UNDO 2
+SHOW
+UNDO 2
+UNDO
+SHOW
+REDO 3
+SHOW
+## undo-cycle | 6.1 3.4 | values recomputed after undo
+SET A1 1
+SET B1 =A1
+SET A1 =B1
+SHOW
+UNDO
+SHOW
+REDO
+GET B1
+## rollback-move | 6.2 5.3 4.2 | several rewrites at once
+SET A1 1
+SET B1 =A1+$A$1
+SET C1 =SUM(A1:A3)
+BEGIN
+MOVE A1 E5
+DELETE ROW 5
+FORMULA B1
+INSERT COL A
+FORMULA C1
+FORMULA D1
+ROLLBACK
+FORMULA B1
+FORMULA C1
+SHOW
+## undo-after-rollback | 6.2 6.1 | history from before the transaction
+SET A1 1
+SET A1 2
+SET A1 3
+BEGIN
+SET A1 4
+ROLLBACK
+UNDO
+GET A1
+REDO
+GET A1
+REDO
+## redo-after-undo-redo | 6.1 | travel doesn't lose steps
+SET A1 1
+SET A1 2
+SET A1 3
+UNDO
+REDO
+UNDO 2
+GET A1
+REDO
+GET A1
+UNDO 2
+GET A1
+REDO 3
+GET A1
+## undo-isolated-copies | 6.1 5.2 4.2 | rewriting one copy must not disturb history or the other copy
+SET A1 1
+SET B1 =A1
+COPY B1 B2
+INSERT ROW 1
+FORMULA B2
+FORMULA B3
+UNDO
+FORMULA B1
+FORMULA B2
+UNDO
+SHOW
+REDO 2
+FORMULA B3
+## case-words | 6.2 1.2 | lower case words
+set a1 1
+begin
+clear a1
+rollback
+undo
+redo
+show
+## many-changes | 6.1 intro | long history
+@counter 1500
+UNDO 1500
+GET A1
+REDO 1499
+GET A1
+REDO
+GET A1
+## undo-argument-junk | 6.1 | extra and malformed counts for REDO
+SET A1 1
+UNDO
+REDO 1 1
+REDO 1x
+UNDO 1x
+REDO
+SHOW
+## txn-restructure | 6.1 6.2 4.2 5.2 5.3 3.4 | several structural changes in one step
+SET A1 2
+SET A2 =A1*2
+SET A3 =SUM(A$1:A2)
+BEGIN
+COPY A3 A4
+INSERT ROW 3
+MOVE A1:A2 C1
+SHOW
+FORMULA A5
+COMMIT
+DELETE COL B
+FORMULA A4
+UNDO 2
+SHOW
+FORMULA A3
+REDO 2
+SHOW
+FORMULA A5
+## rollback-inside-history | 6.1 6.2 4.2 5.1 | travel around a rolled back transaction
+SET B2 =$A$1+SUM(A1:A9)
+SET A1 3
+INSERT ROW 1
+UNDO
+BEGIN
+DELETE ROW 1
+FORMULA B1
+SET A1 9
+ROLLBACK
+FORMULA B2
+REDO
+FORMULA B3
+GET B3
+UNDO 3
+GET B2
+REDO
+FORMULA B2
