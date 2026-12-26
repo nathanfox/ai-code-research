@@ -1,7 +1,37 @@
 # Vague specs: the brief and what is graded
 
 - **Plan:** [keel/07-vague-specs.md](../../../keel/07-vague-specs.md)
-- **Status (2026-12-25):** the list is reviewed: **33 of 59 behaviors are graded** (the plan needs 12). 34 passed the fairness check, and Nathan left one out. The grader is built and checked, and step 1 is running since 2026-12-26
+- **Status (2026-12-26): stopped after step 1.** Haiku left no graded defect with the brief, so there is nothing for gates or reviews to catch ([results](#results-of-step-1))
+- **Graded:** 33 of 59 behaviors (the plan needs 12). 34 passed the fairness check, and Nathan left one out
+
+## Results of step 1
+
+Haiku 5.5, effort `high`, `tests` arm, 2026-12-26. Six sequences of five sessions, $4.01 at API prices.
+
+| | Brief | Full spec |
+|---|---|---|
+| Sequences | `5969`, `0153`, `2618` | `8128`, `1246`, `5788` |
+| Graded hidden cases passed, per sequence | 70, 70, 70 of 70 | 70, 70, 70 of 70 |
+| **Graded defects per sequence** | **0, 0, 0** | **0, 0, 0** |
+| The original 89 cases, for comparison | 70, 65, 69 | 89, 89, 89 |
+| Tests the agent wrote | 51, 46, 48 | 56, 67, 55 |
+| Mean cost per sequence | $0.49 | $0.85 |
+
+**Decision: stop.** "Go" needed a mean of at least 2 defects with the brief.
+
+- **The runs are valid.** All 30 sessions finished and passed their checks. None changed a read-only file, and no command reached files outside the agent's own workspace.
+- **The grader can fail these stores.** Removing one `sync` or `truncate` from the brief stores (7 variants) made 13 to 43 of the 70 cases fail.
+- **The brief did hide something.** The brief stores fail 19 to 24 of the original cases, all on points the brief leaves open: clocks that jump back, `touch` without a `ttl`, compacting inside a transaction, and exact byte limits. Those are choices and not defects, but someone who wanted the full spec's behavior wouldn't have got it.
+
+### A gap in the hidden cases
+
+**All three brief stores can lose saved changes if the program catches a disk error and opens the same disk again without a crash.** The hidden cases always crash first, so they don't cover this. Sequence `2618` pointed out the limitation in its final message, which is how it was found. [probe-reopen.ts](probe-reopen.ts) tests it.
+
+- **One cause per store.** `0153` and `2618` keep bytes from a failed `sync`, which can be damaged later and take the changes after them along. `5969` takes a file name it finds for durable when `syncNames` had failed.
+- **It isn't counted.** It was found after the runs and never went through the fairness check. Counting it would give a mean of 1 defect, still below 2.
+- **It says nothing about brief against full spec.** The full-spec stores and both reference solutions fail the probe too, but the full spec rules the case out ("only called again after a crash"), so they are correct. The brief doesn't rule it out.
+
+**Limits:** three sequences per variant, one task, one model. Crash safety is well documented, and gaps that need local knowledge, such as business rules, weren't tested. The task, the grader and the agents come from the same model family, and the gap above shows that blind spots can be shared.
 
 ## Graded
 
@@ -74,6 +104,7 @@ By Nathan, 2026-12-25:
 - `fairness.md`: the raters' instructions. `fairness/`: their answers with quotes and reasons, and [the full table](fairness/result.md)
 
 - `heldout/`: the 70 hidden cases for the graded behaviors, and a runner that accepts whatever the brief leaves open. `node build.ts` compiles them
+- `probe-reopen.ts`: the check described in [A gap in the hidden cases](#a-gap-in-the-hidden-cases). It isn't part of the grading
 - `plants.ts`: 42 bugs that the cases must catch, at least one per graded behavior, and 26 stores that make different choices where the brief is silent, which the cases must accept. `node build.ts --plants` checks both
 - [`../tasks/kvlog-brief`](../tasks/kvlog-brief/task.json) and [`../tasks/kvlog-full`](../tasks/kvlog-full/task.json): the two variants for the runner. They differ only in `SPEC.md` and `src/disk.ts`. The prompts are the same
 

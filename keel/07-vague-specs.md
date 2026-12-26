@@ -1,11 +1,22 @@
-# 07: Vague Specs (Stage 1, proposed)
+# 07: Vague Specs (Stage 1, stopped after step 1)
 
 - **Question:** when a spec leaves things out, do agents leave defects? If they do, what catches them: gates, a review, or being asked what's missing?
-- **Status (2026-12-25):** decisions made, the brief, the reduced tests and the grader built, step 1 running since 2026-12-26
+- **Status (2026-12-26):** stopped after step 1. Haiku left no graded defect with the short brief ([outcome](#outcome))
 - **Follows:** the [testing ladder](06-testing-ladder.md#outcome), which stopped because agents left no defects when the spec was complete
 - **Graded behaviors:** 33, reviewed ([list](../experiments/keel-ladder/vague-specs/README.md))
 
 ---
+
+## Outcome
+
+**Haiku 5.5 filled the gaps by itself.** Three sequences with the brief and three with the full spec all passed 70 of 70 hidden cases, for $4.01 in total. The rule below says stop, so step 2 wasn't built and the Opus check wasn't run.
+
+- **What it shows:** on this task, a one-paragraph brief didn't lead to defects in what the brief implies. It did lead to different choices where the brief is silent.
+- **What it doesn't show:** whether gates or a review catch missed requirements. There were none to catch.
+- **One gap turned up afterwards:** all three brief stores can lose saved changes if the program reopens the disk after an error without a crash. The hidden cases missed it, and one agent reported it unasked. Counting it wouldn't change the decision.
+- **For Keel:** this is the second experiment without headroom, after the [testing ladder](06-testing-ladder.md#outcome). Neither gives a reason to build extra gates for tasks like this one.
+
+Details: [results of step 1](../experiments/keel-ladder/vague-specs/README.md#results-of-step-1).
 
 ## The short version
 
