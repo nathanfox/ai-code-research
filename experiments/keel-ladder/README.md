@@ -2,6 +2,7 @@
 
 - **Question:** do gates beyond "tests pass" (coverage, mutation, properties, end-to-end) make agent code more correct, and do they pay for themselves?
 - **Plan:** [keel/06-testing-ladder.md](../../keel/06-testing-ladder.md)
+- **Follow-up:** [vague-specs/](vague-specs/README.md), the same `kvlog` task with a short brief instead of a full spec. Being prepared
 - **Status (2026-12-25):** **stopped before any Opus trial.** Haiku 5.5 finished both tasks, `sheet` and `kvlog`, without a real defect ([results](#results)), so extra gates would have nothing to improve. The `vcs` task and the coverage, mutation, property and end-to-end gates weren't built
 
 ## Results

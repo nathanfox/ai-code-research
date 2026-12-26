@@ -72,9 +72,13 @@ def prompt(task, arm, session):
 def inputs_hash(task):
     """Everything that defines a trial: a sequence must not change it halfway."""
     h = hashlib.sha256()
-    for base in (ROOT / "tasks" / task, ROOT / "check", ROOT / "templates", ROOT / "tools"):
+    shared = [workspace.part(task, name) for name in sorted(workspace.manifest(task).get("from", {}))]
+    for base in (ROOT / "tasks" / task, *shared, ROOT / "check", ROOT / "templates", ROOT / "tools"):
         for rel, p in sorted(workspace.walk(base)):
             h.update(f"{base.name}/{rel}\0".encode() + p.read_bytes())
+    for n in range(1, len(workspace.manifest(task)["sessions"]) + 1):
+        for rel, content in sorted(workspace.replaced_files(task, n).items()):
+            h.update(f"{n}/{rel}\0".encode() + content)
     return h.hexdigest()[:16]
 
 
@@ -178,8 +182,8 @@ def append(path, line):
 
 def passed_before(seq_dir, session):
     """Hidden cases that passed after some earlier session: {case id: last session it passed in}."""
-    cases = {c["id"]: c["session"] for c in json.loads((ROOT / "tasks" / json.loads(
-        (seq_dir / "sequence.json").read_text())["task"] / "heldout" / "cases.json").read_text())}
+    cases = {c["id"]: c["session"] for c in json.loads((workspace.part(json.loads(
+        (seq_dir / "sequence.json").read_text())["task"], "heldout") / "cases.json").read_text())}
     out = {}
     for n in range(1, session):
         failed = set(json.loads((seq_dir / f"s{n}" / "grade.json").read_text())["heldout"]["failed"])
@@ -237,8 +241,8 @@ def run_session(seq, seq_dir, session, runs, a):
 
 def start(a, results):
     now = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    # The arm stays out of the id: the agent can see the id in its path.
-    seq = {"id": f"{now}-{a.task}-{random.randrange(10000):04d}", "task": a.task, "arm": a.arm, "plan": a.plan,
+    # The arm and the task's variant stay out of the id: the agent can see the id in its path.
+    seq = {"id": f"{now}-{workspace.manifest(a.task).get('name', a.task)}-{random.randrange(10000):04d}", "task": a.task, "arm": a.arm, "plan": a.plan,
            "model": a.model, "effort": a.effort, "budget": a.budget, "inputs": inputs_hash(a.task),
            "source_rev": subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO, capture_output=True, text=True).stdout.strip(),
            "source_dirty": bool(subprocess.run(["git", "status", "--porcelain", "--", str(ROOT)], cwd=REPO,

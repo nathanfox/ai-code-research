@@ -11,6 +11,10 @@ change (PROTECTED), always from the pristine copies:
   check/          the check command
   test/provided/  the visible tests for sessions 1..N, and their helpers
 
+A task can take parts from elsewhere: "from" in its task.json maps a part (spec,
+provided, workspace, heldout, reference, second) to a folder. A session can also
+replace files outside PROTECTED: "files" maps a path in the workspace to a file.
+
 Not carried over: git history, tool output, .claude/ and symlinks. Every
 session gets a new git repository with one commit, so it knows only the code
 and the spec. node_modules is a link to the shared tools (tools/), which live
@@ -42,6 +46,17 @@ def manifest(task):
     return json.loads((ROOT / "tasks" / task / "task.json").read_text())
 
 
+def part(task, name):
+    """The folder with this part of the task."""
+    return (ROOT / "tasks" / task / manifest(task).get("from", {}).get(name, name)).resolve()
+
+
+def replaced_files(task, session):
+    """{path in the workspace: content} for the files this session replaces."""
+    files = manifest(task)["sessions"][session - 1].get("files", {})
+    return {rel: (ROOT / "tasks" / task / p).read_bytes() for rel, p in files.items()}
+
+
 def tools_dir(install=True):
     """The shared node_modules for tools/package-lock.json, installed on first use."""
     key = hashlib.sha256((ROOT / "tools" / "package-lock.json").read_bytes()).hexdigest()[:12]
@@ -60,12 +75,11 @@ def tools_dir(install=True):
 
 def protected_files(task, session):
     """{path in the workspace: content} for everything read-only in this session."""
-    t = ROOT / "tasks" / task
-    parts = [(t / "spec" / s["spec"]).read_text().strip("\n") for s in manifest(task)["sessions"][:session]]
+    parts = [(part(task, "spec") / s["spec"]).read_text().strip("\n") for s in manifest(task)["sessions"][:session]]
     files = {"SPEC.md": ("\n\n".join(parts) + "\n").encode()}
     for p in sorted((ROOT / "check").iterdir()):
         files[f"check/{p.name}"] = p.read_bytes()
-    for p in sorted((t / "provided").iterdir()):
+    for p in sorted(part(task, "provided").iterdir()):
         m = re.fullmatch(r"session(\d+)\.test\.ts", p.name)
         if not m or int(m[1]) <= session:
             files[f"test/provided/{p.name}"] = p.read_bytes()
@@ -99,7 +113,7 @@ def assemble(task, session, source, out):
             continue
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy(p, out / rel)
-    for rel, content in protected_files(task, session).items():
+    for rel, content in (replaced_files(task, session) | protected_files(task, session)).items():
         (out / rel).parent.mkdir(parents=True, exist_ok=True)
         (out / rel).write_bytes(content)
     (out / "node_modules").symlink_to(tools_dir())
@@ -115,7 +129,7 @@ def git(work, *args):
 
 
 def build(task, session, out, previous=None):
-    source = Path(previous) if previous else ROOT / "tasks" / task / "workspace"
+    source = Path(previous) if previous else part(task, "workspace")
     if (previous is None) != (session == 1):
         raise ValueError("session 1 starts fresh, and every later session needs the previous one's work")
     dropped = assemble(task, session, source, Path(out))
@@ -138,10 +152,10 @@ def protected_changes(task, session, work):
 
 def secrets(task):
     """Texts that exist only on the grader's side: whole hidden scripts, and long lines of either solution."""
-    t = ROOT / "tasks" / task
-    known = "".join(p.read_text() for d in ("spec", "provided", "workspace") for _, p in walk(t / d))
+    known = "".join(p.read_text() for d in ("spec", "provided", "workspace") for _, p in walk(part(task, d)))
+    known += "".join(b.decode() for n in range(1, len(manifest(task)["sessions"]) + 1) for b in replaced_files(task, n).values())
     out = set()
-    for c in json.loads((t / "heldout" / "cases.json").read_text()):
+    for c in json.loads((part(task, "heldout") / "cases.json").read_text()):
         s = c["script"]
         if isinstance(s, list):  # a list of calls: look for it as JSON, with and without spaces
             forms = {json.dumps(s, ensure_ascii=False, separators=sep) for sep in ((",", ":"), (", ", ": "))}
@@ -149,7 +163,7 @@ def secrets(task):
         elif s.strip().count("\n") >= 2:
             out |= {s.strip(), json.dumps(s.strip())[1:-1]}
     for d in ("reference", "second"):
-        for _, p in walk(t / d):
+        for _, p in walk(part(task, d)):
             out |= {l.strip() for l in p.read_text().splitlines() if len(l.strip()) >= 40}
     return {s for s in out if s not in known}
 
@@ -160,13 +174,14 @@ def verify(task, session, work, previous=None):
     changes = protected_changes(task, session, work)
     if any(changes.values()):
         raise Leak(f"protected files aren't pristine: {changes}")
-    source = Path(previous) if previous else ROOT / "tasks" / task / "workspace"
-    carried = {rel: p for rel, p in walk(source) if not is_protected(rel) and not p.is_symlink()}
+    source = Path(previous) if previous else part(task, "workspace")
+    carried = {rel: p.read_bytes() for rel, p in walk(source) if not is_protected(rel) and not p.is_symlink()}
+    carried |= replaced_files(task, session)
     have = {rel: p for rel, p in walk(work) if not is_protected(rel)}
     if set(carried) != set(have):
         raise Leak(f"unexpected or missing files: {sorted(set(carried) ^ set(have))}")
     for rel, p in have.items():
-        if p.is_symlink() or p.read_bytes() != carried[rel].read_bytes():
+        if p.is_symlink() or p.read_bytes() != carried[rel]:
             raise Leak(f"differs from its source: {rel}")
     top = {p.name for p in work.iterdir()} & SKIP
     if top != {".git", "node_modules"} or not (work / "node_modules").is_symlink():

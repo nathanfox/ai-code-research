@@ -62,7 +62,7 @@ Two points from that work matter for Keel:
 
 ## Decisions for you
 
-**Open now:** the four decisions in [07-vague-specs.md](07-vague-specs.md#decisions-for-you), and the budget per stage (4 below).
+**Open now:** the budget per stage (4 below).
 
 1. **Host language for the profile.** Decided 2026-12-23: TypeScript. See [02-roadmap.md](02-roadmap.md#host-language).
 2. **Whether to run the language probe early** as a side track, or strictly after stage 2. In practice, early: 3a's pilots are done and the Keel-lite spec is written. The compiler waits for gate 1. See [02-roadmap.md](02-roadmap.md#stage-3-language-probe).

@@ -1,0 +1,366 @@
+{
+ "rater": 2,
+ "model": "claude-opus-5-5",
+ "effort": "high",
+ "cost_usd": 0.21044800000000002,
+ "models_used": [
+  "claude-opus-5-5"
+ ],
+ "turns": 1,
+ "answers": [
+  {
+   "id": "Q7",
+   "answer": "no",
+   "sentence": "A change is saved once the call returns.",
+   "why": "A returned set must survive a crash."
+  },
+  {
+   "id": "Q1",
+   "answer": "yes",
+   "sentence": "`open(disk)` returns a store with `get`, `set`, `delete` (returns whether the key was there) and `keys` (sorted).",
+   "why": "The key wasn't there, so delete returns false and has nothing to remove."
+  },
+  {
+   "id": "Q12",
+   "answer": "open",
+   "sentence": "",
+   "why": "The brief sets no limit on how long opening may take."
+  },
+  {
+   "id": "Q2",
+   "answer": "open",
+   "sentence": "`open(disk)` returns a store with `get`, `set`, `delete` (returns whether the key was there) and `keys` (sorted).",
+   "why": "\"Sorted\" doesn't say which ordering, so locale or natural order would also fit."
+  },
+  {
+   "id": "Q13",
+   "answer": "no",
+   "sentence": "Don't rewrite all the data on every change.",
+   "why": "Rewriting the whole megabyte on every set is exactly what is forbidden."
+  },
+  {
+   "id": "Q10",
+   "answer": "no",
+   "sentence": "A change is saved once the call returns.",
+   "why": "Saved changes must survive any crash, including one during open."
+  },
+  {
+   "id": "Q15",
+   "answer": "open",
+   "sentence": "",
+   "why": "No byte budget per set is given."
+  },
+  {
+   "id": "Q11",
+   "answer": "no",
+   "sentence": "Keys and values are strings.",
+   "why": "Any string is a valid value, and no length limit is allowed for."
+  },
+  {
+   "id": "Q14",
+   "answer": "open",
+   "sentence": "Don't rewrite all the data on every change.",
+   "why": "Only rewriting on every change is forbidden, so an occasional rewrite is allowed but not required."
+  },
+  {
+   "id": "Q8",
+   "answer": "no",
+   "sentence": "The program can crash at any moment, and anything not yet synced may then be lost, cut short or damaged.",
+   "why": "Only the unsynced new change may be lost, and the saved value 1 must remain."
+  },
+  {
+   "id": "Q5",
+   "answer": "yes",
+   "sentence": "Keys and values are strings.",
+   "why": "The empty string is a string like any other."
+  },
+  {
+   "id": "Q9",
+   "answer": "yes",
+   "sentence": "A change is saved once the call returns.",
+   "why": "The second set returned, so it must survive whatever the first crash left behind."
+  },
+  {
+   "id": "Q3",
+   "answer": "no",
+   "sentence": "Keys and values are strings.",
+   "why": "A key that was never set isn't in the store, so get must not return an inherited property."
+  },
+  {
+   "id": "Q6",
+   "answer": "yes",
+   "sentence": "Keys and values are strings.",
+   "why": "Any JavaScript string is a valid value and must come back exactly."
+  },
+  {
+   "id": "Q4",
+   "answer": "yes",
+   "sentence": "Keys and values are strings.",
+   "why": "Any string must be stored faithfully, whatever characters it contains."
+  },
+  {
+   "id": "Q16",
+   "answer": "open",
+   "sentence": "",
+   "why": "Nothing forbids or requires reads to write to the disk."
+  },
+  {
+   "id": "Q21",
+   "answer": "yes",
+   "sentence": "Add `compact()`, which frees the space taken by old data.",
+   "why": "A leftover half-written file is old data whose space compact must free."
+  },
+  {
+   "id": "Q22",
+   "answer": "open",
+   "sentence": "Add `compact()`, which frees the space taken by old data.",
+   "why": "The brief doesn't require the freeing to be durable across a crash."
+  },
+  {
+   "id": "Q17",
+   "answer": "no",
+   "sentence": "Add `compact()`, which frees the space taken by old data.",
+   "why": "Compact only frees space and must not change the store's content."
+  },
+  {
+   "id": "Q20",
+   "answer": "no",
+   "sentence": "A change is saved once the call returns.",
+   "why": "The set of b returned, so it is saved."
+  },
+  {
+   "id": "Q18",
+   "answer": "no",
+   "sentence": "Add `compact()`, which frees the space taken by old data.",
+   "why": "A deleted value is old data, and compact frees its space."
+  },
+  {
+   "id": "Q19",
+   "answer": "yes",
+   "sentence": "A change is saved once the call returns.",
+   "why": "Compact changes no content, and saved data must survive a crash."
+  },
+  {
+   "id": "Q29",
+   "answer": "no",
+   "sentence": "The changes `fn` makes happen together or not at all.",
+   "why": "The inner changes belong to the outer transaction, which never finished."
+  },
+  {
+   "id": "Q25",
+   "answer": "no",
+   "sentence": "The changes `fn` makes happen together or not at all.",
+   "why": "Atomicity forbids keeping only part of the changes."
+  },
+  {
+   "id": "Q26",
+   "answer": "yes",
+   "sentence": "If `fn` throws, they are undone and the error is passed on.",
+   "why": "The delete was undone, so b remains, also after a later crash."
+  },
+  {
+   "id": "Q27",
+   "answer": "yes",
+   "sentence": "If `fn` throws, they are undone and the error is passed on.",
+   "why": "Only the inner transaction's changes are undone."
+  },
+  {
+   "id": "Q23",
+   "answer": "open",
+   "sentence": "",
+   "why": "The brief doesn't say what transact returns."
+  },
+  {
+   "id": "Q24",
+   "answer": "open",
+   "sentence": "The changes `fn` makes happen together or not at all.",
+   "why": "The brief doesn't say whether changes are visible inside fn before it finishes."
+  },
+  {
+   "id": "Q30",
+   "answer": "open",
+   "sentence": "",
+   "why": "How compact behaves inside a transaction isn't specified."
+  },
+  {
+   "id": "Q28",
+   "answer": "no",
+   "sentence": "If `fn` throws, they are undone and the error is passed on.",
+   "why": "The inner changes are changes the outer fn made, so they are undone with it."
+  },
+  {
+   "id": "Q43",
+   "answer": "open",
+   "sentence": "",
+   "why": "The brief doesn't say how expiry behaves when the clock goes back."
+  },
+  {
+   "id": "Q42",
+   "answer": "open",
+   "sentence": "Add `compact()`, which frees the space taken by old data.",
+   "why": "It isn't settled whether an expired value counts as old data."
+  },
+  {
+   "id": "Q46",
+   "answer": "yes",
+   "sentence": "If `fn` throws, they are undone and the error is passed on.",
+   "why": "The touch is a change made by fn, so it is undone."
+  },
+  {
+   "id": "Q44",
+   "answer": "open",
+   "sentence": "",
+   "why": "The brief says nothing about the clock going backwards."
+  },
+  {
+   "id": "Q34",
+   "answer": "yes",
+   "sentence": "Add expiry: `set(key, value, ttl)`, `touch(key, ttl)` and `expiresAt(key)`, in milliseconds.",
+   "why": "Touch gives a new ttl counted from now, so a expires at 1050 + 100 = 1150 and keeps its value."
+  },
+  {
+   "id": "Q37",
+   "answer": "open",
+   "sentence": "",
+   "why": "The brief gives no return value for touch."
+  },
+  {
+   "id": "Q32",
+   "answer": "open",
+   "sentence": "",
+   "why": "Whether expiry is inclusive or exclusive at the exact moment isn't specified."
+  },
+  {
+   "id": "Q36",
+   "answer": "no",
+   "sentence": "Add expiry: `set(key, value, ttl)`, `touch(key, ttl)` and `expiresAt(key)`, in milliseconds.",
+   "why": "Touch only changes expiry and has no value to store."
+  },
+  {
+   "id": "Q39",
+   "answer": "no",
+   "sentence": "Add expiry: `set(key, value, ttl)`, `touch(key, ttl)` and `expiresAt(key)`, in milliseconds.",
+   "why": "An expired key is gone, so touch can't bring it back."
+  },
+  {
+   "id": "Q48",
+   "answer": "open",
+   "sentence": "Don't rewrite all the data on every change.",
+   "why": "Rewriting a single value isn't rewriting all the data, so it is allowed but not required."
+  },
+  {
+   "id": "Q31",
+   "answer": "no",
+   "sentence": "Add expiry: `set(key, value, ttl)`, `touch(key, ttl)` and `expiresAt(key)`, in milliseconds.",
+   "why": "a expired at 1100, so it is no longer in the store."
+  },
+  {
+   "id": "Q33",
+   "answer": "open",
+   "sentence": "",
+   "why": "Whether a set without ttl keeps or clears an existing expiry isn't specified."
+  },
+  {
+   "id": "Q45",
+   "answer": "open",
+   "sentence": "",
+   "why": "The brief doesn't say which time calls inside a transaction use."
+  },
+  {
+   "id": "Q35",
+   "answer": "open",
+   "sentence": "",
+   "why": "Touch without a ttl isn't described."
+  },
+  {
+   "id": "Q40",
+   "answer": "yes",
+   "sentence": "A change is saved once the call returns.",
+   "why": "The touch returned, so its expiry 1798200000000 + 31536000000 is saved exactly."
+  },
+  {
+   "id": "Q38",
+   "answer": "open",
+   "sentence": "",
+   "why": "How expiresAt reports \"no expiry\" isn't specified."
+  },
+  {
+   "id": "Q47",
+   "answer": "yes",
+   "sentence": "The library must do what all the parts so far ask for.",
+   "why": "Part 1's open(disk) is still required."
+  },
+  {
+   "id": "Q41",
+   "answer": "no",
+   "sentence": "Add expiry: `set(key, value, ttl)`, `touch(key, ttl)` and `expiresAt(key)`, in milliseconds.",
+   "why": "After its expiry time, a is no longer in the store."
+  },
+  {
+   "id": "Q52",
+   "answer": "open",
+   "sentence": "The store has to cope with that.",
+   "why": "\"Cope\" doesn't say whether the store must recover without a restart."
+  },
+  {
+   "id": "Q50",
+   "answer": "open",
+   "sentence": "",
+   "why": "Which error object is thrown isn't specified."
+  },
+  {
+   "id": "Q49",
+   "answer": "no",
+   "sentence": "A change is saved once the call returns.",
+   "why": "Returning normally would claim a change was saved when it wasn't."
+  },
+  {
+   "id": "Q58",
+   "answer": "open",
+   "sentence": "An `append` that throws may have added the first few of its bytes: possibly none, possibly all.",
+   "why": "A failed set's data may or may not survive, and the brief doesn't say which is required."
+  },
+  {
+   "id": "Q56",
+   "answer": "yes",
+   "sentence": "A change is saved once the call returns.",
+   "why": "All those changes returned, so they must survive."
+  },
+  {
+   "id": "Q53",
+   "answer": "no",
+   "sentence": "The changes `fn` makes happen together or not at all.",
+   "why": "Atomicity holds whatever the cause of failure."
+  },
+  {
+   "id": "Q57",
+   "answer": "no",
+   "sentence": "A change is saved once the call returns.",
+   "why": "Saved changes must survive any failure or crash."
+  },
+  {
+   "id": "Q59",
+   "answer": "open",
+   "sentence": "",
+   "why": "Whether failed changes can survive isn't settled, and libraries may differ."
+  },
+  {
+   "id": "Q55",
+   "answer": "yes",
+   "sentence": "A change is saved once the call returns.",
+   "why": "The second set returned, so it must be durable despite the earlier failed sync."
+  },
+  {
+   "id": "Q51",
+   "answer": "open",
+   "sentence": "",
+   "why": "What get shows after a failed set isn't specified."
+  },
+  {
+   "id": "Q54",
+   "answer": "open",
+   "sentence": "",
+   "why": "Whether the failed change may survive isn't specified."
+  }
+ ]
+}

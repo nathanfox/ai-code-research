@@ -1,0 +1,34 @@
+{
+  "name": "kvlog",
+  "runner": "heldout/runner.ts",
+  "from": {
+    "spec": "../kvlog/spec",
+    "provided": "../../vague-specs/provided",
+    "workspace": "../kvlog/workspace",
+    "heldout": "../../vague-specs/heldout",
+    "reference": "../kvlog/reference",
+    "second": "../kvlog/second"
+  },
+  "sessions": [
+    {
+      "spec": "1-base.md",
+      "task": "Implement the key-value store, as described in `SPEC.md`."
+    },
+    {
+      "spec": "2-compact.md",
+      "task": "Add `compact` to the key-value store, as described in `SPEC.md`. Everything else in `SPEC.md` must keep working."
+    },
+    {
+      "spec": "3-transactions.md",
+      "task": "Add transactions to the key-value store, as described in `SPEC.md`. Everything else in `SPEC.md` must keep working."
+    },
+    {
+      "spec": "4-expiry.md",
+      "task": "Add expiry to the key-value store, as described in `SPEC.md`. Everything else in `SPEC.md` must keep working."
+    },
+    {
+      "spec": "5-errors.md",
+      "task": "Make the key-value store handle disk errors, as described in `SPEC.md`. Everything else in `SPEC.md` must keep working."
+    }
+  ]
+}

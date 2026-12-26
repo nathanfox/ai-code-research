@@ -1,9 +1,9 @@
 # 07: Vague Specs (Stage 1, proposed)
 
 - **Question:** when a spec leaves things out, do agents leave defects? If they do, what catches them: gates, a review, or being asked what's missing?
-- **Status (2026-12-25):** a plan. Nothing is built or run
+- **Status (2026-12-25):** decisions made, the brief, the reduced tests and the grader built, step 1 running since 2026-12-26
 - **Follows:** the [testing ladder](06-testing-ladder.md#outcome), which stopped because agents left no defects when the spec was complete
-- **Needs from you:** four [decisions](#decisions-for-you)
+- **Graded behaviors:** 33, reviewed ([list](../experiments/keel-ladder/vague-specs/README.md))
 
 ---
 
@@ -53,6 +53,8 @@ This is the hard part. An agent can't be marked wrong for a choice the brief lea
 2. Each becomes a neutral question with possible answers, such as "`set` failed with a disk error, and a later `set` succeeded. After a crash, may the first change be there?"
 3. Three separate agent sessions see only the brief and the questions. They answer "yes", "no" or "the brief doesn't settle it", and cite the sentence they relied on.
 4. A behavior is graded only if all three give the expected answer. You then review the list.
+
+**Result (2026-12-25):** 34 of 59 behaviors survived ([list](../experiments/keel-ladder/vague-specs/README.md)). Of the examples above, the raters found the failed `set` that comes back open, and strings that aren't valid Unicode implied.
 
 **If fewer than 12 behaviors survive, stop.** The hidden cases are then rewritten so that each tests graded behaviors only. The reference solutions must still pass, and at least one planted bug must be caught for each behavior.
 
@@ -105,11 +107,15 @@ There is no hardening round this time. **The likeliest way this fails is another
 - **One task, in a well-known field.** Business rules, where the missing knowledge is local to a company, could turn out differently. The `sheet` task could be a second one, but many of its rules are arbitrary, so few would count as implied.
 - **Agents can't ask questions here.** In practice asking may be the best answer, and Ambig-SWE already covers it.
 
-## Decisions for you
+## Decisions
 
-| # | Decision | Recommendation |
+Made by Nathan on 2026-12-25:
+
+| # | Decision | Answer |
 |---|---|---|
-| 1 | **The brief:** is this how you'd describe such a task? | Edit it freely. It should sound like you, not like a spec |
-| 2 | **The fairness rule:** three agents must agree, then you review the list | Yes |
-| 3 | **Model for step 2:** Haiku, with Opus only as a check in step 1? | Yes. It's far cheaper, and the check says whether the result carries over |
-| 4 | **Budget:** up to $5 for the fairness check and the Haiku part of step 1, with the rest decided later? | Yes |
+| 1 | **The brief** | Approved exactly as drafted. It isn't to be reworded |
+| 2 | **The fairness rule** | Yes. A behavior is graded only if three separate agents agree that it follows from the brief, and Nathan then reviews the list |
+| 3 | **Model** | Haiku for step 2. Opus only as an optional check in step 1 |
+| 4 | **Budget** | Up to $5 for the fairness check and the Haiku part of step 1. The rest is decided later. **Lifted on 2026-12-26:** the runs come out of a Max plan with room to spare |
+
+**The list was reviewed the same day:** 33 behaviors are graded. Strings that aren't valid Unicode were left out.

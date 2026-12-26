@@ -91,9 +91,9 @@ def run_case(case, scratch, tree, task):
 def heldout(task, session, scratch, tree):
     settings = workspace.manifest(task)
     if "runner" in settings:
-        shutil.copy(ROOT / "tasks" / task / settings["runner"], scratch / "runner.ts")
+        shutil.copy(workspace.part(task, "heldout") / Path(settings["runner"]).name, scratch / "runner.ts")
         (scratch / "package.json").write_text('{"type": "module"}')
-    cases = [c for c in json.loads((ROOT / "tasks" / task / "heldout" / "cases.json").read_text())
+    cases = [c for c in json.loads((workspace.part(task, "heldout") / "cases.json").read_text())
              if c["session"] <= session]
     with ThreadPoolExecutor(max_workers=6) as pool:
         results = list(pool.map(lambda c: run_case(c, scratch, tree, settings), cases))

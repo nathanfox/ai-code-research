@@ -26,7 +26,7 @@ for task in sys.argv[1:] or sorted(p.name for p in (ROOT / "tasks").iterdir()):
             workspace.build(task, n, work, previous)
             workspace.verify(task, n, work, previous)
             stub = grade.grade(task, n, work) if n == 1 else None
-            for p in (ROOT / "tasks" / task / "reference").iterdir():
+            for p in workspace.part(task, "reference").iterdir():
                 shutil.copy(p, work / "src")
             g = grade.grade(task, n, work)
             ok = g["check"]["pass"] and not g["heldout"]["failed"] and not (stub and stub["check"]["pass"])

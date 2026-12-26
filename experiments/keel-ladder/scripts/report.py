@@ -8,7 +8,11 @@
 """
 import argparse
 import json
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import workspace  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -17,7 +21,7 @@ def table(results):
     for line in (results / "results.jsonl").read_text().splitlines():
         r = json.loads(line)
         if r["session"] == 1:
-            print(f"\n{r['sequence']}  {r['arm']}  {r['model']}  plan {r['plan']}")
+            print(f"\n{r['sequence']}  {r['task']}  {r['arm']}  {r['model']}  plan {r['plan']}")
         flags = [name for name, on in (("capped", r["capped"]), ("check failed", not r["check_pass"]),
                                        ("protected files changed", any(r["protected_changed"].values()))) if on]
         by = " ".join(f"{p}/{t}" for p, t in r["heldout_by_session"].values())
@@ -29,7 +33,7 @@ def table(results):
 def failures(results, sequence):
     seq_dir = results / "runs" / sequence
     task = json.loads((seq_dir / "sequence.json").read_text())["task"]
-    cases = {c["id"]: c for c in json.loads((ROOT / "tasks" / task / "heldout" / "cases.json").read_text())}
+    cases = {c["id"]: c for c in json.loads((workspace.part(task, "heldout") / "cases.json").read_text())}
     seen = {}
     for d in sorted(p for p in seq_dir.glob("s[0-9]*") if (p / "grade.json").exists()):
         for f in json.loads((d / "grade.json").read_text())["heldout"]["failures"]:
