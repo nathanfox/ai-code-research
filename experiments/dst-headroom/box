@@ -1,0 +1,13 @@
+#!/bin/bash
+# box fetch|off|off-tar [script, or for off-tar an archive for /work, on stdin]: run a script in a throwaway container.
+# fetch = network on (private ranges blocked in the VM by setup.sh); off = no network.
+set -euo pipefail
+cmd="bash -s"
+case "$1" in fetch) net=fetch;; off) net=none;; off-tar) net=none; cmd="tar --no-same-owner -xf -";; *) echo "usage: box fetch|off" >&2; exit 2;; esac
+# DST_DOCKER, DST_VOLUME, BOX_CPUS and BOX_MEMORY let the Azure VM use the same rules (azure/vm-session.sh).
+exec ${DST_DOCKER:-docker --context colima-dst} run --rm -i --network "$net" \
+  --user 1000:1000 --cap-drop ALL --security-opt no-new-privileges \
+  --cpus "${BOX_CPUS:-4}" --memory "${BOX_MEMORY:-7g}" --pids-limit 1024 \
+  -v "${DST_VOLUME:-dstwork}:/work" -w /work -e HOME=/work/home \
+  -e DOTNET_CLI_TELEMETRY_OPTOUT=1 -e DOTNET_NOLOGO=1 -e MSBUILDDISABLENODEREUSE=1 \
+  "${IMG:-dst-sdk}" $cmd

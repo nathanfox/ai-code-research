@@ -1,0 +1,17 @@
+# Incomplete: only UnionWith copies the other set first. The other ten methods can still deadlock.
+--- a/Acolyte.NET/Libraries/Acolyte.CSharp/Collections/Concurrent/ConcurrentHashSet.cs
++++ b/Acolyte.NET/Libraries/Acolyte.CSharp/Collections/Concurrent/ConcurrentHashSet.cs
+@@ -357,9 +357,10 @@
+     /// </exception>
+     public void UnionWith(IEnumerable<T> other)
+     {
+-        lock (_lock)
+-        {
+-            _set.UnionWith(other);
++        IEnumerable<T> items = other is ConcurrentHashSet<T> set ? set.ToArray() : other;
++        lock (_lock)
++        {
++            _set.UnionWith(items);
+         }
+     }
+ 

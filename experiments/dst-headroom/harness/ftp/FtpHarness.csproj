@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Coyote" Version="1.8.0" />
+    <ProjectReference Include="/work/ext/$(Variant)/src/Libraries/Microsoft.Extensions.TimeProvider.Testing/Microsoft.Extensions.TimeProvider.Testing.csproj" />
+  </ItemGroup>
+</Project>

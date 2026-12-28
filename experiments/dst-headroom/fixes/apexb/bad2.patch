@@ -1,0 +1,17 @@
+# Incomplete: checks once more for a disposal right before queuing the command.
+--- a/src/Apex.SqlClient/Internal/BoundedOrderedCommandScheduler.cs
++++ b/src/Apex.SqlClient/Internal/BoundedOrderedCommandScheduler.cs
+@@ -996,6 +996,13 @@
+                 _queuedCancellation = _cancellationToken.UnsafeRegister(s_cancelQueued, this);
+             }
+ 
++            if (Volatile.Read(ref _scheduler!._disposed) != 0)
++            {
++                Fail(generation, new ObjectDisposedException(nameof(BoundedOrderedCommandScheduler)));
++                ReleaseUnqueuedPumpOwnership();
++                return;
++            }
++
+             ValueTask write;
+             try
+             {

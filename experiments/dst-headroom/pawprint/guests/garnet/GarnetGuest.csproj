@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Garnet.test</AssemblyName><SignAssembly>true</SignAssembly><AssemblyOriginatorKeyFile>/work/garnet/$(Variant)/Garnet.snk</AssemblyOriginatorKeyFile></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="/work/h/garnet/Tests.cs;../shared/Shim.cs" />
+    <ProjectReference Include="/work/garnet/$(Variant)/libs/server/Garnet.server.csproj" />
+  </ItemGroup>
+</Project>

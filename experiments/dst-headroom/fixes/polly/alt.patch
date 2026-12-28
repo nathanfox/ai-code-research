@@ -1,0 +1,106 @@
+# Correct, unlike upstream: every breaker changes state under the control's lock, so all see the same order.
+# Upstream instead reapplies the last command until nothing has changed.
+--- a/src/Polly.Core/CircuitBreaker/CircuitBreakerManualControl.cs
++++ b/src/Polly.Core/CircuitBreaker/CircuitBreakerManualControl.cs
+@@ -30,20 +30,20 @@
+ 
+     internal IDisposable Initialize(Func<ResilienceContext, Task> onIsolate, Func<ResilienceContext, Task> onReset)
+     {
+-        bool isolated;
++        Task task = Task.CompletedTask;
+         lock (_lock)
+         {
+             _onIsolate.Add(onIsolate);
+             _onReset.Add(onReset);
+-            isolated = _isolated;
++
++            // if the control indicates that circuit breaker should be isolated, we isolate it right away
++            if (_isolated)
++            {
++                task = onIsolate(ResilienceContextPool.Shared.Get().Initialize<VoidResult>(isSynchronous: true));
++            }
+         }
+ 
+-        // if the control indicates that circuit breaker should be isolated, we isolate it right away
+-        if (isolated)
+-        {
+-            var context = ResilienceContextPool.Shared.Get().Initialize<VoidResult>(isSynchronous: true);
+-            onIsolate(context).GetAwaiter().GetResult();
+-        }
++        task.GetAwaiter().GetResult();
+ 
+         return new RegistrationDisposable(this, onIsolate, onReset);
+     }
+@@ -65,26 +65,7 @@
+     /// <exception cref="ObjectDisposedException">Thrown when calling this method after this object is disposed.</exception>
+     public async Task IsolateAsync(CancellationToken cancellationToken = default)
+     {
+-        Func<ResilienceContext, Task>[] callbacks;
+-        lock (_lock)
+-        {
+-            callbacks = [.. _onIsolate];
+-            _isolated = true;
+-        }
+-
+-        var context = ResilienceContextPool.Shared.Get(cancellationToken).Initialize<VoidResult>(isSynchronous: false);
+-
+-        try
+-        {
+-            foreach (var action in callbacks)
+-            {
+-                await action(context).ConfigureAwait(context.ContinueOnCapturedContext);
+-            }
+-        }
+-        finally
+-        {
+-            ResilienceContextPool.Shared.Return(context);
+-        }
++        await ApplyAsync(isolated: true, cancellationToken).ConfigureAwait(false);
+     }
+ 
+     /// <summary>
+@@ -95,25 +76,33 @@
+     /// <exception cref="ObjectDisposedException">Thrown when calling this method after this object is disposed.</exception>
+     public async Task CloseAsync(CancellationToken cancellationToken = default)
+     {
+-        Func<ResilienceContext, Task>[] callbacks;
+-        lock (_lock)
+-        {
+-            callbacks = [.. _onReset];
+-            _isolated = false;
+-        }
++        await ApplyAsync(isolated: false, cancellationToken).ConfigureAwait(false);
++    }
+ 
+-        var context = ResilienceContextPool.Shared.Get(cancellationToken).Initialize<VoidResult>(isSynchronous: false);
+-
++    // A callback changes its breaker's state before it returns its task, which only covers the events that follow.
++    // Starting all of them under the lock therefore gives every breaker the commands in the same order.
++    private async Task ApplyAsync(bool isolated, CancellationToken cancellationToken)
++    {
++        var started = new List<(Task Task, ResilienceContext Context)>();
+         try
+         {
+-            foreach (var action in callbacks)
++            lock (_lock)
+             {
+-                await action(context).ConfigureAwait(context.ContinueOnCapturedContext);
++                _isolated = isolated;
++                foreach (var action in isolated ? _onIsolate : _onReset)
++                {
++                    var context = ResilienceContextPool.Shared.Get(cancellationToken).Initialize<VoidResult>(isSynchronous: false);
++                    started.Add((action(context), context));
++                }
+             }
+         }
+         finally
+         {
+-            ResilienceContextPool.Shared.Return(context);
++            foreach (var (task, context) in started)
++            {
++                await task.ConfigureAwait(false);
++                ResilienceContextPool.Shared.Return(context);
++            }
+         }
+     }
+ 

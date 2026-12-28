@@ -1,0 +1,224 @@
+Fairness check again for Wolverine #6524 and RabbitMQ, 2026-12-27, Azure Standard_D8as_v6, after both tests were changed. Replaces their rows in fair-check.txt.
+exit: 0 = complete, no bug; 2 = bug. old/fix = upstream before and after, alt/alt2 = other correct fixes, bad1/bad2 = incomplete fixes (see fixes/).
+
+=== 1. Coyote as it is: check9.sh with ONLY="rabbit wolv"
+RabbitHarness-old-net10.0 StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;Elapsed 0.1040297 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-old-net10.0 StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;Elapsed 0.101968 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-old-net10.0 StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;Elapsed 0.1062086 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-old-net10.0 StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 10  10 fair, 0 unfair, 10 unique.;Elapsed 0.1230207 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-old-net10.0 StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;Elapsed 0.1034631 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-fix-net10.0 StopTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9907 unique.;Elapsed 18.7134895 sec.; BUG:   },
+RabbitHarness-fix-net10.0 StopTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9928 unique.;Elapsed 18.3189123 sec.; BUG:   },
+RabbitHarness-fix-net10.0 StopTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9914 unique.;Elapsed 18.109248 sec.; BUG:   },
+RabbitHarness-fix-net10.0 StopTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9954 unique.;Elapsed 17.8300465 sec.; BUG:   },
+RabbitHarness-fix-net10.0 StopTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9926 unique.;Elapsed 17.6377589 sec.; BUG:   },
+RabbitHarness-alt-net10.0 StopTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 7240 unique.;Elapsed 19.4977235 sec.; BUG:   },
+RabbitHarness-alt-net10.0 StopTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 7330 unique.;Elapsed 19.5336799 sec.; BUG:   },
+RabbitHarness-alt-net10.0 StopTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 7350 unique.;Elapsed 19.6220993 sec.; BUG:   },
+RabbitHarness-alt-net10.0 StopTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 7327 unique.;Elapsed 19.4680948 sec.; BUG:   },
+RabbitHarness-alt-net10.0 StopTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 7302 unique.;Elapsed 19.6399977 sec.; BUG:   },
+RabbitHarness-alt2-net10.0 StopTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 11832 unique.;Elapsed 17.8053381 sec.; BUG:   },
+RabbitHarness-alt2-net10.0 StopTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 11866 unique.;Elapsed 17.6696047 sec.; BUG:   },
+RabbitHarness-alt2-net10.0 StopTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 11872 unique.;Elapsed 17.8489174 sec.; BUG:   },
+RabbitHarness-alt2-net10.0 StopTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 11858 unique.;Elapsed 17.8005618 sec.; BUG:   },
+RabbitHarness-alt2-net10.0 StopTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 11870 unique.;Elapsed 17.7636281 sec.; BUG:   },
+RabbitHarness-bad1-net10.0 StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;Elapsed 0.0987645 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-bad1-net10.0 StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;Elapsed 0.1074854 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-bad1-net10.0 StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;Elapsed 0.1076078 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-bad1-net10.0 StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 25  25 fair, 0 unfair, 25 unique.;Elapsed 0.1335129 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-bad1-net10.0 StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 10  10 fair, 0 unfair, 10 unique.;Elapsed 0.1145538 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-bad2-net10.0 StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;Elapsed 0.100277 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-bad2-net10.0 StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;Elapsed 0.1002579 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-bad2-net10.0 StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 9  9 fair, 0 unfair, 9 unique.;Elapsed 0.1147111 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-bad2-net10.0 StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 9  9 fair, 0 unfair, 9 unique.;Elapsed 0.1135922 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-bad2-net10.0 StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 8  8 fair, 0 unfair, 8 unique.;Elapsed 0.1120443 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+WolverineHarness-old-net10.0 FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19036 unique.;Elapsed 23.8308925 sec.; BUG:   },
+WolverineHarness-old-net10.0 ReadWhileConventionsAdd seed=1 exit=2 |BugFound.;Explored 275  275 fair, 0 unfair, 140 unique.;Elapsed 0.3596721 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+WolverineHarness-old-net10.0 FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19016 unique.;Elapsed 23.8704794 sec.; BUG:   },
+WolverineHarness-old-net10.0 ReadWhileConventionsAdd seed=1000003 exit=2 |BugFound.;Explored 187  187 fair, 0 unfair, 119 unique.;Elapsed 0.2794105 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+WolverineHarness-old-net10.0 FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19066 unique.;Elapsed 23.7233732 sec.; BUG:   },
+WolverineHarness-old-net10.0 ReadWhileConventionsAdd seed=2000003 exit=2 |BugFound.;Explored 344  344 fair, 0 unfair, 180 unique.;Elapsed 0.4374576 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+WolverineHarness-old-net10.0 FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19067 unique.;Elapsed 23.7197771 sec.; BUG:   },
+WolverineHarness-old-net10.0 ReadWhileConventionsAdd seed=3000017 exit=2 |BugFound.;Explored 48  48 fair, 0 unfair, 36 unique.;Elapsed 0.1475159 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+WolverineHarness-old-net10.0 FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19030 unique.;Elapsed 23.6720885 sec.; BUG:   },
+WolverineHarness-old-net10.0 ReadWhileConventionsAdd seed=4000037 exit=2 |BugFound.;Explored 524  524 fair, 0 unfair, 235 unique.;Elapsed 0.6029003 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+WolverineHarness-fix-net10.0 FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19036 unique.;Elapsed 24.538517 sec.; BUG:   },
+WolverineHarness-fix-net10.0 ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4290 unique.;Elapsed 13.466938 sec.; BUG:   },
+WolverineHarness-fix-net10.0 FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19038 unique.;Elapsed 24.3277682 sec.; BUG:   },
+WolverineHarness-fix-net10.0 ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4428 unique.;Elapsed 13.2604025 sec.; BUG:   },
+WolverineHarness-fix-net10.0 FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19044 unique.;Elapsed 24.1056676 sec.; BUG:   },
+WolverineHarness-fix-net10.0 ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4382 unique.;Elapsed 13.3233248 sec.; BUG:   },
+WolverineHarness-fix-net10.0 FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19081 unique.;Elapsed 24.4644105 sec.; BUG:   },
+WolverineHarness-fix-net10.0 ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4368 unique.;Elapsed 13.2783761 sec.; BUG:   },
+WolverineHarness-fix-net10.0 FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19040 unique.;Elapsed 24.3103011 sec.; BUG:   },
+WolverineHarness-fix-net10.0 ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4377 unique.;Elapsed 12.9984115 sec.; BUG:   },
+WolverineHarness-alt-net10.0 FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19015 unique.;Elapsed 23.7462348 sec.; BUG:   },
+WolverineHarness-alt-net10.0 ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2900 unique.;Elapsed 13.0800288 sec.; BUG:   },
+WolverineHarness-alt-net10.0 FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19003 unique.;Elapsed 23.6836067 sec.; BUG:   },
+WolverineHarness-alt-net10.0 ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2881 unique.;Elapsed 12.8603911 sec.; BUG:   },
+WolverineHarness-alt-net10.0 FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19023 unique.;Elapsed 23.9438716 sec.; BUG:   },
+WolverineHarness-alt-net10.0 ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2872 unique.;Elapsed 12.9972673 sec.; BUG:   },
+WolverineHarness-alt-net10.0 FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19033 unique.;Elapsed 23.5455526 sec.; BUG:   },
+WolverineHarness-alt-net10.0 ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2935 unique.;Elapsed 13.025202 sec.; BUG:   },
+WolverineHarness-alt-net10.0 FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19030 unique.;Elapsed 23.8538194 sec.; BUG:   },
+WolverineHarness-alt-net10.0 ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2872 unique.;Elapsed 12.8627844 sec.; BUG:   },
+WolverineHarness-alt2-net10.0 FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19064 unique.;Elapsed 24.8331249 sec.; BUG:   },
+WolverineHarness-alt2-net10.0 ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 5820 unique.;Elapsed 13.5250701 sec.; BUG:   },
+WolverineHarness-alt2-net10.0 FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19016 unique.;Elapsed 24.7842671 sec.; BUG:   },
+WolverineHarness-alt2-net10.0 ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 5952 unique.;Elapsed 13.5466221 sec.; BUG:   },
+WolverineHarness-alt2-net10.0 FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19095 unique.;Elapsed 25.0196522 sec.; BUG:   },
+WolverineHarness-alt2-net10.0 ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 5873 unique.;Elapsed 13.4735887 sec.; BUG:   },
+WolverineHarness-alt2-net10.0 FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19095 unique.;Elapsed 24.5973721 sec.; BUG:   },
+WolverineHarness-alt2-net10.0 ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 5879 unique.;Elapsed 13.6200832 sec.; BUG:   },
+WolverineHarness-alt2-net10.0 FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19072 unique.;Elapsed 25.0995257 sec.; BUG:   },
+WolverineHarness-alt2-net10.0 ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 5908 unique.;Elapsed 13.5242853 sec.; BUG:   },
+WolverineHarness-bad1-net10.0 FirstRoutesThroughConventions seed=1 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;Elapsed 0.0914979 sec.; BUG:       "expected one subscription for SecondMessage, found 0"
+WolverineHarness-bad1-net10.0 ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2912 unique.;Elapsed 13.021439 sec.; BUG:   },
+WolverineHarness-bad1-net10.0 FirstRoutesThroughConventions seed=1000003 exit=2 |BugFound.;Explored 23  23 fair, 0 unfair, 23 unique.;Elapsed 0.1481487 sec.; BUG:       "expected one subscription for SecondMessage, found 0"
+WolverineHarness-bad1-net10.0 ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2905 unique.;Elapsed 12.8982401 sec.; BUG:   },
+WolverineHarness-bad1-net10.0 FirstRoutesThroughConventions seed=2000003 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;Elapsed 0.1046575 sec.; BUG:       "expected one subscription for SecondMessage, found 0"
+WolverineHarness-bad1-net10.0 ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2873 unique.;Elapsed 12.9800787 sec.; BUG:   },
+WolverineHarness-bad1-net10.0 FirstRoutesThroughConventions seed=3000017 exit=2 |BugFound.;Explored 90  90 fair, 0 unfair, 90 unique.;Elapsed 0.2839474 sec.; BUG:       "expected one subscription for SecondMessage, found 0"
+WolverineHarness-bad1-net10.0 ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2955 unique.;Elapsed 12.8490357 sec.; BUG:   },
+WolverineHarness-bad1-net10.0 FirstRoutesThroughConventions seed=4000037 exit=2 |BugFound.;Explored 516  516 fair, 0 unfair, 516 unique.;Elapsed 1.2248101 sec.; BUG:       "expected one subscription for SecondMessage, found 0"
+WolverineHarness-bad1-net10.0 ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2925 unique.;Elapsed 13.137934 sec.; BUG:   },
+WolverineHarness-bad2-net10.0 FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19016 unique.;Elapsed 24.1679132 sec.; BUG:   },
+WolverineHarness-bad2-net10.0 ReadWhileConventionsAdd seed=1 exit=2 |BugFound.;Explored 319  319 fair, 0 unfair, 159 unique.;Elapsed 0.4035449 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+WolverineHarness-bad2-net10.0 FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19022 unique.;Elapsed 24.2992711 sec.; BUG:   },
+WolverineHarness-bad2-net10.0 ReadWhileConventionsAdd seed=1000003 exit=2 |BugFound.;Explored 187  187 fair, 0 unfair, 116 unique.;Elapsed 0.2820441 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+WolverineHarness-bad2-net10.0 FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19064 unique.;Elapsed 24.5388554 sec.; BUG:   },
+WolverineHarness-bad2-net10.0 ReadWhileConventionsAdd seed=2000003 exit=2 |BugFound.;Explored 103  103 fair, 0 unfair, 64 unique.;Elapsed 0.2024631 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+WolverineHarness-bad2-net10.0 FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19077 unique.;Elapsed 24.0184334 sec.; BUG:   },
+WolverineHarness-bad2-net10.0 ReadWhileConventionsAdd seed=3000017 exit=2 |BugFound.;Explored 48  48 fair, 0 unfair, 38 unique.;Elapsed 0.1495076 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+WolverineHarness-bad2-net10.0 FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19061 unique.;Elapsed 24.2010478 sec.; BUG:   },
+WolverineHarness-bad2-net10.0 ReadWhileConventionsAdd seed=4000037 exit=2 |BugFound.;Explored 1663  1663 fair, 0 unfair, 527 unique.;Elapsed 1.7599707 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+
+=== 2. With added pauses: pauses.sh with ONLY="rabbit wolv"
+rabbit old: 207 pauses added to DeadLetterQueueListener
+rabbit fix: 248 pauses added to DeadLetterQueueListener
+rabbit alt: 218 pauses added to DeadLetterQueueListener
+rabbit alt2: 209 pauses added to DeadLetterQueueListener
+rabbit bad1: 209 pauses added to DeadLetterQueueListener
+rabbit bad2: 209 pauses added to DeadLetterQueueListener
+wolv old: 788 pauses added to Endpoint, MessageRoutingConvention
+wolv fix: 767 pauses added to Endpoint, MessageRoutingConvention
+wolv alt: 783 pauses added to Endpoint, MessageRoutingConvention
+wolv alt2: 824 pauses added to Endpoint, MessageRoutingConvention
+wolv bad1: 810 pauses added to Endpoint, MessageRoutingConvention
+wolv bad2: 794 pauses added to Endpoint, MessageRoutingConvention
+Paused-rabbit-old StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;Elapsed 0.1729 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-old StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;Elapsed 0.1777693 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-old StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 11  11 fair, 0 unfair, 11 unique.;Elapsed 0.1967617 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-old StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 11  11 fair, 0 unfair, 11 unique.;Elapsed 0.2222675 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-old StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 23  23 fair, 0 unfair, 23 unique.;Elapsed 0.2700711 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-fix StopTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9760 unique.;Elapsed 26.3727562 sec.; BUG:   },
+Paused-rabbit-fix StopTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9770 unique.;Elapsed 26.3771423 sec.; BUG:   },
+Paused-rabbit-fix StopTwiceAtOnce seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9780 unique.;Elapsed 26.4631419 sec.; BUG:   },
+Paused-rabbit-fix StopTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9765 unique.;Elapsed 26.0377386 sec.; BUG:   },
+Paused-rabbit-fix StopTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9768 unique.;Elapsed 26.0947919 sec.; BUG:   },
+Paused-rabbit-alt StopTwiceAtOnce seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9627 unique.;Elapsed 26.8461685 sec.; BUG:   },
+Paused-rabbit-alt StopTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9668 unique.;Elapsed 27.0279374 sec.; BUG:   },
+Paused-rabbit-alt StopTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9677 unique.;Elapsed 27.0569102 sec.; BUG:   },
+Paused-rabbit-bad1 StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 7 unique.;Elapsed 0.1979794 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-bad1 StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;Elapsed 0.1850769 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-bad1 StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 7 unique.;Elapsed 0.2169076 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-bad1 StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;Elapsed 0.190063 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-bad1 StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;Elapsed 0.2050952 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-bad2 StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 7 unique.;Elapsed 0.2017411 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-bad2 StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;Elapsed 0.1843645 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-bad2 StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 7 unique.;Elapsed 0.1980517 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-bad2 StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;Elapsed 0.1870081 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-bad2 StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;Elapsed 0.1915681 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+Paused-rabbit-alt2 StopTwiceAtOnce seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9531 unique.;Elapsed 26.3224541 sec.; BUG:   },
+Paused-rabbit-alt2 StopTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9522 unique.;Elapsed 26.1334862 sec.; BUG:   },
+Paused-rabbit-alt2 StopTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9529 unique.;Elapsed 26.2078492 sec.; BUG:   },
+Paused-rabbit-alt2 StopTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9543 unique.;Elapsed 25.9382694 sec.; BUG:   },
+Paused-rabbit-alt2 StopTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9541 unique.;Elapsed 25.9083687 sec.; BUG:   },
+Paused-rabbit-alt StopTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9659 unique.;Elapsed 28.4093323 sec.; BUG:   },
+Paused-rabbit-alt StopTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9670 unique.;Elapsed 28.5474124 sec.; BUG:   },
+Paused-wolv-old ReadWhileConventionsAdd seed=1000003 exit=2 |BugFound.;Explored 1260  1260 fair, 0 unfair, 491 unique.;Elapsed 4.547197 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+Paused-wolv-old ReadWhileConventionsAdd seed=1 exit=2 |BugFound.;Explored 2515  2515 fair, 0 unfair, 819 unique.;Elapsed 7.1394791 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+Paused-wolv-old ReadWhileConventionsAdd seed=2000003 exit=2 |BugFound.;Explored 2320  2320 fair, 0 unfair, 803 unique.;Elapsed 6.6825946 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+Paused-wolv-old ReadWhileConventionsAdd seed=3000017 exit=2 |BugFound.;Explored 1955  1955 fair, 0 unfair, 683 unique.;Elapsed 5.5296986 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+Paused-wolv-old ReadWhileConventionsAdd seed=4000037 exit=2 |BugFound.;Explored 847  847 fair, 0 unfair, 406 unique.;Elapsed 2.8141825 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+Paused-wolv-fix ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 5764 unique.;Elapsed 52.9998277 sec.; BUG:   },
+Paused-wolv-fix ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 5754 unique.;Elapsed 52.223395 sec.; BUG:   },
+Paused-wolv-old FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28863 unique.;Elapsed 133.2351225 sec.; BUG:   },
+Paused-wolv-old FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28836 unique.;Elapsed 132.9924193 sec.; BUG:   },
+Paused-wolv-old FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28865 unique.;Elapsed 133.1106799 sec.; BUG:   },
+Paused-wolv-old FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28878 unique.;Elapsed 133.1054559 sec.; BUG:   },
+Paused-wolv-old FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28835 unique.;Elapsed 132.1640697 sec.; BUG:   },
+Paused-wolv-fix FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28826 unique.;Elapsed 130.0707388 sec.; BUG:   },
+Paused-wolv-fix FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28806 unique.;Elapsed 130.3936664 sec.; BUG:   },
+Paused-wolv-fix ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 5841 unique.;Elapsed 55.5397179 sec.; BUG:   },
+Paused-wolv-fix ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 5806 unique.;Elapsed 56.0078268 sec.; BUG:   },
+Paused-wolv-fix ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 5749 unique.;Elapsed 55.3680174 sec.; BUG:   },
+Paused-wolv-alt ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 4113 unique.;Elapsed 55.1559666 sec.; BUG:   },
+Paused-wolv-alt ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 4133 unique.;Elapsed 54.2324822 sec.; BUG:   },
+Paused-wolv-fix FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28805 unique.;Elapsed 132.4258183 sec.; BUG:   },
+Paused-wolv-alt ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 4187 unique.;Elapsed 54.2043453 sec.; BUG:   },
+Paused-wolv-fix FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28844 unique.;Elapsed 133.8971372 sec.; BUG:   },
+Paused-wolv-fix FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28766 unique.;Elapsed 133.7860381 sec.; BUG:   },
+Paused-wolv-alt FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28857 unique.;Elapsed 134.6692672 sec.; BUG:   },
+Paused-wolv-alt ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 4163 unique.;Elapsed 55.3506043 sec.; BUG:   },
+Paused-wolv-alt FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28837 unique.;Elapsed 135.6465525 sec.; BUG:   },
+Paused-wolv-alt ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 3995 unique.;Elapsed 55.4846527 sec.; BUG:   },
+Paused-wolv-alt FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28881 unique.;Elapsed 135.5660868 sec.; BUG:   },
+Paused-wolv-alt2 ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 14988 unique.;Elapsed 60.1537262 sec.; BUG:   },
+Paused-wolv-alt2 ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 14950 unique.;Elapsed 59.4061397 sec.; BUG:   },
+Paused-wolv-alt FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28858 unique.;Elapsed 136.7473444 sec.; BUG:   },
+Paused-wolv-alt FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28837 unique.;Elapsed 136.4509084 sec.; BUG:   },
+Paused-wolv-alt2 ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 15054 unique.;Elapsed 59.4858254 sec.; BUG:   },
+Paused-wolv-bad1 FirstRoutesThroughConventions seed=1 exit=2 |BugFound.;Explored 12  12 fair, 0 unfair, 12 unique.;Elapsed 0.2491496 sec.; BUG:       "expected one subscription for FirstMessage, found 0"
+Paused-wolv-alt2 FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28880 unique.;Elapsed 146.7037011 sec.; BUG:   },
+Paused-wolv-bad1 FirstRoutesThroughConventions seed=1000003 exit=2 |BugFound.;Explored 10  10 fair, 0 unfair, 10 unique.;Elapsed 0.2553576 sec.; BUG:       "expected one subscription for SecondMessage, found 0"
+Paused-wolv-alt2 ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 14948 unique.;Elapsed 60.271417 sec.; BUG:   },
+Paused-wolv-bad1 FirstRoutesThroughConventions seed=2000003 exit=2 |BugFound.;Explored 19  19 fair, 0 unfair, 19 unique.;Elapsed 0.3134646 sec.; BUG:       "expected one subscription for FirstMessage, found 0"
+Paused-wolv-bad1 ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 4094 unique.;Elapsed 55.6432802 sec.; BUG:   },
+Paused-wolv-bad1 FirstRoutesThroughConventions seed=3000017 exit=2 |BugFound.;Explored 64  64 fair, 0 unfair, 64 unique.;Elapsed 0.6944439 sec.; BUG:       "expected one subscription for SecondMessage, found 0"
+Paused-wolv-alt2 FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28897 unique.;Elapsed 145.9527079 sec.; BUG:   },
+Paused-wolv-alt2 ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 14974 unique.;Elapsed 60.2361908 sec.; BUG:   },
+Paused-wolv-bad1 FirstRoutesThroughConventions seed=4000037 exit=2 |BugFound.;Explored 48  48 fair, 0 unfair, 48 unique.;Elapsed 0.5571997 sec.; BUG:       "expected one subscription for SecondMessage, found 0"
+Paused-wolv-alt2 FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28912 unique.;Elapsed 144.6197112 sec.; BUG:   },
+Paused-wolv-bad2 ReadWhileConventionsAdd seed=1 exit=2 |BugFound.;Explored 2047  2047 fair, 0 unfair, 708 unique.;Elapsed 4.9279537 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+Paused-wolv-bad1 ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 3992 unique.;Elapsed 57.0334398 sec.; BUG:   },
+Paused-wolv-bad2 ReadWhileConventionsAdd seed=1000003 exit=2 |BugFound.;Explored 1260  1260 fair, 0 unfair, 507 unique.;Elapsed 3.6649049 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+Paused-wolv-alt2 FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28926 unique.;Elapsed 145.3867203 sec.; BUG:   },
+Paused-wolv-bad2 ReadWhileConventionsAdd seed=2000003 exit=2 |BugFound.;Explored 2320  2320 fair, 0 unfair, 777 unique.;Elapsed 5.4825433 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+Paused-wolv-bad1 ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 4187 unique.;Elapsed 57.6408176 sec.; BUG:   },
+Paused-wolv-bad2 ReadWhileConventionsAdd seed=3000017 exit=2 |BugFound.;Explored 347  347 fair, 0 unfair, 186 unique.;Elapsed 1.3228202 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+Paused-wolv-bad1 ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 4111 unique.;Elapsed 57.6527503 sec.; BUG:   },
+Paused-wolv-bad1 ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 4047 unique.;Elapsed 57.6365203 sec.; BUG:   },
+Paused-wolv-bad2 ReadWhileConventionsAdd seed=4000037 exit=2 |BugFound.;Explored 1356  1356 fair, 0 unfair, 556 unique.;Elapsed 3.4020253 sec.; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration operation may not execute.\n   at System.Collection
+Paused-wolv-alt2 FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28874 unique.;Elapsed 140.014565 sec.; BUG:   },
+Paused-wolv-bad2 FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28873 unique.;Elapsed 110.1763465 sec.; BUG:   },
+Paused-wolv-bad2 FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28842 unique.;Elapsed 99.9281934 sec.; BUG:   },
+Paused-wolv-bad2 FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28883 unique.;Elapsed 96.0757338 sec.; BUG:   },
+Paused-wolv-bad2 FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28871 unique.;Elapsed 92.8006633 sec.; BUG:   },
+Paused-wolv-bad2 FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 28873 unique.;Elapsed 90.9950971 sec.; BUG:   },
+
+=== 3. The projects' own tests on alt and alt2: ownfair.sh
+== wolv alt
+Test run summary: Passed! - /work/wolv/altown/src/Testing/CoreTests/bin/Debug/net10.0/CoreTests.dll (net10.0|x64)
+  total: 75
+  failed: 0
+  succeeded: 75
+  skipped: 0
+== rabbit alt
+Test run summary: Passed! - /work/rabbit/altown/src/Transports/RabbitMQ/Wolverine.RabbitMQ.Tests/bin/Debug/net10.0/Wolverine.RabbitMQ.Tests.dll (net10.0|x64)
+  total: 12
+  failed: 0
+  succeeded: 12
+  skipped: 0
+== wolv alt2
+Test run summary: Passed! - /work/wolv/alt2own/src/Testing/CoreTests/bin/Debug/net10.0/CoreTests.dll (net10.0|x64)
+  total: 75
+  failed: 0
+  succeeded: 75
+  skipped: 0
+== rabbit alt2
+Test run summary: Passed! - /work/rabbit/alt2own/src/Transports/RabbitMQ/Wolverine.RabbitMQ.Tests/bin/Debug/net10.0/Wolverine.RabbitMQ.Tests.dll (net10.0|x64)
+  total: 12
+  failed: 0
+  succeeded: 12
+  skipped: 0

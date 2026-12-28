@@ -1,0 +1,183 @@
+# Correct for both cases, unlike upstream: a node remembers that its observers were not told, and a mark from a source that was already read stops the commit.
+# Upstream numbers the notifications and compares the version of each source at the commit.
+--- a/MemoizR/CacheStateCell.cs
++++ b/MemoizR/CacheStateCell.cs
+@@ -15,6 +15,10 @@
+     private volatile CacheState state = initial;
+     private volatile int generation;
+ 
++    // The node became dirtier because a parent recomputed, and its observers don't know yet. The
++    // next invalidation has to tell them, even if it doesn't make the node any dirtier.
++    private bool unannounced;
++
+     // Lock-free read for the Get fast path and the state-machine branches.
+     public CacheState State => state;
+ 
+@@ -26,12 +30,25 @@
+     // through that the locked read would have refused.
+     public int Generation => generation;
+ 
++    // The sources that the current evaluation has read, and whether one of them changed since.
++    private readonly HashSet<int> reads = [];
++    private volatile bool readOutdated;
++    public bool ReadOutdated => readOutdated;
++
++    // Must be called before the source's value is taken, so that a change in between is noticed.
++    public void RecordRead(int sourceId)
++    {
++        lock (gate) reads.Add(sourceId);
++    }
++
+     // Begin an evaluation: mark Evaluating and return the generation to commit against.
+     public int BeginEvaluation()
+     {
+         lock (gate)
+         {
+             state = CacheState.Evaluating;
++            reads.Clear();
++            readOutdated = false;
+             return generation;
+         }
+     }
+@@ -60,8 +77,9 @@
+         {
+             generation++;
+             generationAfter = generation;
+-            if (newState <= state) return false;
+-            state = newState;
++            if (newState <= state && !unannounced) return false;
++            if (newState > state) state = newState;
++            unannounced = false;
+             return true;
+         }
+     }
+@@ -82,11 +100,21 @@
+     // the node is reading that very parent -- it must be absorbed, not treated as a concurrent
+     // invalidation, otherwise the node would needlessly recompute again. A later Get still sees
+     // the dirty state and recomputes.
+-    public void InvalidateFromParent(CacheState newState)
++    //
++    // If this evaluation has already read that parent, it used the old value: another flow
++    // recomputed the parent since. Then the evaluation must not commit Clean.
++    public void InvalidateFromParent(CacheState newState, int? parentId = null)
+     {
+         lock (gate)
+         {
+-            if (newState > state) state = newState;
++            if (parentId is { } id && reads.Contains(id))
++            {
++                generation++;
++                readOutdated = true;
++            }
++            if (newState <= state) return;
++            state = newState;
++            unannounced = true;
+         }
+     }
+ 
+@@ -98,6 +126,7 @@
+         {
+             if (generation != token) return false;
+             state = CacheState.CacheClean;
++            unannounced = false;
+             lastCleanCommitToken = token;
+             return true;
+         }
+--- a/MemoizR/MemoHandlR.cs
++++ b/MemoizR/MemoHandlR.cs
+@@ -288,7 +288,15 @@
+     {
+         foreach (var observer in Observers)
+         {
+-            if (observer.TryGetTarget(out var o))
++            if (!observer.TryGetTarget(out var o))
++            {
++                continue;
++            }
++            if (o is SignalHandlR node)
++            {
++                node.stateCell.InvalidateFromParent(CacheState.CacheDirty, Id);
++            }
++            else
+             {
+                 o.State = CacheState.CacheDirty;
+             }
+--- a/MemoizR/Context.cs
++++ b/MemoizR/Context.cs
+@@ -14,6 +14,9 @@
+     // serializes none of this. volatile supplies the missing release/acquire pairing (ADR 0001
+     // rule 2); writes are whole-array swaps, so the reference publish is atomic.
+     internal volatile IMemoHandlR? CurrentReaction = null;
++
++    // Set on the isolated scopes of a reaction's parameters, whose reads are not tracked otherwise.
++    internal volatile IMemoHandlR? IsolatedReader = null;
+     internal volatile IMemoHandlR[] CurrentGets = [];
+     internal volatile int CurrentGetsIndex;
+     internal AsyncAsymmetricLock ContextLock = new();
+@@ -258,6 +261,7 @@
+                 return false;
+             }
+ 
++            (scope.CurrentReaction as SignalHandlR)?.stateCell.RecordRead(source.Id);
+             pair = source.ValueAndEvidence;
+             RecordReadEvidence(scope, source.Id, pair.Evidence, branch);
+             return true;
+--- a/MemoizR/MemoBase.cs
++++ b/MemoizR/MemoBase.cs
+@@ -84,7 +84,7 @@
+         var scope = Context.GetOrCreateScope();
+         if (State == CacheState.CacheClean && scope.CurrentReaction == null)
+         {
+-            return ValueAndEvidence;
++            return ReadFor(scope);
+         }
+ 
+         // A clean TRACKED read takes the leaf-signal path: no node mutex (ADR 0002's rationale
+@@ -155,7 +155,7 @@
+                     // capture instead of contributing a stamp: unverifiability is contagious,
+                     // or a consumer could trust evidence partly built on a value nobody can
+                     // vouch for.
+-                    var (value, sourceEvidence) = ValueAndEvidence;
++                    var (value, sourceEvidence) = ReadFor(scope);
+                     if (sourceEvidence.Unverifiable)
+                     {
+                         Context.MarkStampCaptureUnverifiable(scope.CurrentReaction);
+@@ -181,6 +181,12 @@
+         }
+     }
+ 
++    private (T Value, StampEvidence Evidence) ReadFor(ReactionScope scope)
++    {
++        ((scope.CurrentReaction ?? scope.IsolatedReader) as SignalHandlR)?.stateCell.RecordRead(Id);
++        return ValueAndEvidence;
++    }
++
+     /** update() if dirty, or a parent turns out to be dirty. */
+     internal async Task UpdateIfNecessary()
+     {
+--- a/MemoizR.Reactive/ReactionBase.cs
++++ b/MemoizR.Reactive/ReactionBase.cs
+@@ -279,7 +279,12 @@
+         // successful commit notifies the stabilization listeners (ADR 0007): for a reaction this
+         // is the "wavefront reached me and my side effects have applied" edge transitions
+         // complete on.
+-        TryCommitCleanAndNotify(token);
++        if (!TryCommitCleanAndNotify(token) && stateCell.ReadOutdated)
++        {
++            // A source changed after we read it, and the Stale that goes with it may be the one that
++            // started this run. So nothing else is certain to run us again.
++            _ = Stale(CacheState.CacheDirty, DebounceTime);
++        }
+     }
+ 
+     // Run Execute on the configured executor if one was supplied, otherwise inline. Only
+--- a/MemoizR.Reactive/ReactionBuilder.cs
++++ b/MemoizR.Reactive/ReactionBuilder.cs
+@@ -193,6 +193,7 @@
+             // no-dependency claim).
+             var evaluatingReaction = context.ReactionScope.CurrentReaction;
+             var scope = context.ForceNewScope();
++            scope.IsolatedReader = evaluatingReaction;
+             try
+             {
+                 // Node-backed wrappers (OptimisticState) delegate their Get to a real node;

@@ -1,0 +1,48 @@
+# Incomplete: Change checks a disposed flag right before it adds the waiter, but without a lock.
+--- a/src/Libraries/Microsoft.Extensions.TimeProvider.Testing/Timer.cs
++++ b/src/Libraries/Microsoft.Extensions.TimeProvider.Testing/Timer.cs
+@@ -19,6 +19,7 @@
+     private FakeTimeProvider? _timeProvider;
+     private TimerCallback? _callback;
+     private object? _state;
++    private volatile bool _disposed;
+ 
+     public Timer(FakeTimeProvider timeProvider, TimerCallback callback, object? state)
+     {
+@@ -52,6 +53,14 @@
+             _waiter = null;
+         }
+ 
++        var callback = _callback;
++        var state = _state;
++        if (callback is null)
++        {
++            // timer has been disposed
++            return false;
++        }
++
+         if (dueTimeMs < 0)
+         {
+             // this waiter will never wake up, so just bail
+@@ -64,7 +73,12 @@
+             period = TimeSpan.Zero;
+         }
+ 
+-        _waiter = waiter = new Waiter(_callback!, _state, period.Ticks);
++        if (_disposed)
++        {
++            return false;
++        }
++
++        _waiter = waiter = new Waiter(callback, state, period.Ticks);
+         timeProvider.AddWaiter(waiter, dueTime.Ticks);
+         return true;
+     }
+@@ -91,6 +105,7 @@
+ 
+     private void Dispose(bool _)
+     {
++        _disposed = true;
+         var waiter = _waiter;
+         if (waiter is not null)
+         {

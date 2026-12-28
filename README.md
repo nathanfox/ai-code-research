@@ -54,7 +54,7 @@ If that's true, the "best language for agents" isn't mainly about syntax. It's a
 
 ## Keel planning
 
-[keel/](keel/README.md) plans how to find out whether Keel, the language sketched in 06, is worth building. It splits the question into three: do its ideas help agents, do existing languages get in the way, and can a new language beat its cold-start penalty. Then it lays out staged experiments with a gate after each. The dst experiments are its stage 0, keel-oracle is part of stage 1, and moonbit-probe is stage 3a. Next is the [testing ladder](keel/06-testing-ladder.md).
+[keel/](keel/README.md) plans how to find out whether Keel, the language sketched in 06, is worth building. It splits the question into three: do its ideas help agents, do existing languages get in the way, and can a new language beat its cold-start penalty. Then it lays out staged experiments with a gate after each. The dst experiments are its stage 0, keel-oracle is part of stage 1, and moonbit-probe is stage 3a. The [testing ladder](keel/06-testing-ladder.md#outcome) and [vague specs](keel/07-vague-specs.md#outcome) experiments stopped early because agents left too few defects. Proposed next: [DST as the main line](keel/08-dst-direction.md).
 
 ## How to use this repo
 

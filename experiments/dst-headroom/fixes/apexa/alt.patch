@@ -1,0 +1,31 @@
+# Correct, unlike upstream: only the first caller disposes the shutdown source. Upstream gives all callers one shared task.
+--- a/src/Apex.SqlClient/Internal/BoundedOrderedCommandScheduler.cs
++++ b/src/Apex.SqlClient/Internal/BoundedOrderedCommandScheduler.cs
+@@ -70,7 +70,6 @@
+     private readonly Task _pump;
+     private Exception? _terminalError;
+     private int _disposed;
+-    private int _shutdownDisposed;
+     private int _transportAborted;
+ 
+     public BoundedOrderedCommandScheduler(
+@@ -210,7 +209,8 @@
+     public async ValueTask DisposeAsync()
+     {
+         ExceptionDispatchInfo? cancelError = null;
+-        if (Interlocked.Exchange(ref _disposed, 1) == 0)
++        var first = Interlocked.Exchange(ref _disposed, 1) == 0;
++        if (first)
+         {
+             // Cancel before completing the writer: the pump waits for commands without a token,
+             // so the writer completion is what wakes it, and it must then see the shutdown.
+@@ -253,7 +253,8 @@
+         }
+         finally
+         {
+-            if (_pump.IsCompleted && Interlocked.Exchange(ref _shutdownDisposed, 1) == 0)
++            // Only the caller that cancels it may dispose it, so it can't be disposed before that.
++            if (first && _pump.IsCompleted)
+             {
+                 _shutdown.Dispose();
+             }

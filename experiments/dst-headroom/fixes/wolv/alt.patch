@@ -1,0 +1,56 @@
+# Correct, unlike upstream: the endpoint checks and adds under its own lock and swaps in a new list. Upstream has a copy-on-write list class.
+--- a/src/Wolverine/Configuration/Endpoint.cs
++++ b/src/Wolverine/Configuration/Endpoint.cs
+@@ -501,7 +501,25 @@
+     [ChildDescription]
+     public CircuitBreakerOptions? CircuitBreakerOptions { get; set; }
+ 
+-    public IList<Subscription> Subscriptions { get; } = new List<Subscription>();
++    public IList<Subscription> Subscriptions => _subscriptions;
++
++    private readonly object _subscriptionLock = new();
++    private volatile List<Subscription> _subscriptions = new();
++
++    /// <summary>
++    /// Adds a conventional subscription unless the type has one. Several conventions can do this for the same
++    /// endpoint while messages are routed, so the list is replaced and never changed under its readers.
++    /// </summary>
++    internal void subscribeByConvention(Type messageType)
++    {
++        lock (_subscriptionLock)
++        {
++            if (!_subscriptions.Any(s => s.Matches(messageType)))
++            {
++                _subscriptions = [.. _subscriptions, Subscription.ForConventionalType(messageType)];
++            }
++        }
++    }
+ 
+ 
+     /// <summary>
+--- a/src/Wolverine/Transports/MessageRoutingConvention.cs
++++ b/src/Wolverine/Transports/MessageRoutingConvention.cs
+@@ -358,10 +358,7 @@
+                 // duplicated against the conventional broker exchange. See the MessageRoutingTests
+                 // regression that motivated splitting Subscription.ForType from
+                 // Subscription.ForConventionalType.
+-                if (!endpoint.Subscriptions.Any(s => s.Matches(messageType)))
+-                {
+-                    endpoint.Subscriptions.Add(Subscription.ForConventionalType(messageType));
+-                }
++                endpoint.subscribeByConvention(messageType);
+ 
+                 if (firstTime)
+                 {
+@@ -376,10 +373,7 @@
+             foreach (var (additionalConfiguration, additional) in
+                      FindOrCreateAdditionalSubscribers(corrected, transport, messageType, runtime))
+             {
+-                if (!additional.Subscriptions.Any(s => s.Matches(messageType)))
+-                {
+-                    additional.Subscriptions.Add(Subscription.ForConventionalType(messageType));
+-                }
++                additional.subscribeByConvention(messageType);
+ 
+                 if (firstTime)
+                 {

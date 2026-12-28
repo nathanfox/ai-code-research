@@ -1,0 +1,27 @@
+Candidates that Coyote 1.8.0 can't test. First lines of each log.
+
+## Garnet 2467: the rewriter crashes (fix and old alike)
+Object reference not set to an instance of an object.
+   at Microsoft.Coyote.Rewriting.TypeRewritingPass.ContainsLockScope(TypeReference type) in C:\__w\1\s\coyote\Source\Test\Rewriting\Passes\Rewriting\Types\TypeRewritingPass.cs:line 258
+   at Microsoft.Coyote.Rewriting.TypeRewritingPass.ContainsLockScope(TypeReference type) in C:\__w\1\s\coyote\Source\Test\Rewriting\Passes\Rewriting\Types\TypeRewritingPass.cs:line 258
+   at Microsoft.Coyote.Rewriting.MemberTypeRewritingPass.<>c.<ValidateLockScopeBaseMethods>b__5_0(ParameterDefinition parameter) in C:\__w\1\s\coyote\Source\Test\Rewriting\Passes\Rewriting\Types\MemberTypeRewritingPass.cs:line 158
+   at System.Linq.Enumerable.Any[TSource](IEnumerable`1 source, Func`2 predicate)
+   at Microsoft.Coyote.Rewriting.MemberTypeRewritingPass.ValidateLockScopeBaseMethods(TypeDefinition type) in C:\__w\1\s\coyote\Source\Test\Rewriting\Passes\Rewriting\Types\MemberTypeRewritingPass.cs:line 157
+   at Microsoft.Coyote.Rewriting.MemberTypeRewritingPass.VisitType(TypeDefinition type) in C:\__w\1\s\coyote\Source\Test\Rewriting\Passes\Rewriting\Types\MemberTypeRewritingPass.cs:line 31
+
+## Headless 2496, FIXED code: hang reported, so a report on the old code means nothing
+Potential deadlock or hang detected. The periodic deadlock detection monitor was used, so Coyote cannot accurately determine if this is a deadlock, hang or false positive. If you believe that this is a false positive, you can try increase the deadlock detectio
+..... Exploration verdict: BugFound (UncontrolledInvocations).
+..... Explored 1 execution path: 1 fair, 0 unfair, 1 unique.
+
+## Headless 2516, FIXED code: crash inside the rewritten async code
+[coyote::error] Unhandled exception: System.NullReferenceException: Object reference not set to an instance of an object.
+   at System.Runtime.CompilerServices.AsyncTaskMethodBuilder`1.AwaitUnsafeOnCompleted[TAwaiter](TAwaiter& awaiter, IAsyncStateMachineBox box)
+--- End of stack trace from previous location ---
+   at System.Threading.Tasks.Task.<>c.<ThrowAsync>b__124_1(Object state)
+
+## Wolverine 6525, OLD code: no scheduling point inside the property getter, so nothing is found
+options: none
+WolverineHarness-old-net10.0 FirstNativeScheduledSends seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 8 unique.;Elapsed 5.5902131 sec.; BUG:   },
+options: --enable-memory-access-races
+WolverineHarness-old-net10.0 FirstNativeScheduledSends seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 45 unique.;Elapsed 5.7889815 sec.; BUG:   },

@@ -1,0 +1,27 @@
+# Incomplete: a command stops when a newer one has overtaken it, but the check and the callback are not one step.
+--- a/src/Polly.Core/CircuitBreaker/CircuitBreakerManualControl.cs
++++ b/src/Polly.Core/CircuitBreaker/CircuitBreakerManualControl.cs
+@@ -78,6 +78,11 @@
+         {
+             foreach (var action in callbacks)
+             {
++                if (_isolated != true)
++                {
++                    break; // overtaken by a newer command
++                }
++
+                 await action(context).ConfigureAwait(context.ContinueOnCapturedContext);
+             }
+         }
+@@ -108,6 +113,11 @@
+         {
+             foreach (var action in callbacks)
+             {
++                if (_isolated != false)
++                {
++                    break; // overtaken by a newer command
++                }
++
+                 await action(context).ConfigureAwait(context.ContinueOnCapturedContext);
+             }
+         }

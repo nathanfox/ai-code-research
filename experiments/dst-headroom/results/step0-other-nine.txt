@@ -1,0 +1,150 @@
+SETUP-OK
+AcolyteHarness-old-net10.0 CombineBothWays seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;Elapsed 0.130668 sec.; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but no other controlled operations are enabled."
+AcolyteHarness-old-net10.0 CombineBothWays seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;Elapsed 0.1285613 sec.; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but no other controlled operations are enabled."
+AcolyteHarness-old-net10.0 CombineBothWays seed=2000003 exit=2 |BugFound.;Explored 11  11 fair, 0 unfair, 7 unique.;Elapsed 0.1843976 sec.; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but no other controlled operations are enabled."
+AcolyteHarness-old-net10.0 CombineBothWays seed=3000017 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;Elapsed 0.1164803 sec.; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but no other controlled operations are enabled."
+AcolyteHarness-old-net10.0 CombineBothWays seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;Elapsed 0.136124 sec.; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but no other controlled operations are enabled."
+AcolyteHarness-fix-net10.0 CombineBothWays seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 224 unique.;Elapsed 52.1361999 sec.; BUG:   },
+AcolyteHarness-fix-net10.0 CombineBothWays seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 224 unique.;Elapsed 48.0730702 sec.; BUG:   },
+AcolyteHarness-fix-net10.0 CombineBothWays seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 224 unique.;Elapsed 48.6623351 sec.; BUG:   },
+AcolyteHarness-fix-net10.0 CombineBothWays seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 224 unique.;Elapsed 47.3593392 sec.; BUG:   },
+AcolyteHarness-fix-net10.0 CombineBothWays seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 223 unique.;Elapsed 47.512315 sec.; BUG:   },
+ApexHarnessapexa-old-net10.0 DisposeTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 19  19 fair, 0 unfair, 19 unique.;Elapsed 0.4061912 sec.; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disposed.\n   at System.Threading.CancellationTokenSo
+ApexHarnessapexa-old-net10.0 DisposeTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 19  19 fair, 0 unfair, 19 unique.;Elapsed 0.3454932 sec.; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disposed.\n   at System.Threading.CancellationTokenSo
+ApexHarnessapexa-old-net10.0 DisposeTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 35  35 fair, 0 unfair, 34 unique.;Elapsed 0.5249048 sec.; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disposed.\n   at System.Threading.CancellationTokenSo
+ApexHarnessapexa-old-net10.0 DisposeTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 12  12 fair, 0 unfair, 12 unique.;Elapsed 0.2730785 sec.; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disposed.\n   at System.Threading.CancellationTokenSo
+ApexHarnessapexa-old-net10.0 DisposeTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;Elapsed 0.2124825 sec.; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disposed.\n   at System.Threading.CancellationTokenSo
+ApexHarnessapexa-fix-net10.0 DisposeTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14898 unique.;Elapsed 84.8974083 sec.; BUG:   },
+ApexHarnessapexa-fix-net10.0 DisposeTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14808 unique.;Elapsed 82.5911641 sec.; BUG:   },
+ApexHarnessapexa-fix-net10.0 DisposeTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14850 unique.;Elapsed 81.9810115 sec.; BUG:   },
+ApexHarnessapexa-fix-net10.0 DisposeTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14922 unique.;Elapsed 81.4937773 sec.; BUG:   },
+ApexHarnessapexa-fix-net10.0 DisposeTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14888 unique.;Elapsed 81.7833183 sec.; BUG:   },
+ApexHarnessapexb-old-net10.0 ExecuteWhileDisposing seed=1 exit=2 |BugFound.;Explored 165  165 fair, 0 unfair, 161 unique.;Elapsed 3.1290577 sec.; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations are enabled."
+ApexHarnessapexb-old-net10.0 ExecuteWhileDisposing seed=1000003 exit=2 |BugFound.;Explored 49  49 fair, 0 unfair, 49 unique.;Elapsed 0.7953067 sec.; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations are enabled."
+ApexHarnessapexb-old-net10.0 ExecuteWhileDisposing seed=2000003 exit=2 |BugFound.;Explored 163  163 fair, 0 unfair, 161 unique.;Elapsed 2.1291564 sec.; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations are enabled."
+ApexHarnessapexb-old-net10.0 ExecuteWhileDisposing seed=3000017 exit=2 |BugFound.;Explored 257  257 fair, 0 unfair, 249 unique.;Elapsed 3.0154014 sec.; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations are enabled."
+ApexHarnessapexb-old-net10.0 ExecuteWhileDisposing seed=4000037 exit=2 |BugFound.;Explored 1381  1381 fair, 0 unfair, 1320 unique.;Elapsed 13.0224409 sec.; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations are enabled."
+ApexHarnessapexb-fix-net10.0 ExecuteWhileDisposing seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18164 unique.;Elapsed 165.882497 sec.; BUG:   },
+ApexHarnessapexb-fix-net10.0 ExecuteWhileDisposing seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18076 unique.;Elapsed 167.3971345 sec.; BUG:   },
+ApexHarnessapexb-fix-net10.0 ExecuteWhileDisposing seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18050 unique.;Elapsed 166.0626533 sec.; BUG:   },
+ApexHarnessapexb-fix-net10.0 ExecuteWhileDisposing seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18093 unique.;Elapsed 170.4299331 sec.; BUG:   },
+ApexHarnessapexb-fix-net10.0 ExecuteWhileDisposing seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18019 unique.;Elapsed 167.6227276 sec.; BUG:   },
+RabbitHarness-old-net10.0 StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;Elapsed 0.2495069 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-old-net10.0 StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;Elapsed 0.1989294 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-old-net10.0 StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;Elapsed 0.2081583 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-old-net10.0 StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 7 unique.;Elapsed 0.3130123 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-old-net10.0 StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;Elapsed 0.1965594 sec.; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation was interrupted: AMQP close-reason, 
+RabbitHarness-fix-net10.0 StopTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9716 unique.;Elapsed 79.8673759 sec.; BUG:   },
+RabbitHarness-fix-net10.0 StopTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9661 unique.;Elapsed 75.0144841 sec.; BUG:   },
+RabbitHarness-fix-net10.0 StopTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9785 unique.;Elapsed 73.5886173 sec.; BUG:   },
+RabbitHarness-fix-net10.0 StopTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9754 unique.;Elapsed 72.9655532 sec.; BUG:   },
+RabbitHarness-fix-net10.0 StopTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9749 unique.;Elapsed 73.1222937 sec.; BUG:   },
+WolverineHarness-old-net10.0 FirstRoutesThroughConventions seed=1 exit=2 |BugFound.;Explored 17  17 fair, 0 unfair, 17 unique.;Elapsed 0.2830076 sec.; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-old-net10.0 FirstRoutesThroughConventions seed=1000003 exit=2 |BugFound.;Explored 38  38 fair, 0 unfair, 37 unique.;Elapsed 0.4168126 sec.; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-old-net10.0 FirstRoutesThroughConventions seed=2000003 exit=2 |BugFound.;Explored 69  69 fair, 0 unfair, 68 unique.;Elapsed 0.6712578 sec.; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-old-net10.0 FirstRoutesThroughConventions seed=3000017 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;Elapsed 0.2067521 sec.; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-old-net10.0 FirstRoutesThroughConventions seed=4000037 exit=2 |BugFound.;Explored 11  11 fair, 0 unfair, 11 unique.;Elapsed 0.2484791 sec.; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-fix-net10.0 FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17869 unique.;Elapsed 76.0230289 sec.; BUG:   },
+WolverineHarness-fix-net10.0 FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17899 unique.;Elapsed 75.5012159 sec.; BUG:   },
+WolverineHarness-fix-net10.0 FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17884 unique.;Elapsed 76.1985189 sec.; BUG:   },
+WolverineHarness-fix-net10.0 FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17938 unique.;Elapsed 75.7260441 sec.; BUG:   },
+WolverineHarness-fix-net10.0 FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17901 unique.;Elapsed 75.00504 sec.; BUG:   },
+CHECK-DONE
+== hlmon
+An issue was encountered verifying workloads. For more information, run "dotnet workload update".
+== hlcomp
+== hlmon
+
+Build succeeded.
+    52 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:50.71
+Test run summary: Passed! - /work/hlmon/old/tests/Headless.DistributedLocks.Composition.Tests.Unit/bin/Debug/net10.0/Headless.DistributedLocks.Composition.Tests.Unit.dll (net10.0|x64)
+  total: 531
+  failed: 0
+  succeeded: 531
+  skipped: 0
+== hlcomp
+
+Build succeeded.
+    52 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:25.15
+Test run summary: Passed! - /work/hlcomp/old/tests/Headless.DistributedLocks.Composition.Tests.Unit/bin/Debug/net10.0/Headless.DistributedLocks.Composition.Tests.Unit.dll (net10.0|x64)
+  total: 532
+  failed: 0
+  succeeded: 532
+  skipped: 0
+== acolyte
+== apexa
+== apexb
+== wolv
+== garnet
+== rabbit
+== acolyte
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:04.55
+Passed!  - Failed:     0, Passed:  1762, Skipped:     0, Total:  1762, Duration: 22 s - Acolyte.CSharp.Tests.dll (net10.0)
+== apexa
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.28
+Test run summary: Passed! - /work/apexa/old/tests/Apex.SqlClient.Tests/bin/Debug/net10.0/Apex.SqlClient.Tests.dll (net10.0|x64)
+  total: 35
+  failed: 0
+  succeeded: 35
+  skipped: 0
+== apexb
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:01.95
+Test run summary: Passed! - /work/apexb/old/tests/Apex.SqlClient.Tests/bin/Debug/net10.0/Apex.SqlClient.Tests.dll (net10.0|x64)
+  total: 36
+  failed: 0
+  succeeded: 36
+  skipped: 0
+== wolv
+
+Build succeeded.
+    20 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:56.81
+Test run summary: Passed! - /work/wolv/old/src/Testing/CoreTests/bin/Debug/net10.0/CoreTests.dll (net10.0|x64)
+  total: 75
+  failed: 0
+  succeeded: 75
+  skipped: 0
+== garnet
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:18.43
+Passed!  - Failed:     0, Passed:    13, Skipped:     0, Total:    13, Duration: 4 s - Garnet.test.scripting.dll (net10.0)
+== rabbit
+
+Build succeeded.
+    30 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:17.76
+Test run summary: Passed! - /work/rabbit/old/src/Transports/RabbitMQ/Wolverine.RabbitMQ.Tests/bin/Debug/net10.0/Wolverine.RabbitMQ.Tests.dll (net10.0|x64)
+  total: 12
+  failed: 0
+  succeeded: 12
+  skipped: 0
+ALL-DONE

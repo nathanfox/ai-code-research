@@ -1,0 +1,112 @@
+# Incomplete: every method copies the other set, but while it already holds its own lock.
+--- a/Acolyte.NET/Libraries/Acolyte.CSharp/Collections/Concurrent/ConcurrentHashSet.cs
++++ b/Acolyte.NET/Libraries/Acolyte.CSharp/Collections/Concurrent/ConcurrentHashSet.cs
+@@ -218,7 +218,8 @@
+     {
+         lock (_lock)
+         {
+-            _set.ExceptWith(other);
++            var items = other.ToList();
++            _set.ExceptWith(items);
+         }
+     }
+ 
+@@ -233,7 +234,8 @@
+     {
+         lock (_lock)
+         {
+-            _set.IntersectWith(other);
++            var items = other.ToList();
++            _set.IntersectWith(items);
+         }
+     }
+ 
+@@ -249,7 +251,8 @@
+     {
+         lock (_lock)
+         {
+-            return _set.IsProperSubsetOf(other);
++            var items = other.ToList();
++            return _set.IsProperSubsetOf(items);
+         }
+     }
+ 
+@@ -265,7 +268,8 @@
+     {
+         lock (_lock)
+         {
+-            return _set.IsProperSupersetOf(other);
++            var items = other.ToList();
++            return _set.IsProperSupersetOf(items);
+         }
+     }
+ 
+@@ -281,7 +285,8 @@
+     {
+         lock (_lock)
+         {
+-            return _set.IsSubsetOf(other);
++            var items = other.ToList();
++            return _set.IsSubsetOf(items);
+         }
+     }
+ 
+@@ -297,7 +302,8 @@
+     {
+         lock (_lock)
+         {
+-            return _set.IsSupersetOf(other);
++            var items = other.ToList();
++            return _set.IsSupersetOf(items);
+         }
+     }
+ 
+@@ -313,7 +319,8 @@
+     {
+         lock (_lock)
+         {
+-            return _set.Overlaps(other);
++            var items = other.ToList();
++            return _set.Overlaps(items);
+         }
+     }
+ 
+@@ -329,7 +336,8 @@
+     {
+         lock (_lock)
+         {
+-            return _set.SetEquals(other);
++            var items = other.ToList();
++            return _set.SetEquals(items);
+         }
+     }
+ 
+@@ -344,7 +352,8 @@
+     {
+         lock (_lock)
+         {
+-            _set.SymmetricExceptWith(other);
++            var items = other.ToList();
++            _set.SymmetricExceptWith(items);
+         }
+     }
+ 
+@@ -359,7 +368,8 @@
+     {
+         lock (_lock)
+         {
+-            _set.UnionWith(other);
++            var items = other.ToList();
++            _set.UnionWith(items);
+         }
+     }
+ 
+@@ -377,7 +387,7 @@
+     {
+         lock (_lock)
+         {
+-            foreach (T value in values)
++            foreach (T value in values.ToList())
+             {
+                 _set.Add(value);
+             }

@@ -1,0 +1,21 @@
+## replay: the same two seeds, five separate processes
+      5 BUG: 1 of 1, first seeds [|17UL|]
+      5 BUG: 1 of 1, first seeds [|9UL|]
+## old
+== old PollyGuest  seeds 0..499
+startup 10.3 s
+ok: 446 of 500, first seeds [|0UL; 1UL; 2UL; 3UL; 4UL|]
+    446x exit code 0
+BUG: 54 of 500, first seeds [|9UL; 17UL; 43UL; 54UL; 55UL|]
+    54x exit code 1
+sweep 1235.5 s
+== old FtpGuest  seeds 0..1999
+startup 1.1 s
+ok: 1893 of 2000, first seeds [|0UL; 1UL; 2UL; 3UL; 4UL|]
+    1893x exit code 0
+BUG: 50 of 2000, first seeds [|20UL; 80UL; 100UL; 136UL; 179UL|]
+    50x exit code 1
+EXCEPTION: 57 of 2000, first seeds [|22UL; 52UL; 74UL; 86UL; 132UL|]
+    57x System.NullReferenceException: Object reference not set to an instance of an object.
+sweep 922.8 s
+== old MemoGuest cascade seeds 0..1999

@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Garnet.test</AssemblyName><SignAssembly>true</SignAssembly><AssemblyOriginatorKeyFile>/work/garnet/$(Variant)/Garnet.snk</AssemblyOriginatorKeyFile></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Coyote" Version="1.8.0" />
+    <ProjectReference Include="/work/garnet/$(Variant)/libs/server/Garnet.server.csproj" />
+  </ItemGroup>
+</Project>

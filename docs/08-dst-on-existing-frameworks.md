@@ -78,7 +78,7 @@ Most real setups mix layers: A for the system's own components, plus B or C to c
 
 - Microsoft Research's tool for **systematically exploring interleavings of async/Task-based C# code**. It finds deep safety and liveness bugs and **reproduces them deterministically**. Used by Azure teams and as a testing backend for the P language. ([project page](https://www.microsoft.com/en-us/research/project/coyote/), [paper](https://www.microsoft.com/en-us/research/uploads/prod/2023/04/978-3-031-30820-8_26.pdf))
 - Can rewrite compiled assemblies (`coyote rewrite`) so ordinary `Task` code runs under its controlled scheduler. That's layer B. It also has an actor model for building systems that are simulation-friendly from the start.
-- Status: I found no 2026 announcements, and the last activity I could see was in 2025. Check repo health before betting on it.
+- Status (checked 2026-12-26): active. [v1.8.0](https://github.com/microsoft/coyote/releases) came out on 2026-12-15, with rewriting hosts for .NET 8, 10 and 11.
 
 ### 4.3 Causalia (newer, full DST library)
 

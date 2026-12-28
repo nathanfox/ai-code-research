@@ -1,0 +1,1167 @@
+arch x86_64, 16 CPUs, 16 jobs
+## replay
+== old PollyGuest - first=17 count=1 exit=0 seconds=28
+startup 24.6 s
+SEED	17	BUG	exit code 1
+BUG: 1 of 1, first seeds [|17UL|]
+    1x exit code 1
+sweep 2.3 s
+== old PollyGuest - first=17 count=1 exit=0 seconds=29
+startup 25.0 s
+SEED	17	BUG	exit code 1
+BUG: 1 of 1, first seeds [|17UL|]
+    1x exit code 1
+sweep 2.4 s
+== old PollyGuest - first=17 count=1 exit=0 seconds=29
+startup 25.5 s
+SEED	17	BUG	exit code 1
+BUG: 1 of 1, first seeds [|17UL|]
+    1x exit code 1
+sweep 2.0 s
+== old PollyGuest - first=9 count=1 exit=0 seconds=29
+startup 25.8 s
+SEED	9	BUG	exit code 1
+BUG: 1 of 1, first seeds [|9UL|]
+    1x exit code 1
+sweep 2.0 s
+== old PollyGuest - first=9 count=1 exit=0 seconds=30
+startup 25.7 s
+SEED	9	BUG	exit code 1
+BUG: 1 of 1, first seeds [|9UL|]
+    1x exit code 1
+sweep 2.1 s
+== old PollyGuest - first=17 count=1 exit=0 seconds=32
+startup 28.9 s
+SEED	17	BUG	exit code 1
+BUG: 1 of 1, first seeds [|17UL|]
+    1x exit code 1
+sweep 1.8 s
+== old PollyGuest - first=9 count=1 exit=0 seconds=32
+startup 28.5 s
+SEED	9	BUG	exit code 1
+BUG: 1 of 1, first seeds [|9UL|]
+    1x exit code 1
+sweep 1.9 s
+== old PollyGuest - first=9 count=1 exit=0 seconds=32
+startup 29.0 s
+SEED	9	BUG	exit code 1
+BUG: 1 of 1, first seeds [|9UL|]
+    1x exit code 1
+sweep 1.9 s
+== old PollyGuest - first=17 count=1 exit=0 seconds=34
+startup 31.1 s
+SEED	17	BUG	exit code 1
+BUG: 1 of 1, first seeds [|17UL|]
+    1x exit code 1
+sweep 1.8 s
+== old PollyGuest - first=9 count=1 exit=0 seconds=36
+startup 31.9 s
+SEED	9	BUG	exit code 1
+BUG: 1 of 1, first seeds [|9UL|]
+    1x exit code 1
+sweep 1.8 s
+## sweep
+== old PollyGuest - first=25 count=25 exit=0 seconds=103
+startup 40.6 s
+SEED	43	BUG	exit code 1
+ok: 24 of 25, first seeds [|25UL; 26UL; 27UL; 28UL; 29UL|]
+    24x exit code 0
+BUG: 1 of 25, first seeds [|43UL|]
+    1x exit code 1
+sweep 60.6 s
+== old PollyGuest - first=75 count=25 exit=0 seconds=104
+startup 42.7 s
+ok: 25 of 25, first seeds [|75UL; 76UL; 77UL; 78UL; 79UL|]
+    25x exit code 0
+sweep 58.8 s
+== old PollyGuest - first=325 count=25 exit=0 seconds=104
+startup 41.9 s
+SEED	334	BUG	exit code 1
+SEED	343	BUG	exit code 1
+ok: 23 of 25, first seeds [|325UL; 326UL; 327UL; 328UL; 329UL|]
+    23x exit code 0
+BUG: 2 of 25, first seeds [|334UL; 343UL|]
+    2x exit code 1
+sweep 59.5 s
+== old PollyGuest - first=375 count=25 exit=0 seconds=104
+startup 40.4 s
+ok: 25 of 25, first seeds [|375UL; 376UL; 377UL; 378UL; 379UL|]
+    25x exit code 0
+sweep 61.3 s
+== old PollyGuest - first=50 count=25 exit=0 seconds=104
+startup 42.2 s
+SEED	54	BUG	exit code 1
+SEED	55	BUG	exit code 1
+SEED	59	BUG	exit code 1
+SEED	70	BUG	exit code 1
+ok: 21 of 25, first seeds [|50UL; 51UL; 52UL; 53UL; 56UL|]
+    21x exit code 0
+BUG: 4 of 25, first seeds [|54UL; 55UL; 59UL; 70UL|]
+    4x exit code 1
+sweep 59.8 s
+== old PollyGuest - first=225 count=25 exit=0 seconds=105
+startup 45.0 s
+SEED	242	BUG	exit code 1
+ok: 24 of 25, first seeds [|225UL; 226UL; 227UL; 228UL; 229UL|]
+    24x exit code 0
+BUG: 1 of 25, first seeds [|242UL|]
+    1x exit code 1
+sweep 57.5 s
+== old PollyGuest - first=275 count=25 exit=0 seconds=105
+startup 44.4 s
+SEED	285	BUG	exit code 1
+SEED	290	BUG	exit code 1
+SEED	292	BUG	exit code 1
+SEED	295	BUG	exit code 1
+ok: 21 of 25, first seeds [|275UL; 276UL; 277UL; 278UL; 279UL|]
+    21x exit code 0
+BUG: 4 of 25, first seeds [|285UL; 290UL; 292UL; 295UL|]
+    4x exit code 1
+sweep 58.1 s
+== old PollyGuest - first=100 count=25 exit=0 seconds=105
+startup 45.8 s
+SEED	102	BUG	exit code 1
+SEED	107	BUG	exit code 1
+SEED	110	BUG	exit code 1
+SEED	114	BUG	exit code 1
+SEED	118	BUG	exit code 1
+SEED	122	BUG	exit code 1
+ok: 19 of 25, first seeds [|100UL; 101UL; 103UL; 104UL; 105UL|]
+    19x exit code 0
+BUG: 6 of 25, first seeds [|102UL; 107UL; 110UL; 114UL; 118UL|]
+    6x exit code 1
+sweep 57.1 s
+== old PollyGuest - first=250 count=25 exit=0 seconds=106
+startup 39.7 s
+SEED	264	BUG	exit code 1
+SEED	267	BUG	exit code 1
+SEED	274	BUG	exit code 1
+ok: 22 of 25, first seeds [|250UL; 251UL; 252UL; 253UL; 254UL|]
+    22x exit code 0
+BUG: 3 of 25, first seeds [|264UL; 267UL; 274UL|]
+    3x exit code 1
+sweep 64.0 s
+== old PollyGuest - first=150 count=25 exit=0 seconds=106
+startup 41.9 s
+SEED	156	BUG	exit code 1
+ok: 24 of 25, first seeds [|150UL; 151UL; 152UL; 153UL; 154UL|]
+    24x exit code 0
+BUG: 1 of 25, first seeds [|156UL|]
+    1x exit code 1
+sweep 62.3 s
+== old PollyGuest - first=0 count=25 exit=0 seconds=106
+startup 41.2 s
+SEED	9	BUG	exit code 1
+SEED	17	BUG	exit code 1
+ok: 23 of 25, first seeds [|0UL; 1UL; 2UL; 3UL; 4UL|]
+    23x exit code 0
+BUG: 2 of 25, first seeds [|9UL; 17UL|]
+    2x exit code 1
+sweep 63.0 s
+== old PollyGuest - first=200 count=25 exit=0 seconds=106
+startup 41.1 s
+SEED	202	BUG	exit code 1
+SEED	203	BUG	exit code 1
+SEED	215	BUG	exit code 1
+SEED	221	BUG	exit code 1
+SEED	224	BUG	exit code 1
+ok: 20 of 25, first seeds [|200UL; 201UL; 204UL; 205UL; 206UL|]
+    20x exit code 0
+BUG: 5 of 25, first seeds [|202UL; 203UL; 215UL; 221UL; 224UL|]
+    5x exit code 1
+sweep 63.2 s
+== old PollyGuest - first=125 count=25 exit=0 seconds=107
+startup 48.3 s
+SEED	126	BUG	exit code 1
+SEED	132	BUG	exit code 1
+SEED	137	BUG	exit code 1
+ok: 22 of 25, first seeds [|125UL; 127UL; 128UL; 129UL; 130UL|]
+    22x exit code 0
+BUG: 3 of 25, first seeds [|126UL; 132UL; 137UL|]
+    3x exit code 1
+sweep 56.0 s
+== old PollyGuest - first=300 count=25 exit=0 seconds=107
+startup 41.2 s
+SEED	302	BUG	exit code 1
+SEED	310	BUG	exit code 1
+SEED	317	BUG	exit code 1
+SEED	322	BUG	exit code 1
+SEED	323	BUG	exit code 1
+ok: 20 of 25, first seeds [|300UL; 301UL; 303UL; 304UL; 305UL|]
+    20x exit code 0
+BUG: 5 of 25, first seeds [|302UL; 310UL; 317UL; 322UL; 323UL|]
+    5x exit code 1
+sweep 63.5 s
+== old PollyGuest - first=175 count=25 exit=0 seconds=108
+startup 43.2 s
+SEED	177	BUG	exit code 1
+ok: 24 of 25, first seeds [|175UL; 176UL; 178UL; 179UL; 180UL|]
+    24x exit code 0
+BUG: 1 of 25, first seeds [|177UL|]
+    1x exit code 1
+sweep 62.1 s
+== old PollyGuest - first=350 count=25 exit=0 seconds=109
+startup 43.1 s
+SEED	356	BUG	exit code 1
+SEED	364	BUG	exit code 1
+SEED	374	BUG	exit code 1
+ok: 22 of 25, first seeds [|350UL; 351UL; 352UL; 353UL; 354UL|]
+    22x exit code 0
+BUG: 3 of 25, first seeds [|356UL; 364UL; 374UL|]
+    3x exit code 1
+sweep 63.5 s
+== old FtpGuest - first=700 count=100 exit=0 seconds=73
+startup 3.0 s
+SEED	719	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	759	BUG	exit code 1
+ok: 98 of 100, first seeds [|700UL; 701UL; 702UL; 703UL; 704UL|]
+    98x exit code 0
+EXCEPTION: 1 of 100, first seeds [|719UL|]
+    1x System.NullReferenceException: Object reference not set to an instance of an object.
+BUG: 1 of 100, first seeds [|759UL|]
+    1x exit code 1
+sweep 67.3 s
+== old FtpGuest - first=100 count=100 exit=0 seconds=75
+startup 2.5 s
+SEED	100	BUG	exit code 1
+SEED	132	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	136	BUG	exit code 1
+SEED	158	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	159	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	179	BUG	exit code 1
+SEED	194	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+BUG: 3 of 100, first seeds [|100UL; 136UL; 179UL|]
+    3x exit code 1
+ok: 93 of 100, first seeds [|101UL; 102UL; 103UL; 104UL; 105UL|]
+    93x exit code 0
+EXCEPTION: 4 of 100, first seeds [|132UL; 158UL; 159UL; 194UL|]
+    4x System.NullReferenceException: Object reference not set to an instance of an object.
+sweep 70.4 s
+== old FtpGuest - first=600 count=100 exit=0 seconds=76
+startup 3.0 s
+SEED	608	BUG	exit code 1
+SEED	630	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	650	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	651	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	658	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	661	BUG	exit code 1
+SEED	662	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+ok: 93 of 100, first seeds [|600UL; 601UL; 602UL; 603UL; 604UL|]
+    93x exit code 0
+BUG: 2 of 100, first seeds [|608UL; 661UL|]
+    2x exit code 1
+EXCEPTION: 5 of 100, first seeds [|630UL; 650UL; 651UL; 658UL; 662UL|]
+    5x System.NullReferenceException: Object reference not set to an instance of an object.
+sweep 70.4 s
+== old FtpGuest - first=900 count=100 exit=0 seconds=76
+startup 3.0 s
+SEED	909	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	945	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	978	BUG	exit code 1
+SEED	983	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	989	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+ok: 95 of 100, first seeds [|900UL; 901UL; 902UL; 903UL; 904UL|]
+    95x exit code 0
+EXCEPTION: 4 of 100, first seeds [|909UL; 945UL; 983UL; 989UL|]
+    4x System.NullReferenceException: Object reference not set to an instance of an object.
+BUG: 1 of 100, first seeds [|978UL|]
+    1x exit code 1
+sweep 70.3 s
+== old FtpGuest - first=1100 count=100 exit=0 seconds=75
+startup 3.7 s
+SEED	1112	BUG	exit code 1
+SEED	1113	BUG	exit code 1
+SEED	1171	BUG	exit code 1
+ok: 97 of 100, first seeds [|1100UL; 1101UL; 1102UL; 1103UL; 1104UL|]
+    97x exit code 0
+BUG: 3 of 100, first seeds [|1112UL; 1113UL; 1171UL|]
+    3x exit code 1
+sweep 68.7 s
+== old FtpGuest - first=0 count=100 exit=0 seconds=81
+startup 2.6 s
+SEED	20	BUG	exit code 1
+SEED	22	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	52	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	74	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	80	BUG	exit code 1
+SEED	86	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+ok: 94 of 100, first seeds [|0UL; 1UL; 2UL; 3UL; 4UL|]
+    94x exit code 0
+BUG: 2 of 100, first seeds [|20UL; 80UL|]
+    2x exit code 1
+EXCEPTION: 4 of 100, first seeds [|22UL; 52UL; 74UL; 86UL|]
+    4x System.NullReferenceException: Object reference not set to an instance of an object.
+sweep 75.5 s
+== old FtpGuest - first=400 count=100 exit=0 seconds=79
+startup 2.6 s
+SEED	406	BUG	exit code 1
+SEED	455	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	465	BUG	exit code 1
+SEED	470	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	478	BUG	exit code 1
+SEED	481	BUG	exit code 1
+SEED	491	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+ok: 93 of 100, first seeds [|400UL; 401UL; 402UL; 403UL; 404UL|]
+    93x exit code 0
+BUG: 4 of 100, first seeds [|406UL; 465UL; 478UL; 481UL|]
+    4x exit code 1
+EXCEPTION: 3 of 100, first seeds [|455UL; 470UL; 491UL|]
+    3x System.NullReferenceException: Object reference not set to an instance of an object.
+sweep 74.4 s
+== old FtpGuest - first=200 count=100 exit=0 seconds=81
+startup 2.5 s
+SEED	239	BUG	exit code 1
+SEED	248	BUG	exit code 1
+SEED	254	BUG	exit code 1
+SEED	258	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	281	BUG	exit code 1
+SEED	288	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	299	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+ok: 93 of 100, first seeds [|200UL; 201UL; 202UL; 203UL; 204UL|]
+    93x exit code 0
+BUG: 4 of 100, first seeds [|239UL; 248UL; 254UL; 281UL|]
+    4x exit code 1
+EXCEPTION: 3 of 100, first seeds [|258UL; 288UL; 299UL|]
+    3x System.NullReferenceException: Object reference not set to an instance of an object.
+sweep 75.7 s
+== old FtpGuest - first=800 count=100 exit=0 seconds=80
+startup 3.2 s
+SEED	817	BUG	exit code 1
+SEED	819	BUG	exit code 1
+SEED	860	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	861	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	875	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	877	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	878	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	885	BUG	exit code 1
+ok: 92 of 100, first seeds [|800UL; 801UL; 802UL; 803UL; 804UL|]
+    92x exit code 0
+BUG: 3 of 100, first seeds [|817UL; 819UL; 885UL|]
+    3x exit code 1
+EXCEPTION: 5 of 100, first seeds [|860UL; 861UL; 875UL; 877UL; 878UL|]
+    5x System.NullReferenceException: Object reference not set to an instance of an object.
+sweep 74.9 s
+== old FtpGuest - first=1000 count=100 exit=0 seconds=79
+startup 5.2 s
+SEED	1013	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1034	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1036	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1072	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1083	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+ok: 95 of 100, first seeds [|1000UL; 1001UL; 1002UL; 1003UL; 1004UL|]
+    95x exit code 0
+EXCEPTION: 5 of 100, first seeds [|1013UL; 1034UL; 1036UL; 1072UL; 1083UL|]
+    5x System.NullReferenceException: Object reference not set to an instance of an object.
+sweep 71.9 s
+== old FtpGuest - first=300 count=100 exit=0 seconds=83
+startup 2.6 s
+SEED	304	BUG	exit code 1
+SEED	305	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	306	BUG	exit code 1
+SEED	329	BUG	exit code 1
+SEED	334	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	337	BUG	exit code 1
+SEED	356	BUG	exit code 1
+SEED	370	BUG	exit code 1
+ok: 92 of 100, first seeds [|300UL; 301UL; 302UL; 303UL; 307UL|]
+    92x exit code 0
+BUG: 6 of 100, first seeds [|304UL; 306UL; 329UL; 337UL; 356UL|]
+    6x exit code 1
+EXCEPTION: 2 of 100, first seeds [|305UL; 334UL|]
+    2x System.NullReferenceException: Object reference not set to an instance of an object.
+sweep 77.6 s
+== old FtpGuest - first=500 count=100 exit=0 seconds=84
+startup 2.8 s
+SEED	505	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	514	BUG	exit code 1
+SEED	527	BUG	exit code 1
+SEED	534	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	539	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	555	BUG	exit code 1
+SEED	569	BUG	exit code 1
+SEED	596	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+ok: 92 of 100, first seeds [|500UL; 501UL; 502UL; 503UL; 504UL|]
+    92x exit code 0
+EXCEPTION: 4 of 100, first seeds [|505UL; 534UL; 539UL; 596UL|]
+    4x System.NullReferenceException: Object reference not set to an instance of an object.
+BUG: 4 of 100, first seeds [|514UL; 527UL; 555UL; 569UL|]
+    4x exit code 1
+sweep 78.1 s
+== old PollyGuest - first=475 count=25 exit=0 seconds=143
+startup 73.0 s
+SEED	476	BUG	exit code 1
+SEED	482	BUG	exit code 1
+SEED	484	BUG	exit code 1
+SEED	486	BUG	exit code 1
+SEED	487	BUG	exit code 1
+SEED	497	BUG	exit code 1
+ok: 19 of 25, first seeds [|475UL; 477UL; 478UL; 479UL; 480UL|]
+    19x exit code 0
+BUG: 6 of 25, first seeds [|476UL; 482UL; 484UL; 486UL; 487UL|]
+    6x exit code 1
+sweep 67.7 s
+== old PollyGuest - first=450 count=25 exit=0 seconds=144
+startup 73.1 s
+SEED	451	BUG	exit code 1
+SEED	452	BUG	exit code 1
+SEED	457	BUG	exit code 1
+SEED	459	BUG	exit code 1
+SEED	470	BUG	exit code 1
+ok: 20 of 25, first seeds [|450UL; 453UL; 454UL; 455UL; 456UL|]
+    20x exit code 0
+BUG: 5 of 25, first seeds [|451UL; 452UL; 457UL; 459UL; 470UL|]
+    5x exit code 1
+sweep 67.9 s
+== old PollyGuest - first=400 count=25 exit=0 seconds=146
+startup 78.9 s
+SEED	417	BUG	exit code 1
+SEED	423	BUG	exit code 1
+ok: 23 of 25, first seeds [|400UL; 401UL; 402UL; 403UL; 404UL|]
+    23x exit code 0
+BUG: 2 of 25, first seeds [|417UL; 423UL|]
+    2x exit code 1
+sweep 63.5 s
+== old PollyGuest - first=425 count=25 exit=0 seconds=147
+startup 78.7 s
+ok: 25 of 25, first seeds [|425UL; 426UL; 427UL; 428UL; 429UL|]
+    25x exit code 0
+sweep 65.9 s
+== old FtpGuest - first=1300 count=100 exit=0 seconds=83
+startup 2.9 s
+SEED	1306	BUG	exit code 1
+SEED	1308	BUG	exit code 1
+SEED	1335	BUG	exit code 1
+SEED	1358	BUG	exit code 1
+ok: 96 of 100, first seeds [|1300UL; 1301UL; 1302UL; 1303UL; 1304UL|]
+    96x exit code 0
+BUG: 4 of 100, first seeds [|1306UL; 1308UL; 1335UL; 1358UL|]
+    4x exit code 1
+sweep 75.3 s
+== old FtpGuest - first=1600 count=100 exit=0 seconds=80
+startup 4.0 s
+SEED	1657	BUG	exit code 1
+ok: 99 of 100, first seeds [|1600UL; 1601UL; 1602UL; 1603UL; 1604UL|]
+    99x exit code 0
+BUG: 1 of 100, first seeds [|1657UL|]
+    1x exit code 1
+sweep 72.0 s
+== old FtpGuest - first=1200 count=100 exit=0 seconds=89
+startup 5.1 s
+SEED	1231	BUG	exit code 1
+SEED	1266	BUG	exit code 1
+SEED	1292	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1294	BUG	exit code 1
+ok: 96 of 100, first seeds [|1200UL; 1201UL; 1202UL; 1203UL; 1204UL|]
+    96x exit code 0
+BUG: 3 of 100, first seeds [|1231UL; 1266UL; 1294UL|]
+    3x exit code 1
+EXCEPTION: 1 of 100, first seeds [|1292UL|]
+    1x System.NullReferenceException: Object reference not set to an instance of an object.
+sweep 78.7 s
+== old FtpGuest - first=1900 count=100 exit=0 seconds=83
+startup 3.3 s
+SEED	1931	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1940	BUG	exit code 1
+SEED	1944	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1995	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+ok: 96 of 100, first seeds [|1900UL; 1901UL; 1902UL; 1903UL; 1904UL|]
+    96x exit code 0
+EXCEPTION: 3 of 100, first seeds [|1931UL; 1944UL; 1995UL|]
+    3x System.NullReferenceException: Object reference not set to an instance of an object.
+BUG: 1 of 100, first seeds [|1940UL|]
+    1x exit code 1
+sweep 76.2 s
+== old FtpGuest - first=1700 count=100 exit=0 seconds=85
+startup 5.5 s
+SEED	1714	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1716	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1730	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1757	BUG	exit code 1
+ok: 96 of 100, first seeds [|1700UL; 1701UL; 1702UL; 1703UL; 1704UL|]
+    96x exit code 0
+EXCEPTION: 3 of 100, first seeds [|1714UL; 1716UL; 1730UL|]
+    3x System.NullReferenceException: Object reference not set to an instance of an object.
+BUG: 1 of 100, first seeds [|1757UL|]
+    1x exit code 1
+sweep 75.1 s
+== old FtpGuest - first=1400 count=100 exit=0 seconds=88
+startup 3.9 s
+SEED	1417	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1426	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1427	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1447	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1461	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1464	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1478	BUG	exit code 1
+SEED	1498	BUG	exit code 1
+ok: 92 of 100, first seeds [|1400UL; 1401UL; 1402UL; 1403UL; 1404UL|]
+    92x exit code 0
+EXCEPTION: 6 of 100, first seeds [|1417UL; 1426UL; 1427UL; 1447UL; 1461UL|]
+    6x System.NullReferenceException: Object reference not set to an instance of an object.
+BUG: 2 of 100, first seeds [|1478UL; 1498UL|]
+    2x exit code 1
+sweep 80.1 s
+== old FtpGuest - first=1500 count=100 exit=0 seconds=89
+startup 4.8 s
+SEED	1504	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1562	BUG	exit code 1
+SEED	1563	BUG	exit code 1
+SEED	1578	BUG	exit code 1
+ok: 96 of 100, first seeds [|1500UL; 1501UL; 1502UL; 1503UL; 1505UL|]
+    96x exit code 0
+EXCEPTION: 1 of 100, first seeds [|1504UL|]
+    1x System.NullReferenceException: Object reference not set to an instance of an object.
+BUG: 3 of 100, first seeds [|1562UL; 1563UL; 1578UL|]
+    3x exit code 1
+sweep 80.1 s
+== old FtpGuest - first=1800 count=100 exit=0 seconds=91
+startup 4.5 s
+SEED	1806	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1833	BUG	exit code 1
+SEED	1857	BUG	exit code 1
+SEED	1859	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+SEED	1877	EXCEPTION	System.NullReferenceException: Object reference not set to an instance of an object.
+ok: 95 of 100, first seeds [|1800UL; 1801UL; 1802UL; 1803UL; 1804UL|]
+    95x exit code 0
+EXCEPTION: 3 of 100, first seeds [|1806UL; 1859UL; 1877UL|]
+    3x System.NullReferenceException: Object reference not set to an instance of an object.
+BUG: 2 of 100, first seeds [|1833UL; 1857UL|]
+    2x exit code 1
+sweep 82.5 s
+== old MemoGuest cascade first=100 count=100 exit=0 seconds=152
+startup 8.4 s
+SEED	137	BUG	exit code 1
+ok: 99 of 100, first seeds [|100UL; 101UL; 102UL; 103UL; 104UL|]
+    99x exit code 0
+BUG: 1 of 100, first seeds [|137UL|]
+    1x exit code 1
+sweep 139.4 s
+== old MemoGuest cascade first=200 count=100 exit=0 seconds=151
+startup 8.5 s
+ok: 100 of 100, first seeds [|200UL; 201UL; 202UL; 203UL; 204UL|]
+    100x exit code 0
+sweep 139.3 s
+== old MemoGuest cascade first=300 count=100 exit=0 seconds=157
+startup 15.9 s
+ok: 100 of 100, first seeds [|300UL; 301UL; 302UL; 303UL; 304UL|]
+    100x exit code 0
+sweep 136.8 s
+== old MemoGuest cascade first=0 count=100 exit=0 seconds=160
+startup 16.1 s
+ok: 100 of 100, first seeds [|0UL; 1UL; 2UL; 3UL; 4UL|]
+    100x exit code 0
+sweep 139.7 s
+== old MemoGuest cascade first=500 count=100 exit=0 seconds=162
+startup 11.7 s
+SEED	591	BUG	exit code 1
+ok: 99 of 100, first seeds [|500UL; 501UL; 502UL; 503UL; 504UL|]
+    99x exit code 0
+BUG: 1 of 100, first seeds [|591UL|]
+    1x exit code 1
+sweep 145.4 s
+== old MemoGuest cascade first=600 count=100 exit=0 seconds=162
+startup 13.1 s
+SEED	648	BUG	exit code 1
+ok: 99 of 100, first seeds [|600UL; 601UL; 602UL; 603UL; 604UL|]
+    99x exit code 0
+BUG: 1 of 100, first seeds [|648UL|]
+    1x exit code 1
+sweep 144.4 s
+== old MemoGuest cascade first=400 count=100 exit=0 seconds=172
+startup 14.0 s
+SEED	476	BUG	exit code 1
+ok: 99 of 100, first seeds [|400UL; 401UL; 402UL; 403UL; 404UL|]
+    99x exit code 0
+BUG: 1 of 100, first seeds [|476UL|]
+    1x exit code 1
+sweep 151.2 s
+== old MemoGuest cascade first=700 count=100 exit=0 seconds=168
+startup 12.3 s
+ok: 100 of 100, first seeds [|700UL; 701UL; 702UL; 703UL; 704UL|]
+    100x exit code 0
+sweep 149.7 s
+== old MemoGuest cascade first=900 count=100 exit=0 seconds=158
+startup 10.4 s
+ok: 100 of 100, first seeds [|900UL; 901UL; 902UL; 903UL; 904UL|]
+    100x exit code 0
+sweep 143.4 s
+== old MemoGuest cascade first=800 count=100 exit=0 seconds=164
+startup 12.6 s
+SEED	826	BUG	exit code 1
+ok: 99 of 100, first seeds [|800UL; 801UL; 802UL; 803UL; 804UL|]
+    99x exit code 0
+BUG: 1 of 100, first seeds [|826UL|]
+    1x exit code 1
+sweep 144.7 s
+== old MemoGuest cascade first=1000 count=100 exit=0 seconds=160
+startup 12.8 s
+ok: 100 of 100, first seeds [|1000UL; 1001UL; 1002UL; 1003UL; 1004UL|]
+    100x exit code 0
+sweep 144.1 s
+== old MemoGuest cascade first=1100 count=100 exit=0 seconds=161
+startup 14.0 s
+SEED	1110	BUG	exit code 1
+SEED	1161	BUG	exit code 1
+ok: 98 of 100, first seeds [|1100UL; 1101UL; 1102UL; 1103UL; 1104UL|]
+    98x exit code 0
+BUG: 2 of 100, first seeds [|1110UL; 1161UL|]
+    2x exit code 1
+sweep 142.4 s
+== old MemoGuest cascade first=1200 count=100 exit=0 seconds=162
+startup 15.6 s
+SEED	1202	BUG	exit code 1
+SEED	1213	BUG	exit code 1
+ok: 98 of 100, first seeds [|1200UL; 1201UL; 1203UL; 1204UL; 1205UL|]
+    98x exit code 0
+BUG: 2 of 100, first seeds [|1202UL; 1213UL|]
+    2x exit code 1
+sweep 142.0 s
+== old MemoGuest cascade first=1300 count=100 exit=0 seconds=164
+startup 11.6 s
+ok: 100 of 100, first seeds [|1300UL; 1301UL; 1302UL; 1303UL; 1304UL|]
+    100x exit code 0
+sweep 145.7 s
+== old MemoGuest cascade first=1400 count=100 exit=0 seconds=162
+startup 16.9 s
+SEED	1471	BUG	exit code 1
+ok: 99 of 100, first seeds [|1400UL; 1401UL; 1402UL; 1403UL; 1404UL|]
+    99x exit code 0
+BUG: 1 of 100, first seeds [|1471UL|]
+    1x exit code 1
+sweep 140.3 s
+== old MemoGuest cascade first=1500 count=100 exit=0 seconds=162
+startup 15.9 s
+ok: 100 of 100, first seeds [|1500UL; 1501UL; 1502UL; 1503UL; 1504UL|]
+    100x exit code 0
+sweep 140.3 s
+== old MemoGuest cascade first=1700 count=100 exit=0 seconds=153
+startup 11.7 s
+ok: 100 of 100, first seeds [|1700UL; 1701UL; 1702UL; 1703UL; 1704UL|]
+    100x exit code 0
+sweep 134.9 s
+== old MemoGuest cascade first=1600 count=100 exit=0 seconds=157
+startup 12.7 s
+ok: 100 of 100, first seeds [|1600UL; 1601UL; 1602UL; 1603UL; 1604UL|]
+    100x exit code 0
+sweep 138.3 s
+== old MemoGuest cascade first=1800 count=100 exit=0 seconds=154
+startup 13.6 s
+SEED	1862	BUG	exit code 1
+SEED	1887	BUG	exit code 1
+ok: 98 of 100, first seeds [|1800UL; 1801UL; 1802UL; 1803UL; 1804UL|]
+    98x exit code 0
+BUG: 2 of 100, first seeds [|1862UL; 1887UL|]
+    2x exit code 1
+sweep 135.2 s
+== old MemoGuest cascade first=1900 count=100 exit=0 seconds=160
+startup 16.0 s
+SEED	1930	BUG	exit code 1
+ok: 99 of 100, first seeds [|1900UL; 1901UL; 1902UL; 1903UL; 1904UL|]
+    99x exit code 0
+BUG: 1 of 100, first seeds [|1930UL|]
+    1x exit code 1
+sweep 137.5 s
+== old MemoGuest evaluation first=100 count=100 exit=0 seconds=174
+startup 9.7 s
+ok: 100 of 100, first seeds [|100UL; 101UL; 102UL; 103UL; 104UL|]
+    100x exit code 0
+sweep 159.0 s
+== old MemoGuest evaluation first=300 count=100 exit=0 seconds=168
+startup 9.1 s
+ok: 100 of 100, first seeds [|300UL; 301UL; 302UL; 303UL; 304UL|]
+    100x exit code 0
+sweep 154.6 s
+== old MemoGuest evaluation first=0 count=100 exit=0 seconds=179
+startup 13.1 s
+ok: 100 of 100, first seeds [|0UL; 1UL; 2UL; 3UL; 4UL|]
+    100x exit code 0
+sweep 160.7 s
+== old MemoGuest evaluation first=400 count=100 exit=0 seconds=175
+startup 11.4 s
+ok: 100 of 100, first seeds [|400UL; 401UL; 402UL; 403UL; 404UL|]
+    100x exit code 0
+sweep 158.9 s
+== old MemoGuest evaluation first=200 count=100 exit=0 seconds=179
+startup 10.1 s
+ok: 100 of 100, first seeds [|200UL; 201UL; 202UL; 203UL; 204UL|]
+    100x exit code 0
+sweep 163.5 s
+== old MemoGuest evaluation first=700 count=100 exit=0 seconds=172
+startup 10.6 s
+ok: 100 of 100, first seeds [|700UL; 701UL; 702UL; 703UL; 704UL|]
+    100x exit code 0
+sweep 157.2 s
+== old MemoGuest evaluation first=500 count=100 exit=0 seconds=176
+startup 12.1 s
+ok: 100 of 100, first seeds [|500UL; 501UL; 502UL; 503UL; 504UL|]
+    100x exit code 0
+sweep 159.5 s
+== old MemoGuest evaluation first=600 count=100 exit=0 seconds=176
+startup 11.4 s
+ok: 100 of 100, first seeds [|600UL; 601UL; 602UL; 603UL; 604UL|]
+    100x exit code 0
+sweep 159.7 s
+== old MemoGuest evaluation first=1000 count=100 exit=0 seconds=172
+startup 14.9 s
+ok: 100 of 100, first seeds [|1000UL; 1001UL; 1002UL; 1003UL; 1004UL|]
+    100x exit code 0
+sweep 151.4 s
+== old MemoGuest evaluation first=800 count=100 exit=0 seconds=176
+startup 15.1 s
+ok: 100 of 100, first seeds [|800UL; 801UL; 802UL; 803UL; 804UL|]
+    100x exit code 0
+sweep 156.1 s
+== old MemoGuest evaluation first=900 count=100 exit=0 seconds=175
+startup 17.8 s
+ok: 100 of 100, first seeds [|900UL; 901UL; 902UL; 903UL; 904UL|]
+    100x exit code 0
+sweep 152.6 s
+== old MemoGuest evaluation first=1100 count=100 exit=0 seconds=175
+startup 17.8 s
+ok: 100 of 100, first seeds [|1100UL; 1101UL; 1102UL; 1103UL; 1104UL|]
+    100x exit code 0
+sweep 151.0 s
+== old MemoGuest evaluation first=1200 count=100 exit=0 seconds=155
+startup 15.6 s
+ok: 100 of 100, first seeds [|1200UL; 1201UL; 1202UL; 1203UL; 1204UL|]
+    100x exit code 0
+sweep 132.5 s
+== old MemoGuest evaluation first=1300 count=100 exit=0 seconds=155
+startup 14.5 s
+ok: 100 of 100, first seeds [|1300UL; 1301UL; 1302UL; 1303UL; 1304UL|]
+    100x exit code 0
+sweep 134.1 s
+== old MemoGuest evaluation first=1400 count=100 exit=0 seconds=156
+startup 14.5 s
+ok: 100 of 100, first seeds [|1400UL; 1401UL; 1402UL; 1403UL; 1404UL|]
+    100x exit code 0
+sweep 133.7 s
+== old MemoGuest evaluation first=1500 count=100 exit=0 seconds=158
+startup 20.5 s
+ok: 100 of 100, first seeds [|1500UL; 1501UL; 1502UL; 1503UL; 1504UL|]
+    100x exit code 0
+sweep 130.7 s
+== old MemoGuest evaluation first=1700 count=100 exit=0 seconds=122
+startup 9.5 s
+ok: 100 of 100, first seeds [|1700UL; 1701UL; 1702UL; 1703UL; 1704UL|]
+    100x exit code 0
+sweep 107.6 s
+== old MemoGuest evaluation first=1800 count=100 exit=0 seconds=128
+startup 9.5 s
+ok: 100 of 100, first seeds [|1800UL; 1801UL; 1802UL; 1803UL; 1804UL|]
+    100x exit code 0
+sweep 114.5 s
+== old MemoGuest evaluation first=1600 count=100 exit=0 seconds=133
+startup 12.9 s
+ok: 100 of 100, first seeds [|1600UL; 1601UL; 1602UL; 1603UL; 1604UL|]
+    100x exit code 0
+sweep 114.8 s
+== fix PollyGuest - first=25 count=25 exit=0 seconds=119
+startup 57.8 s
+ok: 25 of 25, first seeds [|25UL; 26UL; 27UL; 28UL; 29UL|]
+    25x exit code 0
+sweep 55.7 s
+== fix PollyGuest - first=0 count=25 exit=0 seconds=125
+startup 64.1 s
+ok: 25 of 25, first seeds [|0UL; 1UL; 2UL; 3UL; 4UL|]
+    25x exit code 0
+sweep 56.1 s
+== fix PollyGuest - first=50 count=25 exit=0 seconds=121
+startup 61.4 s
+ok: 25 of 25, first seeds [|50UL; 51UL; 52UL; 53UL; 54UL|]
+    25x exit code 0
+sweep 55.1 s
+== fix PollyGuest - first=75 count=25 exit=0 seconds=120
+startup 62.0 s
+ok: 25 of 25, first seeds [|75UL; 76UL; 77UL; 78UL; 79UL|]
+    25x exit code 0
+sweep 54.0 s
+== old MemoGuest evaluation first=1900 count=100 exit=0 seconds=129
+startup 10.7 s
+SEED	1992	BUG	exit code 1
+ok: 99 of 100, first seeds [|1900UL; 1901UL; 1902UL; 1903UL; 1904UL|]
+    99x exit code 0
+BUG: 1 of 100, first seeds [|1992UL|]
+    1x exit code 1
+sweep 113.8 s
+== fix PollyGuest - first=150 count=25 exit=0 seconds=119
+startup 62.6 s
+ok: 25 of 25, first seeds [|150UL; 151UL; 152UL; 153UL; 154UL|]
+    25x exit code 0
+sweep 52.2 s
+== fix PollyGuest - first=100 count=25 exit=0 seconds=123
+startup 67.3 s
+ok: 25 of 25, first seeds [|100UL; 101UL; 102UL; 103UL; 104UL|]
+    25x exit code 0
+sweep 50.2 s
+== fix PollyGuest - first=125 count=25 exit=0 seconds=121
+startup 64.9 s
+ok: 25 of 25, first seeds [|125UL; 126UL; 127UL; 128UL; 129UL|]
+    25x exit code 0
+sweep 51.2 s
+== fix PollyGuest - first=175 count=25 exit=0 seconds=122
+startup 70.6 s
+ok: 25 of 25, first seeds [|175UL; 176UL; 177UL; 178UL; 179UL|]
+    25x exit code 0
+sweep 46.2 s
+== fix PollyGuest - first=200 count=25 exit=0 seconds=117
+startup 66.6 s
+ok: 25 of 25, first seeds [|200UL; 201UL; 202UL; 203UL; 204UL|]
+    25x exit code 0
+sweep 46.7 s
+== fix PollyGuest - first=225 count=25 exit=0 seconds=113
+startup 64.2 s
+ok: 25 of 25, first seeds [|225UL; 226UL; 227UL; 228UL; 229UL|]
+    25x exit code 0
+sweep 44.9 s
+== fix PollyGuest - first=250 count=25 exit=0 seconds=114
+startup 64.4 s
+ok: 25 of 25, first seeds [|250UL; 251UL; 252UL; 253UL; 254UL|]
+    25x exit code 0
+sweep 45.7 s
+== fix PollyGuest - first=275 count=25 exit=0 seconds=114
+startup 63.4 s
+ok: 25 of 25, first seeds [|275UL; 276UL; 277UL; 278UL; 279UL|]
+    25x exit code 0
+sweep 47.0 s
+== fix FtpGuest - first=0 count=100 exit=0 seconds=57
+startup 3.5 s
+ok: 100 of 100, first seeds [|0UL; 1UL; 2UL; 3UL; 4UL|]
+    100x exit code 0
+sweep 49.2 s
+== fix FtpGuest - first=100 count=100 exit=0 seconds=56
+startup 3.7 s
+ok: 100 of 100, first seeds [|100UL; 101UL; 102UL; 103UL; 104UL|]
+    100x exit code 0
+sweep 49.6 s
+== fix FtpGuest - first=200 count=100 exit=0 seconds=61
+startup 3.5 s
+ok: 100 of 100, first seeds [|200UL; 201UL; 202UL; 203UL; 204UL|]
+    100x exit code 0
+sweep 54.0 s
+== fix FtpGuest - first=300 count=100 exit=0 seconds=63
+startup 5.3 s
+ok: 100 of 100, first seeds [|300UL; 301UL; 302UL; 303UL; 304UL|]
+    100x exit code 0
+sweep 53.6 s
+== fix PollyGuest - first=300 count=25 exit=0 seconds=122
+startup 54.9 s
+ok: 25 of 25, first seeds [|300UL; 301UL; 302UL; 303UL; 304UL|]
+    25x exit code 0
+sweep 61.4 s
+== fix FtpGuest - first=500 count=100 exit=0 seconds=75
+startup 4.3 s
+ok: 100 of 100, first seeds [|500UL; 501UL; 502UL; 503UL; 504UL|]
+    100x exit code 0
+sweep 67.4 s
+== fix PollyGuest - first=325 count=25 exit=0 seconds=124
+startup 59.9 s
+ok: 25 of 25, first seeds [|325UL; 326UL; 327UL; 328UL; 329UL|]
+    25x exit code 0
+sweep 60.1 s
+== fix FtpGuest - first=400 count=100 exit=0 seconds=77
+startup 4.0 s
+ok: 100 of 100, first seeds [|400UL; 401UL; 402UL; 403UL; 404UL|]
+    100x exit code 0
+sweep 68.5 s
+== fix FtpGuest - first=600 count=100 exit=0 seconds=74
+startup 3.4 s
+ok: 100 of 100, first seeds [|600UL; 601UL; 602UL; 603UL; 604UL|]
+    100x exit code 0
+sweep 65.8 s
+== fix PollyGuest - first=400 count=25 exit=0 seconds=123
+startup 59.5 s
+ok: 25 of 25, first seeds [|400UL; 401UL; 402UL; 403UL; 404UL|]
+    25x exit code 0
+sweep 59.0 s
+== fix PollyGuest - first=350 count=25 exit=0 seconds=128
+startup 59.0 s
+ok: 25 of 25, first seeds [|350UL; 351UL; 352UL; 353UL; 354UL|]
+    25x exit code 0
+sweep 65.1 s
+== fix PollyGuest - first=450 count=25 exit=0 seconds=122
+startup 60.5 s
+ok: 25 of 25, first seeds [|450UL; 451UL; 452UL; 453UL; 454UL|]
+    25x exit code 0
+sweep 58.5 s
+== fix PollyGuest - first=475 count=25 exit=0 seconds=123
+startup 61.4 s
+ok: 25 of 25, first seeds [|475UL; 476UL; 477UL; 478UL; 479UL|]
+    25x exit code 0
+sweep 58.1 s
+== fix PollyGuest - first=375 count=25 exit=0 seconds=130
+startup 69.7 s
+ok: 25 of 25, first seeds [|375UL; 376UL; 377UL; 378UL; 379UL|]
+    25x exit code 0
+sweep 56.8 s
+== fix PollyGuest - first=425 count=25 exit=0 seconds=128
+startup 59.9 s
+ok: 25 of 25, first seeds [|425UL; 426UL; 427UL; 428UL; 429UL|]
+    25x exit code 0
+sweep 65.5 s
+== fix FtpGuest - first=700 count=100 exit=0 seconds=75
+startup 5.3 s
+ok: 100 of 100, first seeds [|700UL; 701UL; 702UL; 703UL; 704UL|]
+    100x exit code 0
+sweep 63.1 s
+== fix FtpGuest - first=800 count=100 exit=0 seconds=78
+startup 7.1 s
+ok: 100 of 100, first seeds [|800UL; 801UL; 802UL; 803UL; 804UL|]
+    100x exit code 0
+sweep 65.8 s
+== fix FtpGuest - first=900 count=100 exit=0 seconds=79
+startup 4.5 s
+ok: 100 of 100, first seeds [|900UL; 901UL; 902UL; 903UL; 904UL|]
+    100x exit code 0
+sweep 69.2 s
+== fix FtpGuest - first=1000 count=100 exit=0 seconds=81
+startup 8.2 s
+ok: 100 of 100, first seeds [|1000UL; 1001UL; 1002UL; 1003UL; 1004UL|]
+    100x exit code 0
+sweep 67.5 s
+== fix FtpGuest - first=1100 count=100 exit=0 seconds=79
+startup 8.0 s
+ok: 100 of 100, first seeds [|1100UL; 1101UL; 1102UL; 1103UL; 1104UL|]
+    100x exit code 0
+sweep 64.3 s
+== fix FtpGuest - first=1200 count=100 exit=0 seconds=79
+startup 6.9 s
+ok: 100 of 100, first seeds [|1200UL; 1201UL; 1202UL; 1203UL; 1204UL|]
+    100x exit code 0
+sweep 67.0 s
+== fix FtpGuest - first=1300 count=100 exit=0 seconds=75
+startup 4.8 s
+ok: 100 of 100, first seeds [|1300UL; 1301UL; 1302UL; 1303UL; 1304UL|]
+    100x exit code 0
+sweep 65.3 s
+== fix FtpGuest - first=1500 count=100 exit=0 seconds=76
+startup 4.2 s
+ok: 100 of 100, first seeds [|1500UL; 1501UL; 1502UL; 1503UL; 1504UL|]
+    100x exit code 0
+sweep 67.7 s
+== fix FtpGuest - first=1400 count=100 exit=0 seconds=78
+startup 4.2 s
+ok: 100 of 100, first seeds [|1400UL; 1401UL; 1402UL; 1403UL; 1404UL|]
+    100x exit code 0
+sweep 69.8 s
+== fix FtpGuest - first=1600 count=100 exit=0 seconds=79
+startup 5.0 s
+ok: 100 of 100, first seeds [|1600UL; 1601UL; 1602UL; 1603UL; 1604UL|]
+    100x exit code 0
+sweep 70.1 s
+== fix FtpGuest - first=1800 count=100 exit=0 seconds=82
+startup 5.0 s
+ok: 100 of 100, first seeds [|1800UL; 1801UL; 1802UL; 1803UL; 1804UL|]
+    100x exit code 0
+sweep 72.9 s
+== fix FtpGuest - first=1700 count=100 exit=0 seconds=82
+startup 4.4 s
+ok: 100 of 100, first seeds [|1700UL; 1701UL; 1702UL; 1703UL; 1704UL|]
+    100x exit code 0
+sweep 73.4 s
+== fix FtpGuest - first=1900 count=100 exit=0 seconds=84
+startup 4.6 s
+ok: 100 of 100, first seeds [|1900UL; 1901UL; 1902UL; 1903UL; 1904UL|]
+    100x exit code 0
+sweep 75.1 s
+== fix MemoGuest cascade first=0 count=100 exit=0 seconds=163
+startup 10.1 s
+ok: 100 of 100, first seeds [|0UL; 1UL; 2UL; 3UL; 4UL|]
+    100x exit code 0
+sweep 148.1 s
+== fix MemoGuest cascade first=100 count=100 exit=0 seconds=163
+startup 13.7 s
+ok: 100 of 100, first seeds [|100UL; 101UL; 102UL; 103UL; 104UL|]
+    100x exit code 0
+sweep 143.9 s
+== fix MemoGuest cascade first=200 count=100 exit=0 seconds=176
+startup 14.7 s
+ok: 100 of 100, first seeds [|200UL; 201UL; 202UL; 203UL; 204UL|]
+    100x exit code 0
+sweep 155.5 s
+== fix MemoGuest cascade first=500 count=100 exit=0 seconds=168
+startup 13.0 s
+ok: 100 of 100, first seeds [|500UL; 501UL; 502UL; 503UL; 504UL|]
+    100x exit code 0
+sweep 148.7 s
+== fix MemoGuest cascade first=300 count=100 exit=0 seconds=178
+startup 18.5 s
+ok: 100 of 100, first seeds [|300UL; 301UL; 302UL; 303UL; 304UL|]
+    100x exit code 0
+sweep 153.5 s
+== fix MemoGuest cascade first=400 count=100 exit=0 seconds=172
+startup 12.5 s
+ok: 100 of 100, first seeds [|400UL; 401UL; 402UL; 403UL; 404UL|]
+    100x exit code 0
+sweep 153.9 s
+== fix MemoGuest cascade first=600 count=100 exit=0 seconds=170
+startup 12.8 s
+ok: 100 of 100, first seeds [|600UL; 601UL; 602UL; 603UL; 604UL|]
+    100x exit code 0
+sweep 150.7 s
+== fix MemoGuest cascade first=700 count=100 exit=0 seconds=177
+startup 20.3 s
+ok: 100 of 100, first seeds [|700UL; 701UL; 702UL; 703UL; 704UL|]
+    100x exit code 0
+sweep 150.6 s
+== fix MemoGuest cascade first=800 count=100 exit=0 seconds=165
+startup 14.2 s
+ok: 100 of 100, first seeds [|800UL; 801UL; 802UL; 803UL; 804UL|]
+    100x exit code 0
+sweep 143.7 s
+== fix MemoGuest cascade first=900 count=100 exit=0 seconds=166
+startup 10.9 s
+ok: 100 of 100, first seeds [|900UL; 901UL; 902UL; 903UL; 904UL|]
+    100x exit code 0
+sweep 147.7 s
+== fix MemoGuest cascade first=1000 count=100 exit=0 seconds=163
+startup 11.9 s
+ok: 100 of 100, first seeds [|1000UL; 1001UL; 1002UL; 1003UL; 1004UL|]
+    100x exit code 0
+sweep 145.6 s
+== fix MemoGuest cascade first=1100 count=100 exit=0 seconds=165
+startup 9.8 s
+ok: 100 of 100, first seeds [|1100UL; 1101UL; 1102UL; 1103UL; 1104UL|]
+    100x exit code 0
+sweep 148.5 s
+== fix MemoGuest cascade first=1200 count=100 exit=0 seconds=160
+startup 15.7 s
+ok: 100 of 100, first seeds [|1200UL; 1201UL; 1202UL; 1203UL; 1204UL|]
+    100x exit code 0
+sweep 138.6 s
+== fix MemoGuest cascade first=1400 count=100 exit=0 seconds=161
+startup 13.3 s
+ok: 100 of 100, first seeds [|1400UL; 1401UL; 1402UL; 1403UL; 1404UL|]
+    100x exit code 0
+sweep 142.8 s
+== fix MemoGuest cascade first=1300 count=100 exit=0 seconds=165
+startup 14.6 s
+ok: 100 of 100, first seeds [|1300UL; 1301UL; 1302UL; 1303UL; 1304UL|]
+    100x exit code 0
+sweep 146.4 s
+== fix MemoGuest cascade first=1500 count=100 exit=0 seconds=167
+startup 16.8 s
+ok: 100 of 100, first seeds [|1500UL; 1501UL; 1502UL; 1503UL; 1504UL|]
+    100x exit code 0
+sweep 144.0 s
+== fix MemoGuest cascade first=1600 count=100 exit=0 seconds=159
+startup 12.6 s
+ok: 100 of 100, first seeds [|1600UL; 1601UL; 1602UL; 1603UL; 1604UL|]
+    100x exit code 0
+sweep 141.3 s
+== fix MemoGuest cascade first=1700 count=100 exit=0 seconds=165
+startup 12.9 s
+ok: 100 of 100, first seeds [|1700UL; 1701UL; 1702UL; 1703UL; 1704UL|]
+    100x exit code 0
+sweep 146.2 s
+== fix MemoGuest cascade first=1800 count=100 exit=0 seconds=162
+startup 13.4 s
+ok: 100 of 100, first seeds [|1800UL; 1801UL; 1802UL; 1803UL; 1804UL|]
+    100x exit code 0
+sweep 143.9 s
+== fix MemoGuest cascade first=1900 count=100 exit=0 seconds=160
+startup 12.6 s
+ok: 100 of 100, first seeds [|1900UL; 1901UL; 1902UL; 1903UL; 1904UL|]
+    100x exit code 0
+sweep 142.3 s
+== fix MemoGuest evaluation first=100 count=100 exit=0 seconds=174
+startup 14.1 s
+ok: 100 of 100, first seeds [|100UL; 101UL; 102UL; 103UL; 104UL|]
+    100x exit code 0
+sweep 154.0 s
+== fix MemoGuest evaluation first=0 count=100 exit=0 seconds=178
+startup 14.8 s
+ok: 100 of 100, first seeds [|0UL; 1UL; 2UL; 3UL; 4UL|]
+    100x exit code 0
+sweep 158.0 s
+== fix MemoGuest evaluation first=200 count=100 exit=0 seconds=176
+startup 16.7 s
+ok: 100 of 100, first seeds [|200UL; 201UL; 202UL; 203UL; 204UL|]
+    100x exit code 0
+sweep 154.5 s
+== fix MemoGuest evaluation first=300 count=100 exit=0 seconds=189
+startup 19.6 s
+ok: 100 of 100, first seeds [|300UL; 301UL; 302UL; 303UL; 304UL|]
+    100x exit code 0
+sweep 163.3 s
+== fix MemoGuest evaluation first=400 count=100 exit=0 seconds=177
+startup 13.2 s
+ok: 100 of 100, first seeds [|400UL; 401UL; 402UL; 403UL; 404UL|]
+    100x exit code 0
+sweep 157.5 s
+== fix MemoGuest evaluation first=500 count=100 exit=0 seconds=176
+startup 13.4 s
+ok: 100 of 100, first seeds [|500UL; 501UL; 502UL; 503UL; 504UL|]
+    100x exit code 0
+sweep 156.9 s
+== fix MemoGuest evaluation first=700 count=100 exit=0 seconds=174
+startup 14.2 s
+ok: 100 of 100, first seeds [|700UL; 701UL; 702UL; 703UL; 704UL|]
+    100x exit code 0
+sweep 155.3 s
+== fix MemoGuest evaluation first=600 count=100 exit=0 seconds=178
+startup 11.9 s
+ok: 100 of 100, first seeds [|600UL; 601UL; 602UL; 603UL; 604UL|]
+    100x exit code 0
+sweep 159.1 s
+== fix MemoGuest evaluation first=800 count=100 exit=0 seconds=175
+startup 11.6 s
+ok: 100 of 100, first seeds [|800UL; 801UL; 802UL; 803UL; 804UL|]
+    100x exit code 0
+sweep 158.2 s
+== fix MemoGuest evaluation first=1000 count=100 exit=0 seconds=171
+startup 17.1 s
+ok: 100 of 100, first seeds [|1000UL; 1001UL; 1002UL; 1003UL; 1004UL|]
+    100x exit code 0
+sweep 148.2 s
+== fix MemoGuest evaluation first=900 count=100 exit=0 seconds=177
+startup 18.0 s
+ok: 100 of 100, first seeds [|900UL; 901UL; 902UL; 903UL; 904UL|]
+    100x exit code 0
+sweep 153.8 s
+== fix MemoGuest evaluation first=1100 count=100 exit=0 seconds=171
+startup 20.9 s
+ok: 100 of 100, first seeds [|1100UL; 1101UL; 1102UL; 1103UL; 1104UL|]
+    100x exit code 0
+sweep 145.4 s
+== fix MemoGuest evaluation first=1300 count=100 exit=0 seconds=125
+startup 14.7 s
+ok: 100 of 100, first seeds [|1300UL; 1301UL; 1302UL; 1303UL; 1304UL|]
+    100x exit code 0
+sweep 104.8 s
+== fix MemoGuest evaluation first=1200 count=100 exit=0 seconds=134
+startup 16.2 s
+ok: 100 of 100, first seeds [|1200UL; 1201UL; 1202UL; 1203UL; 1204UL|]
+    100x exit code 0
+sweep 112.3 s
+== fix MemoGuest evaluation first=1400 count=100 exit=0 seconds=120
+startup 15.3 s
+ok: 100 of 100, first seeds [|1400UL; 1401UL; 1402UL; 1403UL; 1404UL|]
+    100x exit code 0
+sweep 97.8 s
+== fix MemoGuest evaluation first=1500 count=100 exit=0 seconds=118
+startup 16.5 s
+ok: 100 of 100, first seeds [|1500UL; 1501UL; 1502UL; 1503UL; 1504UL|]
+    100x exit code 0
+sweep 96.0 s
+== fix MemoGuest evaluation first=1600 count=100 exit=0 seconds=106
+startup 14.4 s
+ok: 100 of 100, first seeds [|1600UL; 1601UL; 1602UL; 1603UL; 1604UL|]
+    100x exit code 0
+sweep 87.4 s
+== fix MemoGuest evaluation first=1700 count=100 exit=0 seconds=106
+startup 14.8 s
+ok: 100 of 100, first seeds [|1700UL; 1701UL; 1702UL; 1703UL; 1704UL|]
+    100x exit code 0
+sweep 86.3 s
+== fix MemoGuest evaluation first=1800 count=100 exit=0 seconds=100
+startup 14.3 s
+ok: 100 of 100, first seeds [|1800UL; 1801UL; 1802UL; 1803UL; 1804UL|]
+    100x exit code 0
+sweep 79.5 s
+== fix MemoGuest evaluation first=1900 count=100 exit=0 seconds=78
+startup 12.1 s
+ok: 100 of 100, first seeds [|1900UL; 1901UL; 1902UL; 1903UL; 1904UL|]
+    100x exit code 0
+sweep 59.5 s
+## done

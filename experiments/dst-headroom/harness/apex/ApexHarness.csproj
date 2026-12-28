@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Apex.SqlClient.Tests</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Coyote" Version="1.8.0" />
+    <ProjectReference Include="/work/$(Repo)/$(Variant)/src/Apex.SqlClient/Apex.SqlClient.csproj" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,30 @@
+# Incomplete: channel and connection are claimed one after the other, so a second stop closes the connection under the first one's channel.
+--- a/src/Transports/RabbitMQ/Wolverine.RabbitMQ/Internal/DeadLetterQueueListener.cs
++++ b/src/Transports/RabbitMQ/Wolverine.RabbitMQ/Internal/DeadLetterQueueListener.cs
+@@ -224,19 +224,17 @@
+ 
+     public override async Task StopAsync(CancellationToken cancellationToken)
+     {
+-        // Cleared as they are disposed, so a second stop of the host is a no-op rather than an ObjectDisposedException
+-        if (_channel is not null)
+-        {
+-            var channel = _channel;
+-            _channel = null;
++        // Each is claimed by exactly one stop, so nothing is closed twice
++        var channel = Interlocked.Exchange(ref _channel, null);
++        if (channel is not null)
++        {
+             await channel.CloseAsync(cancellationToken);
+             channel.Dispose();
+         }
+ 
+-        if (_connection is not null)
+-        {
+-            var connection = _connection;
+-            _connection = null;
++        var connection = Interlocked.Exchange(ref _connection, null);
++        if (connection is not null)
++        {
+             await connection.CloseAsync(cancellationToken);
+             connection.Dispose();
+         }

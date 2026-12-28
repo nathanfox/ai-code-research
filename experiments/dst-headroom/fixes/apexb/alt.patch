@@ -1,0 +1,46 @@
+# Correct, unlike upstream: the disposing caller empties the queue once more after the pump has ended. Upstream completes the writer before the last drain.
+--- a/src/Apex.SqlClient/Internal/BoundedOrderedCommandScheduler.cs
++++ b/src/Apex.SqlClient/Internal/BoundedOrderedCommandScheduler.cs
+@@ -284,6 +284,9 @@
+             {
+                 if (_pump.IsCompleted)
+                 {
++                    // A command can be queued after the pump's last look and before the writer was
++                    // completed above. The pump is gone, so this is the only reader now.
++                    FailQueued(GetTerminalError());
+                     _shutdown.Dispose();
+                 }
+             }
+@@ -294,6 +297,17 @@
+         }
+ 
+         cancelError?.Throw();
++    }
++
++    private void FailQueued(Exception terminalError)
++    {
++        while (_commands.Reader.TryRead(out var command))
++        {
++            var entry = RentEntry(command);
++            command.Fail(entry.Generation, terminalError);
++            entry.ReleasePump();
++            ReturnEntry(entry);
++        }
+     }
+ 
+     private void AbortTransportOnce()
+@@ -395,13 +409,7 @@
+             }
+ 
+             FailBatch(batch, terminalError);
+-            while (_commands.Reader.TryRead(out var command))
+-            {
+-                var entry = RentEntry(command);
+-                command.Fail(entry.Generation, terminalError);
+-                entry.ReleasePump();
+-                ReturnEntry(entry);
+-            }
++            FailQueued(terminalError);
+         }
+     }
+ 

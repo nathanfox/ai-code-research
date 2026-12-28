@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>CoreTests</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Coyote" Version="1.8.0" />
+    <ProjectReference Include="/work/wolv/$(Variant)/src/Wolverine/Wolverine.csproj" />
+  </ItemGroup>
+</Project>

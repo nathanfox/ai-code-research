@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Headless.DistributedLocks.Composition.Tests.Unit</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Coyote" Version="1.8.0" />
+    <ProjectReference Include="/work/hlmon/$(Variant)/src/Headless.DistributedLocks/Headless.DistributedLocks.csproj" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.7.0" />
+  </ItemGroup>
+</Project>

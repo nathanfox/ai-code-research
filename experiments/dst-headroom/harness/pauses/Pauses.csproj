@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><NuGetAudit>false</NuGetAudit></PropertyGroup>
+  <!-- Mono.Cecil comes with the Coyote tool. -->
+  <ItemGroup><Reference Include="/work/tools/.store/microsoft.coyote.cli/1.8.0/microsoft.coyote.cli/1.8.0/tools/net10.0/any/Mono.Cecil.dll" /></ItemGroup>
+</Project>

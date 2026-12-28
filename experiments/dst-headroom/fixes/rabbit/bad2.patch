@@ -1,0 +1,29 @@
+# Incomplete: only closes what is still open, but the connection can close between the check and the end of the channel's close.
+--- a/src/Transports/RabbitMQ/Wolverine.RabbitMQ/Internal/DeadLetterQueueListener.cs
++++ b/src/Transports/RabbitMQ/Wolverine.RabbitMQ/Internal/DeadLetterQueueListener.cs
+@@ -229,7 +229,11 @@
+         {
+             var channel = _channel;
+             _channel = null;
+-            await channel.CloseAsync(cancellationToken);
++            if (channel.IsOpen)
++            {
++                await channel.CloseAsync(cancellationToken);
++            }
++
+             channel.Dispose();
+         }
+ 
+@@ -237,7 +241,11 @@
+         {
+             var connection = _connection;
+             _connection = null;
+-            await connection.CloseAsync(cancellationToken);
++            if (connection.IsOpen)
++            {
++                await connection.CloseAsync(cancellationToken);
++            }
++
+             connection.Dispose();
+         }
+ 

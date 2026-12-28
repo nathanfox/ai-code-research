@@ -1,0 +1,32 @@
+# Incomplete: every change replaces the list, so readers are safe. But each convention only holds its own lock, so one can overwrite what the other has just added.
+--- a/src/Wolverine/Configuration/Endpoint.cs
++++ b/src/Wolverine/Configuration/Endpoint.cs
+@@ -501,7 +501,7 @@ public abstract class Endpoint : ICircuitParameters, IDescribesProperties
+     [ChildDescription]
+     public CircuitBreakerOptions? CircuitBreakerOptions { get; set; }
+ 
+-    public IList<Subscription> Subscriptions { get; } = new List<Subscription>();
++    public IList<Subscription> Subscriptions { get; internal set; } = new List<Subscription>();
+ 
+ 
+     /// <summary>
+--- a/src/Wolverine/Transports/MessageRoutingConvention.cs
++++ b/src/Wolverine/Transports/MessageRoutingConvention.cs
+@@ -360,7 +360,7 @@ public abstract class MessageRoutingConvention<[DynamicallyAccessedMembers(Dynam
+                 // Subscription.ForConventionalType.
+                 if (!endpoint.Subscriptions.Any(s => s.Matches(messageType)))
+                 {
+-                    endpoint.Subscriptions.Add(Subscription.ForConventionalType(messageType));
++                    endpoint.Subscriptions = [.. endpoint.Subscriptions, Subscription.ForConventionalType(messageType)];
+                 }
+ 
+                 if (firstTime)
+@@ -378,7 +378,7 @@ public abstract class MessageRoutingConvention<[DynamicallyAccessedMembers(Dynam
+             {
+                 if (!additional.Subscriptions.Any(s => s.Matches(messageType)))
+                 {
+-                    additional.Subscriptions.Add(Subscription.ForConventionalType(messageType));
++                    additional.Subscriptions = [.. additional.Subscriptions, Subscription.ForConventionalType(messageType)];
+                 }
+ 
+                 if (firstTime)

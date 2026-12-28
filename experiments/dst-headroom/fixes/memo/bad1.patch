@@ -1,0 +1,45 @@
+# Incomplete: only the cascade that stops at a silently marked node. A mark that arrives during an evaluation is still overwritten.
+--- a/MemoizR/CacheStateCell.cs
++++ b/MemoizR/CacheStateCell.cs
+@@ -14,6 +14,10 @@
+     private readonly Lock gate = new();
+     private volatile CacheState state = initial;
+     private volatile int generation;
++
++    // The node became dirtier because a parent recomputed, and its observers don't know yet. The
++    // next invalidation has to tell them, even if it doesn't make the node any dirtier.
++    private bool unannounced;
+ 
+     // Lock-free read for the Get fast path and the state-machine branches.
+     public CacheState State => state;
+@@ -60,8 +64,9 @@
+         {
+             generation++;
+             generationAfter = generation;
+-            if (newState <= state) return false;
+-            state = newState;
++            if (newState <= state && !unannounced) return false;
++            if (newState > state) state = newState;
++            unannounced = false;
+             return true;
+         }
+     }
+@@ -86,7 +91,9 @@
+     {
+         lock (gate)
+         {
+-            if (newState > state) state = newState;
++            if (newState <= state) return;
++            state = newState;
++            unannounced = true;
+         }
+     }
+ 
+@@ -98,6 +105,7 @@
+         {
+             if (generation != token) return false;
+             state = CacheState.CacheClean;
++            unannounced = false;
+             lastCleanCommitToken = token;
+             return true;
+         }

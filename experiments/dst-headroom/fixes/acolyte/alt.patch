@@ -1,0 +1,181 @@
+# Correct, unlike upstream: two concurrent sets are locked in a fixed order. Upstream copies the other set first.
+--- a/Acolyte.NET/Libraries/Acolyte.CSharp/Collections/Concurrent/ConcurrentHashSet.cs
++++ b/Acolyte.NET/Libraries/Acolyte.CSharp/Collections/Concurrent/ConcurrentHashSet.cs
+@@ -19,6 +19,11 @@
+ {
+     #region Private Fields
+ 
++    private static long s_lastOrder;
++
++    // Decides which of two sets is locked first.
++    private readonly long _order = System.Threading.Interlocked.Increment(ref s_lastOrder);
++
+     private readonly object _lock = new object();
+ 
+     private readonly HashSet<T> _set;
+@@ -191,6 +196,30 @@
+ 
+     #endregion
+ 
++    /// <summary>
++    /// Runs an operation on this set and another collection. If that is a concurrent set too, both locks
++    /// are held, always taken in the same order.
++    /// </summary>
++    private TResult Combine<TResult>(IEnumerable<T> other, Func<HashSet<T>, IEnumerable<T>, TResult> operation)
++    {
++        if (other is ConcurrentHashSet<T> set)
++        {
++            bool thisFirst = _order <= set._order;
++            lock (thisFirst ? _lock : set._lock)
++            {
++                lock (thisFirst ? set._lock : _lock)
++                {
++                    return operation(_set, set._set);
++                }
++            }
++        }
++
++        lock (_lock)
++        {
++            return operation(_set, other);
++        }
++    }
++
+     #region ISet<T> Implementation
+ 
+     /// <summary>
+@@ -216,10 +245,7 @@
+     /// </exception>
+     public void ExceptWith(IEnumerable<T> other)
+     {
+-        lock (_lock)
+-        {
+-            _set.ExceptWith(other);
+-        }
++        Combine(other, (set, items) => { set.ExceptWith(items); return true; });
+     }
+ 
+     /// <summary>
+@@ -231,10 +257,7 @@
+     /// </exception>
+     public void IntersectWith(IEnumerable<T> other)
+     {
+-        lock (_lock)
+-        {
+-            _set.IntersectWith(other);
+-        }
++        Combine(other, (set, items) => { set.IntersectWith(items); return true; });
+     }
+ 
+     /// <summary>
+@@ -247,10 +270,7 @@
+     /// </exception>
+     public bool IsProperSubsetOf(IEnumerable<T> other)
+     {
+-        lock (_lock)
+-        {
+-            return _set.IsProperSubsetOf(other);
+-        }
++        return Combine(other, (set, items) => set.IsProperSubsetOf(items));
+     }
+ 
+     /// <summary>
+@@ -263,10 +283,7 @@
+     /// </exception>
+     public bool IsProperSupersetOf(IEnumerable<T> other)
+     {
+-        lock (_lock)
+-        {
+-            return _set.IsProperSupersetOf(other);
+-        }
++        return Combine(other, (set, items) => set.IsProperSupersetOf(items));
+     }
+ 
+     /// <summary>
+@@ -279,10 +296,7 @@
+     /// </exception>
+     public bool IsSubsetOf(IEnumerable<T> other)
+     {
+-        lock (_lock)
+-        {
+-            return _set.IsSubsetOf(other);
+-        }
++        return Combine(other, (set, items) => set.IsSubsetOf(items));
+     }
+ 
+     /// <summary>
+@@ -295,10 +309,7 @@
+     /// </exception>
+     public bool IsSupersetOf(IEnumerable<T> other)
+     {
+-        lock (_lock)
+-        {
+-            return _set.IsSupersetOf(other);
+-        }
++        return Combine(other, (set, items) => set.IsSupersetOf(items));
+     }
+ 
+     /// <summary>
+@@ -311,10 +322,7 @@
+     /// </exception>
+     public bool Overlaps(IEnumerable<T> other)
+     {
+-        lock (_lock)
+-        {
+-            return _set.Overlaps(other);
+-        }
++        return Combine(other, (set, items) => set.Overlaps(items));
+     }
+ 
+     /// <summary>
+@@ -327,10 +335,7 @@
+     /// </exception>
+     public bool SetEquals(IEnumerable<T> other)
+     {
+-        lock (_lock)
+-        {
+-            return _set.SetEquals(other);
+-        }
++        return Combine(other, (set, items) => set.SetEquals(items));
+     }
+ 
+     /// <summary>
+@@ -342,10 +347,7 @@
+     /// </exception>
+     public void SymmetricExceptWith(IEnumerable<T> other)
+     {
+-        lock (_lock)
+-        {
+-            _set.SymmetricExceptWith(other);
+-        }
++        Combine(other, (set, items) => { set.SymmetricExceptWith(items); return true; });
+     }
+ 
+     /// <summary>
+@@ -357,10 +359,7 @@
+     /// </exception>
+     public void UnionWith(IEnumerable<T> other)
+     {
+-        lock (_lock)
+-        {
+-            _set.UnionWith(other);
+-        }
++        Combine(other, (set, items) => { set.UnionWith(items); return true; });
+     }
+ 
+     /// <summary>
+@@ -375,13 +374,7 @@
+     /// </exception>
+     public void AddRange(IEnumerable<T> values)
+     {
+-        lock (_lock)
+-        {
+-            foreach (T value in values)
+-            {
+-                _set.Add(value);
+-            }
+-        }
++        Combine(values, (set, items) => { foreach (T value in items) set.Add(value); return true; });
+     }
+ 
+     /// <summary>

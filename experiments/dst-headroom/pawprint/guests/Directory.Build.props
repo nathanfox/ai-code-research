@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <OutRoot>/work/pout/$(MSBuildProjectName)-$(Variant)/</OutRoot>
+    <BaseIntermediateOutputPath>$(OutRoot)obj/</BaseIntermediateOutputPath>
+    <OutputPath>$(OutRoot)bin/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <TargetFramework>net10.0</TargetFramework><OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,125 @@
+# Correct, unlike upstream: all stops wait for one shared shutdown. Upstream claims the channel and the connection with Interlocked.
+--- a/src/Transports/RabbitMQ/Wolverine.RabbitMQ/Internal/DeadLetterQueueListener.cs
++++ b/src/Transports/RabbitMQ/Wolverine.RabbitMQ/Internal/DeadLetterQueueListener.cs
+@@ -31,6 +31,8 @@
+     private readonly ILogger<DeadLetterQueueListener> _logger;
+     private IChannel? _channel;
+     private IConnection? _connection;
++    private readonly object _stopLock = new();
++    private Task? _closing;
+ 
+     public DeadLetterQueueListener(RabbitMqTransport transport, IWolverineRuntime runtime,
+         DeadLetterQueueRecoverySettings settings, ILogger<DeadLetterQueueListener> logger)
+@@ -181,50 +183,8 @@
+             deathReason ?? "unknown");
+     }
+ 
+-    private static string? extractHeader(IDictionary<string, object?>? headers, string key)
+-    {
+-        if (headers == null) return null;
+-        if (!headers.TryGetValue(key, out var raw)) return null;
+-        return raw switch
+-        {
+-            byte[] b => Encoding.UTF8.GetString(b),
+-            _ => raw?.ToString()
+-        };
+-    }
+-
+-    private static (string? originalQueue, string? reason, long count) extractXDeathInfo(
+-        IDictionary<string, object?>? headers)
+-    {
+-        if (headers == null) return (null, null, 0);
+-        if (!headers.TryGetValue("x-death", out var xDeathRaw)) return (null, null, 0);
+-
+-        // x-death is a list of dictionaries added by RabbitMQ when a message is dead-lettered
+-        if (xDeathRaw is not IList<object> xDeathList || xDeathList.Count == 0)
+-            return (null, null, 0);
+-
+-        // Take the first (most recent) death record
+-        if (xDeathList[0] is not IDictionary<string, object> firstDeath)
+-            return (null, null, 0);
+-
+-        string? queue = null;
+-        string? reason = null;
+-        long count = 0;
+-
+-        if (firstDeath.TryGetValue("queue", out var q))
+-            queue = q switch { byte[] b => Encoding.UTF8.GetString(b), _ => q?.ToString() };
+-
+-        if (firstDeath.TryGetValue("reason", out var r))
+-            reason = r switch { byte[] b => Encoding.UTF8.GetString(b), _ => r?.ToString() };
+-
+-        if (firstDeath.TryGetValue("count", out var c) && c is long l)
+-            count = l;
+-
+-        return (queue, reason, count);
+-    }
+-
+-    public override async Task StopAsync(CancellationToken cancellationToken)
+-    {
+-        // Cleared as they are disposed, so a second stop of the host is a no-op rather than an ObjectDisposedException
++    private async Task closeAsync(CancellationToken cancellationToken)
++    {
+         if (_channel is not null)
+         {
+             var channel = _channel;
+@@ -240,6 +200,59 @@
+             await connection.CloseAsync(cancellationToken);
+             connection.Dispose();
+         }
++    }
++
++    private static string? extractHeader(IDictionary<string, object?>? headers, string key)
++    {
++        if (headers == null) return null;
++        if (!headers.TryGetValue(key, out var raw)) return null;
++        return raw switch
++        {
++            byte[] b => Encoding.UTF8.GetString(b),
++            _ => raw?.ToString()
++        };
++    }
++
++    private static (string? originalQueue, string? reason, long count) extractXDeathInfo(
++        IDictionary<string, object?>? headers)
++    {
++        if (headers == null) return (null, null, 0);
++        if (!headers.TryGetValue("x-death", out var xDeathRaw)) return (null, null, 0);
++
++        // x-death is a list of dictionaries added by RabbitMQ when a message is dead-lettered
++        if (xDeathRaw is not IList<object> xDeathList || xDeathList.Count == 0)
++            return (null, null, 0);
++
++        // Take the first (most recent) death record
++        if (xDeathList[0] is not IDictionary<string, object> firstDeath)
++            return (null, null, 0);
++
++        string? queue = null;
++        string? reason = null;
++        long count = 0;
++
++        if (firstDeath.TryGetValue("queue", out var q))
++            queue = q switch { byte[] b => Encoding.UTF8.GetString(b), _ => q?.ToString() };
++
++        if (firstDeath.TryGetValue("reason", out var r))
++            reason = r switch { byte[] b => Encoding.UTF8.GetString(b), _ => r?.ToString() };
++
++        if (firstDeath.TryGetValue("count", out var c) && c is long l)
++            count = l;
++
++        return (queue, reason, count);
++    }
++
++    public override async Task StopAsync(CancellationToken cancellationToken)
++    {
++        // Every stop waits for the same shutdown, so the channel and the connection are closed once and in order
++        Task closing;
++        lock (_stopLock)
++        {
++            closing = _closing ??= closeAsync(cancellationToken);
++        }
++
++        await closing;
+ 
+         await base.StopAsync(cancellationToken);
+     }

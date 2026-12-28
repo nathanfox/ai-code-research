@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>Apex.SqlClient.Tests</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="/work/h/apex/Tests.cs;../shared/Shim.cs" />
+    <ProjectReference Include="/work/apexb/$(Variant)/src/Apex.SqlClient/Apex.SqlClient.csproj" />
+  </ItemGroup>
+</Project>

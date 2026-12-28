@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Coyote" Version="1.8.0" />
+    <ProjectReference Include="/work/polly/$(Variant)/src/Polly.Core/Polly.Core.csproj" />
+  </ItemGroup>
+</Project>

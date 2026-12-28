@@ -1,0 +1,11 @@
+<Project>
+  <PropertyGroup>
+    <OutRoot>/work/out/$(MSBuildProjectName)$(Repo)-$(Variant)-$(HarnessTfm)/</OutRoot>
+    <BaseIntermediateOutputPath>$(OutRoot)obj/</BaseIntermediateOutputPath>
+    <OutputPath>$(OutRoot)bin/</OutputPath>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <TargetFramework>$(HarnessTfm)</TargetFramework>
+    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,120 @@
+# Correct, unlike upstream: each timer has its own lock. Upstream takes the provider's lock in the timer.
+--- a/src/Libraries/Microsoft.Extensions.TimeProvider.Testing/Timer.cs
++++ b/src/Libraries/Microsoft.Extensions.TimeProvider.Testing/Timer.cs
+@@ -15,6 +15,8 @@
+ {
+     private const uint MaxSupportedTimeout = 0xfffffffe;
+ 
++    // Guards every field below. The provider's own lock is only ever taken inside this one.
++    private readonly object _sync = new();
+     private Waiter? _waiter;
+     private FakeTimeProvider? _timeProvider;
+     private TimerCallback? _callback;
+@@ -37,35 +39,41 @@
+         _ = Throw.IfOutOfRange(periodMs, -1, MaxSupportedTimeout, nameof(period));
+ #pragma warning restore S3236 // Caller information arguments should not be provided explicitly
+ 
+-        var timeProvider = _timeProvider;
+-        if (timeProvider is null)
+-        {
+-            // timer has been disposed
+-            return false;
+-        }
+-
+-        var waiter = _waiter;
+-        if (waiter is not null)
+-        {
+-            // remove any previous waiter
+-            timeProvider.RemoveWaiter(waiter);
+-            _waiter = null;
+-        }
+-
+-        if (dueTimeMs < 0)
+-        {
+-            // this waiter will never wake up, so just bail
+-            return true;
+-        }
+-
+         if (periodMs < 0 || periodMs == Timeout.Infinite)
+         {
+             // normalize
+             period = TimeSpan.Zero;
+         }
+ 
+-        _waiter = waiter = new Waiter(_callback!, _state, period.Ticks);
+-        timeProvider.AddWaiter(waiter, dueTime.Ticks);
++        FakeTimeProvider? timeProvider;
++        lock (_sync)
++        {
++            timeProvider = _timeProvider;
++            if (timeProvider is null)
++            {
++                // timer has been disposed
++                return false;
++            }
++
++            if (_waiter is not null)
++            {
++                // remove any previous waiter
++                timeProvider.RemoveWaiter(_waiter);
++                _waiter = null;
++            }
++
++            if (dueTimeMs < 0)
++            {
++                // this waiter will never wake up, so just bail
++                return true;
++            }
++
++            _waiter = new Waiter(_callback!, _state, period.Ticks);
++            timeProvider.AddWaiter(_waiter, dueTime.Ticks);
++        }
++
++        // Callbacks run here, so they must not run under the lock.
++        timeProvider.WakeWaiters();
+         return true;
+     }
+ 
+@@ -91,15 +99,17 @@
+ 
+     private void Dispose(bool _)
+     {
+-        var waiter = _waiter;
+-        if (waiter is not null)
++        lock (_sync)
+         {
+-            _timeProvider?.RemoveWaiter(waiter);
+-            _waiter = null;
++            if (_waiter is not null)
++            {
++                _timeProvider?.RemoveWaiter(_waiter);
++                _waiter = null;
++            }
++
++            _timeProvider = null;
++            _callback = null;
++            _state = null;
+         }
+-
+-        _timeProvider = null;
+-        _callback = null;
+-        _state = null;
+     }
+ }
+--- a/src/Libraries/Microsoft.Extensions.TimeProvider.Testing/FakeTimeProvider.cs
++++ b/src/Libraries/Microsoft.Extensions.TimeProvider.Testing/FakeTimeProvider.cs
+@@ -222,13 +222,11 @@
+             waiter.WakeupTime = _now.Ticks + dueTime;
+             _ = Waiters.Add(waiter);
+         }
+-
+-        WakeWaiters();
+     }
+ 
+     internal event EventHandler? GateOpening;
+ 
+-    private void WakeWaiters()
++    internal void WakeWaiters()
+     {
+         if (Interlocked.CompareExchange(ref _wakeWaitersGate, 1, 0) == 1)
+         {

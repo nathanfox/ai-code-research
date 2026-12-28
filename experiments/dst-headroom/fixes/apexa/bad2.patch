@@ -1,0 +1,28 @@
+# Incomplete: the source is only disposed once cancelling has begun, but the flag is set before Cancel and not after it.
+--- a/src/Apex.SqlClient/Internal/BoundedOrderedCommandScheduler.cs
++++ b/src/Apex.SqlClient/Internal/BoundedOrderedCommandScheduler.cs
+@@ -71,6 +71,7 @@
+     private Exception? _terminalError;
+     private int _disposed;
+     private int _shutdownDisposed;
++    private bool _shutdownCancelled;
+     private int _transportAborted;
+ 
+     public BoundedOrderedCommandScheduler(
+@@ -220,6 +221,7 @@
+               null);
+             try
+             {
++                Volatile.Write(ref _shutdownCancelled, true);
+                 _shutdown.Cancel();
+             }
+             catch (Exception exception)
+@@ -253,7 +255,7 @@
+         }
+         finally
+         {
+-            if (_pump.IsCompleted && Interlocked.Exchange(ref _shutdownDisposed, 1) == 0)
++            if (_pump.IsCompleted && Volatile.Read(ref _shutdownCancelled) && Interlocked.Exchange(ref _shutdownDisposed, 1) == 0)
+             {
+                 _shutdown.Dispose();
+             }

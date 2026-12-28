@@ -1,0 +1,15 @@
+# Incomplete: checks that the source is not disposed right before cancelling it.
+--- a/src/Apex.SqlClient/Internal/BoundedOrderedCommandScheduler.cs
++++ b/src/Apex.SqlClient/Internal/BoundedOrderedCommandScheduler.cs
+@@ -220,7 +220,10 @@
+               null);
+             try
+             {
+-                _shutdown.Cancel();
++                if (Volatile.Read(ref _shutdownDisposed) == 0)
++                {
++                    _shutdown.Cancel();
++                }
+             }
+             catch (Exception exception)
+             {

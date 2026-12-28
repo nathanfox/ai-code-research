@@ -1,0 +1,40 @@
+PollyHarness-old-net10.0 IsolateAndCloseAgree seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 11  11 fair, 0 unfair, 11 unique.;Elapsed 0.0707786 sec.; BUG:       "breakers disagree: a=Closed b=Closed new=Isolated"
+FtpHarness-old-net10.0 ChangeAndDispose seed=1 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;Elapsed 0.0425991 sec.; BUG:       "Unhandled exception. System.NullReferenceException: Object reference not set to an instan
+MemoHarness-old-net10.0 CascadeBehindSilentMark seed=1 exit=2 |BugFound.;Explored 83  0 fair, 83 unfair, 28 unique.;Elapsed 0.1592811 sec.; BUG:       "d expected 2, got 1"
+MemoHarness-old-net10.0 SilentMarkDuringEvaluation seed=1 exit=2 |BugFound.;Explored 46  0 fair, 46 unfair, 35 unique.;Elapsed 0.1286604 sec.; BUG:       "c expected 21, got 11"
+PollyHarness-old-net10.0 IsolateAndCloseAgree seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 11  11 fair, 0 unfair, 11 unique.;Elapsed 0.0678577 sec.; BUG:       "breakers disagree: a=Isolated b=Closed new=Isola
+FtpHarness-old-net10.0 ChangeAndDispose seed=1000003 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 4 unique.;Elapsed 0.0435322 sec.; BUG:       "Unhandled exception. System.NullReferenceException: Object reference not set to an 
+MemoHarness-old-net10.0 CascadeBehindSilentMark seed=1000003 exit=2 |BugFound.;Explored 2  0 fair, 2 unfair, 2 unique.;Elapsed 0.0525583 sec.; BUG:       "d expected 2, got 1"
+MemoHarness-old-net10.0 SilentMarkDuringEvaluation seed=1000003 exit=2 |BugFound.;Explored 39  0 fair, 39 unfair, 31 unique.;Elapsed 0.1141138 sec.; BUG:       "c expected 21, got 11"
+PollyHarness-old-net10.0 IsolateAndCloseAgree seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 15  15 fair, 0 unfair, 15 unique.;Elapsed 0.0726536 sec.; BUG:       "breakers disagree: a=Isolated b=Isolated new=Clo
+FtpHarness-old-net10.0 ChangeAndDispose seed=2000003 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 5 unique.;Elapsed 0.0436705 sec.; BUG:       "Unhandled exception. System.NullReferenceException: Object reference not set to an 
+MemoHarness-old-net10.0 CascadeBehindSilentMark seed=2000003 exit=2 |BugFound.;Explored 254  0 fair, 254 unfair, 48 unique.;Elapsed 0.4168695 sec.; BUG:       "d expected 2, got 1"
+MemoHarness-old-net10.0 SilentMarkDuringEvaluation seed=2000003 exit=2 |BugFound.;Explored 227  0 fair, 227 unfair, 139 unique.;Elapsed 0.4991977 sec.; BUG:       "c expected 21, got 11"
+PollyHarness-old-net10.0 IsolateAndCloseAgree seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 8  8 fair, 0 unfair, 8 unique.;Elapsed 0.0637773 sec.; BUG:       "breakers disagree: a=Isolated b=Isolated new=Closed
+FtpHarness-old-net10.0 ChangeAndDispose seed=3000017 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;Elapsed 0.035615 sec.; BUG:       "a disposed timer fired"
+MemoHarness-old-net10.0 CascadeBehindSilentMark seed=3000017 exit=2 |BugFound.;Explored 47  0 fair, 47 unfair, 18 unique.;Elapsed 0.1177255 sec.; BUG:       "d expected 2, got 1"
+MemoHarness-old-net10.0 SilentMarkDuringEvaluation seed=3000017 exit=2 |BugFound.;Explored 392  0 fair, 392 unfair, 221 unique.;Elapsed 0.8046269 sec.; BUG:       "c expected 21, got 11"
+PollyHarness-old-net10.0 IsolateAndCloseAgree seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 5  5 fair, 0 unfair, 5 unique.;Elapsed 0.0561471 sec.; BUG:       "breakers disagree: a=Closed b=Isolated new=Closed"
+FtpHarness-old-net10.0 ChangeAndDispose seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;Elapsed 0.0370385 sec.; BUG:       "Unhandled exception. System.NullReferenceException: Object reference not set to an 
+MemoHarness-old-net10.0 CascadeBehindSilentMark seed=4000037 exit=2 |BugFound.;Explored 134  0 fair, 134 unfair, 33 unique.;Elapsed 0.2236736 sec.; BUG:       "d expected 2, got 1"
+MemoHarness-old-net10.0 SilentMarkDuringEvaluation seed=4000037 exit=2 |BugFound.;Explored 128  0 fair, 128 unfair, 91 unique.;Elapsed 0.2423304 sec.; BUG:       "c expected 21, got 11"
+PollyHarness-fix-net10.0 IsolateAndCloseAgree seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9371 unique.;Elapsed 13.1972784 sec.; BUG: none
+FtpHarness-fix-net10.0 ChangeAndDispose seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 200 unique.;Elapsed 4.3883163 sec.; BUG: none
+MemoHarness-fix-net10.0 CascadeBehindSilentMark seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 365 unique.;Elapsed 7.8907324 sec.; BUG: none
+MemoHarness-fix-net10.0 SilentMarkDuringEvaluation seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2684 unique.;Elapsed 10.0344403 sec.; BUG: none
+PollyHarness-fix-net10.0 IsolateAndCloseAgree seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9345 unique.;Elapsed 12.2578224 sec.; BUG: none
+FtpHarness-fix-net10.0 ChangeAndDispose seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 201 unique.;Elapsed 4.3845797 sec.; BUG: none
+MemoHarness-fix-net10.0 CascadeBehindSilentMark seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 384 unique.;Elapsed 8.0050312 sec.; BUG: none
+MemoHarness-fix-net10.0 SilentMarkDuringEvaluation seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2754 unique.;Elapsed 9.7706148 sec.; BUG: none
+PollyHarness-fix-net10.0 IsolateAndCloseAgree seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9379 unique.;Elapsed 12.5608389 sec.; BUG: none
+FtpHarness-fix-net10.0 ChangeAndDispose seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 200 unique.;Elapsed 4.3071355 sec.; BUG: none
+MemoHarness-fix-net10.0 CascadeBehindSilentMark seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 392 unique.;Elapsed 7.8598994 sec.; BUG: none
+MemoHarness-fix-net10.0 SilentMarkDuringEvaluation seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2767 unique.;Elapsed 9.7507135 sec.; BUG: none
+PollyHarness-fix-net10.0 IsolateAndCloseAgree seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9379 unique.;Elapsed 12.3869066 sec.; BUG: none
+FtpHarness-fix-net10.0 ChangeAndDispose seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 201 unique.;Elapsed 4.3868984 sec.; BUG: none
+MemoHarness-fix-net10.0 CascadeBehindSilentMark seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 389 unique.;Elapsed 7.7726621 sec.; BUG: none
+MemoHarness-fix-net10.0 SilentMarkDuringEvaluation seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2810 unique.;Elapsed 9.3886476 sec.; BUG: none
+PollyHarness-fix-net10.0 IsolateAndCloseAgree seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9330 unique.;Elapsed 12.2818667 sec.; BUG: none
+FtpHarness-fix-net10.0 ChangeAndDispose seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 200 unique.;Elapsed 4.244523 sec.; BUG: none
+MemoHarness-fix-net10.0 CascadeBehindSilentMark seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 371 unique.;Elapsed 7.4304253 sec.; BUG: none
+MemoHarness-fix-net10.0 SilentMarkDuringEvaluation seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2721 unique.;Elapsed 9.4056684 sec.; BUG: none

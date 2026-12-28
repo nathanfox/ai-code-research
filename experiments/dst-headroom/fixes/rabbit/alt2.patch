@@ -1,0 +1,31 @@
+# Correct, unlike upstream: each is claimed by one stop and closed with AbortAsync, which does not throw if the connection has closed meanwhile.
+--- a/src/Transports/RabbitMQ/Wolverine.RabbitMQ/Internal/DeadLetterQueueListener.cs
++++ b/src/Transports/RabbitMQ/Wolverine.RabbitMQ/Internal/DeadLetterQueueListener.cs
+@@ -224,20 +224,18 @@ public class DeadLetterQueueListener : BackgroundService
+ 
+     public override async Task StopAsync(CancellationToken cancellationToken)
+     {
+-        // Cleared as they are disposed, so a second stop of the host is a no-op rather than an ObjectDisposedException
+-        if (_channel is not null)
++        // Each is claimed by exactly one stop. An abort does not throw if the other stop has closed the connection meanwhile
++        var channel = Interlocked.Exchange(ref _channel, null);
++        if (channel is not null)
+         {
+-            var channel = _channel;
+-            _channel = null;
+-            await channel.CloseAsync(cancellationToken);
++            await channel.AbortAsync(cancellationToken);
+             channel.Dispose();
+         }
+ 
+-        if (_connection is not null)
++        var connection = Interlocked.Exchange(ref _connection, null);
++        if (connection is not null)
+         {
+-            var connection = _connection;
+-            _connection = null;
+-            await connection.CloseAsync(cancellationToken);
++            await connection.AbortAsync(cancellationToken);
+             connection.Dispose();
+         }
+ 

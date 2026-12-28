@@ -1,0 +1,12 @@
+# Incomplete: the pump completes the writer, but after its last look at the queue instead of before it.
+--- a/src/Apex.SqlClient/Internal/BoundedOrderedCommandScheduler.cs
++++ b/src/Apex.SqlClient/Internal/BoundedOrderedCommandScheduler.cs
+@@ -402,6 +402,8 @@
+                 entry.ReleasePump();
+                 ReturnEntry(entry);
+             }
++
++            _commands.Writer.TryComplete();
+         }
+     }
+ 

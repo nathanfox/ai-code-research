@@ -1,0 +1,39 @@
+# Incomplete: an overtaken command reapplies the newer one, but only once. That fails when a third command follows.
+--- a/src/Polly.Core/CircuitBreaker/CircuitBreakerManualControl.cs
++++ b/src/Polly.Core/CircuitBreaker/CircuitBreakerManualControl.cs
+@@ -80,6 +80,17 @@
+             {
+                 await action(context).ConfigureAwait(context.ContinueOnCapturedContext);
+             }
++
++            lock (_lock)
++            {
++                callbacks = _isolated == true ? [] : [.. _onReset];
++            }
++
++            // a newer command overtook this one, so apply that one again
++            foreach (var action in callbacks)
++            {
++                await action(context).ConfigureAwait(context.ContinueOnCapturedContext);
++            }
+         }
+         finally
+         {
+@@ -110,6 +121,17 @@
+             {
+                 await action(context).ConfigureAwait(context.ContinueOnCapturedContext);
+             }
++
++            lock (_lock)
++            {
++                callbacks = _isolated == false ? [] : [.. _onIsolate];
++            }
++
++            // a newer command overtook this one, so apply that one again
++            foreach (var action in callbacks)
++            {
++                await action(context).ConfigureAwait(context.ContinueOnCapturedContext);
++            }
+         }
+         finally
+         {

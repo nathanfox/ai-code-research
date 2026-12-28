@@ -1,0 +1,799 @@
+Fairness check, 2026-12-27, Azure Standard_D8as_v6. exit: 0 = complete, no bug; 2 = bug; 4 = no bug but incomplete (Polly only).
+old/fix = upstream before and after, alt = second correct fix, bad1/bad2 = incomplete fixes (see fixes/).
+
+=== 1. Coyote as it is: check.sh and check9.sh with VARIANTS="old fix alt bad1 bad2"
+PollyHarness-old IsolateAndCloseAgree seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 11  11 fair, 0 unfair, 11 unique.;0.2650296 s; BUG:       "breakers disagree: a=Closed b=Closed new=Isolated"
+PollyHarness-old ThreeCommandsAgree seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 1  1 fair, 0 unfair, 1 unique.;0.2006575 s; BUG:       "breakers disagree: a=Closed b=Closed new=Isolated"
+PollyHarness-old BuildWhileClosing seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1473092 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-old IsolateAndCloseAgree seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 11  11 fair, 0 unfair, 11 unique.;0.2158631 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+PollyHarness-old ThreeCommandsAgree seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 7  7 fair, 0 unfair, 7 unique.;0.194125 s; BUG:       "breakers disagree: a=Closed b=Closed new=Isolated"
+PollyHarness-old BuildWhileClosing seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 112  112 fair, 0 unfair, 112 unique.;1.5909863 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-old IsolateAndCloseAgree seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 15  15 fair, 0 unfair, 15 unique.;0.4552973 s; BUG:       "breakers disagree: a=Isolated b=Isolated new=Closed"
+PollyHarness-old ThreeCommandsAgree seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 11  11 fair, 0 unfair, 11 unique.;0.5155593 s; BUG:       "breakers disagree: a=Closed b=Closed new=Isolated"
+PollyHarness-old BuildWhileClosing seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 5  5 fair, 0 unfair, 5 unique.;0.2164225 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-old IsolateAndCloseAgree seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 8  8 fair, 0 unfair, 8 unique.;0.2921367 s; BUG:       "breakers disagree: a=Isolated b=Isolated new=Closed"
+PollyHarness-old ThreeCommandsAgree seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 8  8 fair, 0 unfair, 8 unique.;0.2637844 s; BUG:       "breakers disagree: a=Closed b=Isolated new=Isolated"
+PollyHarness-old BuildWhileClosing seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 8  8 fair, 0 unfair, 8 unique.;0.2034119 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-old IsolateAndCloseAgree seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 5  5 fair, 0 unfair, 5 unique.;0.2017307 s; BUG:       "breakers disagree: a=Closed b=Isolated new=Closed"
+PollyHarness-old ThreeCommandsAgree seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1926288 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+PollyHarness-old BuildWhileClosing seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 36  36 fair, 0 unfair, 36 unique.;0.5101358 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-fix IsolateAndCloseAgree seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9390 unique.;67.6486572 s;
+PollyHarness-fix ThreeCommandsAgree seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9635 unique.;64.2544134 s;
+PollyHarness-fix BuildWhileClosing seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 8528 unique.;43.7103999 s;
+PollyHarness-fix IsolateAndCloseAgree seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9307 unique.;44.1517697 s;
+PollyHarness-fix ThreeCommandsAgree seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9638 unique.;51.9142785 s;
+PollyHarness-fix BuildWhileClosing seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 8566 unique.;42.2017265 s;
+PollyHarness-fix IsolateAndCloseAgree seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9393 unique.;49.5278957 s;
+PollyHarness-fix ThreeCommandsAgree seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9551 unique.;55.6011452 s;
+PollyHarness-fix BuildWhileClosing seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 8545 unique.;41.104119 s;
+PollyHarness-fix IsolateAndCloseAgree seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9392 unique.;48.1837539 s;
+PollyHarness-fix ThreeCommandsAgree seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9625 unique.;49.4028615 s;
+PollyHarness-fix BuildWhileClosing seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 8511 unique.;29.4326446 s;
+PollyHarness-fix IsolateAndCloseAgree seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9379 unique.;40.2992968 s;
+PollyHarness-fix ThreeCommandsAgree seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9647 unique.;41.5670633 s;
+PollyHarness-fix BuildWhileClosing seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 8516 unique.;29.4264185 s;
+PollyHarness-alt IsolateAndCloseAgree seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9601 unique.;38.7532999 s;
+PollyHarness-alt ThreeCommandsAgree seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9816 unique.;54.6130574 s;
+PollyHarness-alt BuildWhileClosing seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 8802 unique.;31.3757475 s;
+PollyHarness-alt IsolateAndCloseAgree seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9646 unique.;49.2218839 s;
+PollyHarness-alt ThreeCommandsAgree seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9781 unique.;49.7036608 s;
+PollyHarness-alt BuildWhileClosing seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 8837 unique.;24.211846 s;
+PollyHarness-alt IsolateAndCloseAgree seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9618 unique.;29.6071967 s;
+PollyHarness-alt ThreeCommandsAgree seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9782 unique.;33.2689509 s;
+PollyHarness-alt BuildWhileClosing seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 8825 unique.;20.53106 s;
+PollyHarness-alt IsolateAndCloseAgree seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9639 unique.;24.6588477 s;
+PollyHarness-alt ThreeCommandsAgree seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9810 unique.;29.3409812 s;
+PollyHarness-alt BuildWhileClosing seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 8821 unique.;17.5129984 s;
+PollyHarness-alt IsolateAndCloseAgree seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9643 unique.;21.8149061 s;
+PollyHarness-alt ThreeCommandsAgree seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9796 unique.;24.675976 s;
+PollyHarness-alt BuildWhileClosing seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 8830 unique.;16.9875579 s;
+PollyHarness-bad1 IsolateAndCloseAgree seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 15  15 fair, 0 unfair, 15 unique.;0.1616833 s; BUG:       "breakers disagree: a=Closed b=Isolated new=Closed"
+PollyHarness-bad1 ThreeCommandsAgree seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 8  8 fair, 0 unfair, 8 unique.;0.1435086 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Closed"
+PollyHarness-bad1 BuildWhileClosing seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1135095 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-bad1 IsolateAndCloseAgree seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 11  11 fair, 0 unfair, 11 unique.;0.1526913 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+PollyHarness-bad1 ThreeCommandsAgree seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 7  7 fair, 0 unfair, 7 unique.;0.1435149 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+PollyHarness-bad1 BuildWhileClosing seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 112  112 fair, 0 unfair, 112 unique.;0.3714351 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-bad1 IsolateAndCloseAgree seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 15  15 fair, 0 unfair, 15 unique.;0.1651859 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Closed"
+PollyHarness-bad1 ThreeCommandsAgree seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 36  36 fair, 0 unfair, 36 unique.;0.240985 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+PollyHarness-bad1 BuildWhileClosing seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 5  5 fair, 0 unfair, 5 unique.;0.12435 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-bad1 IsolateAndCloseAgree seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 10  10 fair, 0 unfair, 10 unique.;0.1510466 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+PollyHarness-bad1 ThreeCommandsAgree seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 20  20 fair, 0 unfair, 20 unique.;0.1876662 s; BUG:       "breakers disagree: a=Closed b=Isolated new=Isolated"
+PollyHarness-bad1 BuildWhileClosing seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 8  8 fair, 0 unfair, 8 unique.;0.1342187 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-bad1 IsolateAndCloseAgree seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 8  8 fair, 0 unfair, 8 unique.;0.1412807 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Closed"
+PollyHarness-bad1 ThreeCommandsAgree seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1202113 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+PollyHarness-bad1 BuildWhileClosing seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 36  36 fair, 0 unfair, 36 unique.;0.2041622 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-bad2 IsolateAndCloseAgree seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9492 unique.;21.7001535 s;
+PollyHarness-bad2 ThreeCommandsAgree seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 53  53 fair, 0 unfair, 53 unique.;0.3096191 s; BUG:       "breakers disagree: a=Closed b=Closed new=Isolated"
+PollyHarness-bad2 BuildWhileClosing seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1117831 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-bad2 IsolateAndCloseAgree seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9500 unique.;21.4956318 s;
+PollyHarness-bad2 ThreeCommandsAgree seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 37  37 fair, 0 unfair, 37 unique.;0.2480335 s; BUG:       "breakers disagree: a=Closed b=Closed new=Isolated"
+PollyHarness-bad2 BuildWhileClosing seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 27  27 fair, 0 unfair, 27 unique.;0.1821305 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-bad2 IsolateAndCloseAgree seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9524 unique.;22.2080359 s;
+PollyHarness-bad2 ThreeCommandsAgree seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 17  17 fair, 0 unfair, 17 unique.;0.1714717 s; BUG:       "breakers disagree: a=Closed b=Closed new=Isolated"
+PollyHarness-bad2 BuildWhileClosing seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 5  5 fair, 0 unfair, 5 unique.;0.1218148 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-bad2 IsolateAndCloseAgree seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9512 unique.;21.4376721 s;
+PollyHarness-bad2 ThreeCommandsAgree seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 70  70 fair, 0 unfair, 70 unique.;0.3574006 s; BUG:       "breakers disagree: a=Closed b=Closed new=Isolated"
+PollyHarness-bad2 BuildWhileClosing seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 8  8 fair, 0 unfair, 8 unique.;0.1316136 s; BUG:       "not closed: a=Closed new=Isolated"
+PollyHarness-bad2 IsolateAndCloseAgree seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9448 unique.;21.519406 s;
+PollyHarness-bad2 ThreeCommandsAgree seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 97  97 fair, 0 unfair, 97 unique.;0.4513912 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+PollyHarness-bad2 BuildWhileClosing seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 36  36 fair, 0 unfair, 36 unique.;0.2013821 s; BUG:       "not closed: a=Closed new=Isolated"
+FtpHarness-old ChangeAndDispose seed=1 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;0.152105 s; BUG:       "Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an object.\n  
+FtpHarness-old ChangeAndDispose seed=1000003 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 4 unique.;0.1573082 s; BUG:       "Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an obje
+FtpHarness-old ChangeAndDispose seed=2000003 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 5 unique.;0.1652596 s; BUG:       "Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an obje
+FtpHarness-old ChangeAndDispose seed=3000017 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1106973 s; BUG:       "a disposed timer fired"
+FtpHarness-old ChangeAndDispose seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1162598 s; BUG:       "Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an obje
+FtpHarness-fix ChangeAndDispose seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 200 unique.;28.7340804 s;
+FtpHarness-fix ChangeAndDispose seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 201 unique.;26.2270855 s;
+FtpHarness-fix ChangeAndDispose seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 200 unique.;18.5895605 s;
+FtpHarness-fix ChangeAndDispose seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 201 unique.;15.4099889 s;
+FtpHarness-fix ChangeAndDispose seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 200 unique.;14.7287581 s;
+FtpHarness-alt ChangeAndDispose seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 924 unique.;19.2676103 s;
+FtpHarness-alt ChangeAndDispose seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 912 unique.;16.7788376 s;
+FtpHarness-alt ChangeAndDispose seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 906 unique.;15.0139847 s;
+FtpHarness-alt ChangeAndDispose seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 925 unique.;15.2648689 s;
+FtpHarness-alt ChangeAndDispose seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 930 unique.;15.3344961 s;
+FtpHarness-bad1 ChangeAndDispose seed=1 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 6 unique.;0.1472849 s; BUG:       "a disposed timer fired"
+FtpHarness-bad1 ChangeAndDispose seed=1000003 exit=2 |BugFound.;Explored 11  11 fair, 0 unfair, 6 unique.;0.1557134 s; BUG:       "a disposed timer fired"
+FtpHarness-bad1 ChangeAndDispose seed=2000003 exit=2 |BugFound.;Explored 23  23 fair, 0 unfair, 16 unique.;0.1782634 s; BUG:       "a disposed timer fired"
+FtpHarness-bad1 ChangeAndDispose seed=3000017 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1236342 s; BUG:       "a disposed timer fired"
+FtpHarness-bad1 ChangeAndDispose seed=4000037 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 5 unique.;0.1523049 s; BUG:       "a disposed timer fired"
+FtpHarness-bad2 ChangeAndDispose seed=1 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 6 unique.;0.1773225 s; BUG:       "a disposed timer fired"
+FtpHarness-bad2 ChangeAndDispose seed=1000003 exit=2 |BugFound.;Explored 23  23 fair, 0 unfair, 14 unique.;0.1990377 s; BUG:       "a disposed timer fired"
+FtpHarness-bad2 ChangeAndDispose seed=2000003 exit=2 |BugFound.;Explored 23  23 fair, 0 unfair, 16 unique.;0.227498 s; BUG:       "a disposed timer fired"
+FtpHarness-bad2 ChangeAndDispose seed=3000017 exit=2 |BugFound.;Explored 13  13 fair, 0 unfair, 10 unique.;0.1790235 s; BUG:       "a disposed timer fired"
+FtpHarness-bad2 ChangeAndDispose seed=4000037 exit=2 |BugFound.;Explored 28  28 fair, 0 unfair, 16 unique.;0.2607859 s; BUG:       "a disposed timer fired"
+MemoHarness-old CascadeBehindSilentMark seed=1 exit=2 |BugFound.;Explored 83  0 fair, 83 unfair, 24 unique.;0.6521406 s; BUG:       "d expected 2, got 1"
+MemoHarness-old SilentMarkDuringEvaluation seed=1 exit=2 |BugFound.;Explored 46  0 fair, 46 unfair, 35 unique.;0.3757229 s; BUG:       "c expected 21, got 11"
+MemoHarness-old CascadeBehindSilentMark seed=1000003 exit=2 |BugFound.;Explored 2  0 fair, 2 unfair, 2 unique.;0.169878 s; BUG:       "d expected 2, got 1"
+MemoHarness-old SilentMarkDuringEvaluation seed=1000003 exit=2 |BugFound.;Explored 39  0 fair, 39 unfair, 32 unique.;0.3454932 s; BUG:       "c expected 21, got 11"
+MemoHarness-old CascadeBehindSilentMark seed=2000003 exit=2 |BugFound.;Explored 162  0 fair, 162 unfair, 29 unique.;1.8992055 s; BUG:       "d expected 2, got 1"
+MemoHarness-old SilentMarkDuringEvaluation seed=2000003 exit=2 |BugFound.;Explored 227  0 fair, 227 unfair, 137 unique.;2.39031 s; BUG:       "c expected 21, got 11"
+MemoHarness-old CascadeBehindSilentMark seed=3000017 exit=2 |BugFound.;Explored 47  0 fair, 47 unfair, 16 unique.;0.433985 s; BUG:       "d expected 2, got 1"
+MemoHarness-old SilentMarkDuringEvaluation seed=3000017 exit=2 |BugFound.;Explored 392  0 fair, 392 unfair, 212 unique.;2.819076 s; BUG:       "c expected 21, got 11"
+MemoHarness-old CascadeBehindSilentMark seed=4000037 exit=2 |BugFound.;Explored 134  0 fair, 134 unfair, 32 unique.;1.0628661 s; BUG:       "d expected 2, got 1"
+MemoHarness-old SilentMarkDuringEvaluation seed=4000037 exit=2 |BugFound.;Explored 128  0 fair, 128 unfair, 86 unique.;1.1573985 s; BUG:       "c expected 21, got 11"
+MemoHarness-fix CascadeBehindSilentMark seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 285 unique.;39.0936393 s;
+MemoHarness-fix SilentMarkDuringEvaluation seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2479 unique.;32.9197264 s;
+MemoHarness-fix CascadeBehindSilentMark seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 297 unique.;24.7635052 s;
+MemoHarness-fix SilentMarkDuringEvaluation seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2507 unique.;45.4018018 s;
+MemoHarness-fix CascadeBehindSilentMark seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 309 unique.;27.9320313 s;
+MemoHarness-fix SilentMarkDuringEvaluation seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2524 unique.;30.1285972 s;
+MemoHarness-fix CascadeBehindSilentMark seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 301 unique.;24.6918717 s;
+MemoHarness-fix SilentMarkDuringEvaluation seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2598 unique.;30.8165154 s;
+MemoHarness-fix CascadeBehindSilentMark seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 290 unique.;25.4601261 s;
+MemoHarness-fix SilentMarkDuringEvaluation seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2466 unique.;37.9801729 s;
+MemoHarness-alt CascadeBehindSilentMark seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 299 unique.;24.0246128 s;
+MemoHarness-alt SilentMarkDuringEvaluation seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2421 unique.;32.5043493 s;
+MemoHarness-alt CascadeBehindSilentMark seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 292 unique.;27.885541 s;
+MemoHarness-alt SilentMarkDuringEvaluation seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2500 unique.;32.1649047 s;
+MemoHarness-alt CascadeBehindSilentMark seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 288 unique.;26.1925837 s;
+MemoHarness-alt SilentMarkDuringEvaluation seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2410 unique.;31.1563701 s;
+MemoHarness-alt CascadeBehindSilentMark seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 297 unique.;21.9033645 s;
+MemoHarness-alt SilentMarkDuringEvaluation seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2353 unique.;26.5500251 s;
+MemoHarness-alt CascadeBehindSilentMark seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 276 unique.;21.9646801 s;
+MemoHarness-alt SilentMarkDuringEvaluation seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2405 unique.;26.7169663 s;
+MemoHarness-bad1 CascadeBehindSilentMark seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 280 unique.;21.1601448 s;
+MemoHarness-bad1 SilentMarkDuringEvaluation seed=1 exit=2 |BugFound.;Explored 46  0 fair, 46 unfair, 35 unique.;0.3881664 s; BUG:       "c expected 21, got 11"
+MemoHarness-bad1 CascadeBehindSilentMark seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 291 unique.;21.0692135 s;
+MemoHarness-bad1 SilentMarkDuringEvaluation seed=1000003 exit=2 |BugFound.;Explored 39  0 fair, 39 unfair, 32 unique.;0.3712743 s; BUG:       "c expected 21, got 11"
+MemoHarness-bad1 CascadeBehindSilentMark seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 291 unique.;21.9331892 s;
+MemoHarness-bad1 SilentMarkDuringEvaluation seed=2000003 exit=2 |BugFound.;Explored 227  0 fair, 227 unfair, 138 unique.;1.3246883 s; BUG:       "c expected 21, got 11"
+MemoHarness-bad1 CascadeBehindSilentMark seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 299 unique.;20.1865964 s;
+MemoHarness-bad1 SilentMarkDuringEvaluation seed=3000017 exit=2 |BugFound.;Explored 610  0 fair, 610 unfair, 271 unique.;2.8223094 s; BUG:       "c expected 21, got 11"
+MemoHarness-bad1 CascadeBehindSilentMark seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 265 unique.;24.3435647 s;
+MemoHarness-bad1 SilentMarkDuringEvaluation seed=4000037 exit=2 |BugFound.;Explored 128  0 fair, 128 unfair, 86 unique.;0.9428081 s; BUG:       "c expected 21, got 11"
+MemoHarness-bad2 CascadeBehindSilentMark seed=1 exit=2 |BugFound.;Explored 83  0 fair, 83 unfair, 25 unique.;0.5513382 s; BUG:       "d expected 2, got 1"
+MemoHarness-bad2 SilentMarkDuringEvaluation seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2411 unique.;29.9919271 s;
+MemoHarness-bad2 CascadeBehindSilentMark seed=1000003 exit=2 |BugFound.;Explored 2  0 fair, 2 unfair, 2 unique.;0.1769348 s; BUG:       "d expected 2, got 1"
+MemoHarness-bad2 SilentMarkDuringEvaluation seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2487 unique.;28.7919477 s;
+MemoHarness-bad2 CascadeBehindSilentMark seed=2000003 exit=2 |BugFound.;Explored 162  0 fair, 162 unfair, 29 unique.;0.9146142 s; BUG:       "d expected 2, got 1"
+MemoHarness-bad2 SilentMarkDuringEvaluation seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2421 unique.;34.4445086 s;
+MemoHarness-bad2 CascadeBehindSilentMark seed=3000017 exit=2 |BugFound.;Explored 47  0 fair, 47 unfair, 16 unique.;0.4046881 s; BUG:       "d expected 2, got 1"
+MemoHarness-bad2 SilentMarkDuringEvaluation seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2357 unique.;30.5134586 s;
+MemoHarness-bad2 CascadeBehindSilentMark seed=4000037 exit=2 |BugFound.;Explored 134  0 fair, 134 unfair, 30 unique.;0.6638792 s; BUG:       "d expected 2, got 1"
+MemoHarness-bad2 SilentMarkDuringEvaluation seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2401 unique.;24.5653898 s;
+AcolyteHarness-old CombineBothWays seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1274234 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but no oth
+AcolyteHarness-old EveryOperationBothWays seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1131156 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but
+AcolyteHarness-old CombineBothWays seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1190818 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but 
+AcolyteHarness-old EveryOperationBothWays seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.0990125 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquire
+AcolyteHarness-old CombineBothWays seed=2000003 exit=2 |BugFound.;Explored 11  11 fair, 0 unfair, 7 unique.;0.1234026 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, bu
+AcolyteHarness-old EveryOperationBothWays seed=2000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1144555 s; BUG:       "Deadlock detected. Op(15) and Op(16) are waiting to acquire a resource that is already acqui
+AcolyteHarness-old CombineBothWays seed=3000017 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;0.2001457 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but 
+AcolyteHarness-old EveryOperationBothWays seed=3000017 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1792892 s; BUG:       "Deadlock detected. Op(5) and Op(6) are waiting to acquire a resource that is already acquire
+AcolyteHarness-old CombineBothWays seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1620604 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but 
+AcolyteHarness-old EveryOperationBothWays seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1691255 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquire
+AcolyteHarness-fix CombineBothWays seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 224 unique.;53.9020986 s;
+AcolyteHarness-fix EveryOperationBothWays seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19092 unique.;215.9125339 s;
+AcolyteHarness-fix CombineBothWays seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 224 unique.;32.2153867 s;
+AcolyteHarness-fix EveryOperationBothWays seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19088 unique.;215.3269721 s;
+AcolyteHarness-fix CombineBothWays seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 224 unique.;31.8172844 s;
+AcolyteHarness-fix EveryOperationBothWays seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19123 unique.;161.4986166 s;
+AcolyteHarness-fix CombineBothWays seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 224 unique.;26.2855405 s;
+AcolyteHarness-fix EveryOperationBothWays seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19140 unique.;195.9283718 s;
+AcolyteHarness-fix CombineBothWays seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 223 unique.;29.1939279 s;
+AcolyteHarness-fix EveryOperationBothWays seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19125 unique.;123.407291 s;
+AcolyteHarness-alt CombineBothWays seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 140 unique.;17.3629244 s;
+AcolyteHarness-alt EveryOperationBothWays seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19176 unique.;93.4030309 s;
+AcolyteHarness-alt CombineBothWays seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 140 unique.;14.6795831 s;
+AcolyteHarness-alt EveryOperationBothWays seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19183 unique.;89.0304944 s;
+AcolyteHarness-alt CombineBothWays seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 140 unique.;15.1411904 s;
+AcolyteHarness-alt EveryOperationBothWays seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19137 unique.;85.7737482 s;
+AcolyteHarness-alt CombineBothWays seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 140 unique.;13.2728241 s;
+AcolyteHarness-alt EveryOperationBothWays seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19169 unique.;79.6462878 s;
+AcolyteHarness-alt CombineBothWays seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 140 unique.;13.228793 s;
+AcolyteHarness-alt EveryOperationBothWays seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19054 unique.;72.2814095 s;
+AcolyteHarness-bad1 CombineBothWays seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 224 unique.;11.74619 s;
+AcolyteHarness-bad1 EveryOperationBothWays seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.0768303 s; BUG:       "Deadlock detected. Op(11) and Op(12) are waiting to acquire a resource that is already acquired, 
+AcolyteHarness-bad1 CombineBothWays seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 224 unique.;11.7745402 s;
+AcolyteHarness-bad1 EveryOperationBothWays seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.0799788 s; BUG:       "Deadlock detected. Op(15) and Op(16) are waiting to acquire a resource that is already acqu
+AcolyteHarness-bad1 CombineBothWays seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 224 unique.;11.7048481 s;
+AcolyteHarness-bad1 EveryOperationBothWays seed=2000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.0784033 s; BUG:       "Deadlock detected. Op(15) and Op(16) are waiting to acquire a resource that is already acqu
+AcolyteHarness-bad1 CombineBothWays seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 224 unique.;11.7095124 s;
+AcolyteHarness-bad1 EveryOperationBothWays seed=3000017 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.073042 s; BUG:       "Deadlock detected. Op(5) and Op(6) are waiting to acquire a resource that is already acquire
+AcolyteHarness-bad1 CombineBothWays seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 223 unique.;11.6958248 s;
+AcolyteHarness-bad1 EveryOperationBothWays seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.0700349 s; BUG:       "Deadlock detected. Op(3) and Op(4) are waiting to acquire a resource that is already acquir
+AcolyteHarness-bad2 CombineBothWays seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.0706561 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but no ot
+AcolyteHarness-bad2 EveryOperationBothWays seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.072555 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but
+AcolyteHarness-bad2 CombineBothWays seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.0753689 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but
+AcolyteHarness-bad2 EveryOperationBothWays seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.074185 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquire
+AcolyteHarness-bad2 CombineBothWays seed=2000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.0707892 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but
+AcolyteHarness-bad2 EveryOperationBothWays seed=2000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.075773 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquire
+AcolyteHarness-bad2 CombineBothWays seed=3000017 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;0.0773181 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but
+AcolyteHarness-bad2 EveryOperationBothWays seed=3000017 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.0828414 s; BUG:       "Deadlock detected. Op(11) and Op(12) are waiting to acquire a resource that is already acqu
+AcolyteHarness-bad2 CombineBothWays seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.0749606 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but
+AcolyteHarness-bad2 EveryOperationBothWays seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.0740894 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquir
+ApexHarnessapexa-old DisposeTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 19  19 fair, 0 unfair, 19 unique.;0.271023 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disposed
+ApexHarnessapexa-old DisposeTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 19  19 fair, 0 unfair, 19 unique.;0.2103564 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been d
+ApexHarnessapexa-old DisposeTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 35  35 fair, 0 unfair, 34 unique.;0.2454158 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been d
+ApexHarnessapexa-old DisposeTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 12  12 fair, 0 unfair, 12 unique.;0.1617754 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been d
+ApexHarnessapexa-old DisposeTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;0.1493482 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disp
+ApexHarnessapexa-fix DisposeTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14898 unique.;80.6192705 s;
+ApexHarnessapexa-fix DisposeTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14808 unique.;70.9777466 s;
+ApexHarnessapexa-fix DisposeTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14850 unique.;57.5513917 s;
+ApexHarnessapexa-fix DisposeTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14922 unique.;50.7794947 s;
+ApexHarnessapexa-fix DisposeTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14888 unique.;59.6493398 s;
+ApexHarnessapexa-alt DisposeTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 13271 unique.;48.4886941 s;
+ApexHarnessapexa-alt DisposeTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 13284 unique.;55.9149659 s;
+ApexHarnessapexa-alt DisposeTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 13212 unique.;55.6147363 s;
+ApexHarnessapexa-alt DisposeTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 13280 unique.;51.3196988 s;
+ApexHarnessapexa-alt DisposeTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 13209 unique.;40.6714135 s;
+ApexHarnessapexa-bad1 DisposeTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14476 unique.;39.9958824 s;
+ApexHarnessapexa-bad1 DisposeTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14407 unique.;39.1133228 s;
+ApexHarnessapexa-bad1 DisposeTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14408 unique.;42.4840728 s;
+ApexHarnessapexa-bad1 DisposeTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14427 unique.;42.0945507 s;
+ApexHarnessapexa-bad1 DisposeTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14402 unique.;55.0436837 s;
+ApexHarnessapexa-bad2 DisposeTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14787 unique.;51.1690168 s;
+ApexHarnessapexa-bad2 DisposeTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14733 unique.;51.6146532 s;
+ApexHarnessapexa-bad2 DisposeTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14750 unique.;34.0841614 s;
+ApexHarnessapexa-bad2 DisposeTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14774 unique.;32.0450392 s;
+ApexHarnessapexa-bad2 DisposeTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 14744 unique.;31.405083 s;
+ApexHarnessapexb-old ExecuteWhileDisposing seed=1 exit=2 |BugFound.;Explored 165  165 fair, 0 unfair, 161 unique.;3.4419864 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations are 
+ApexHarnessapexb-old ExecuteWhileDisposing seed=1000003 exit=2 |BugFound.;Explored 49  49 fair, 0 unfair, 49 unique.;0.6518683 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations a
+ApexHarnessapexb-old ExecuteWhileDisposing seed=2000003 exit=2 |BugFound.;Explored 163  163 fair, 0 unfair, 161 unique.;2.1292174 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operation
+ApexHarnessapexb-old ExecuteWhileDisposing seed=3000017 exit=2 |BugFound.;Explored 257  257 fair, 0 unfair, 249 unique.;3.2319067 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operation
+ApexHarnessapexb-old ExecuteWhileDisposing seed=4000037 exit=2 |BugFound.;Explored 1381  1381 fair, 0 unfair, 1320 unique.;13.7897312 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled opera
+ApexHarnessapexb-fix ExecuteWhileDisposing seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18164 unique.;136.9264249 s;
+ApexHarnessapexb-fix ExecuteWhileDisposing seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18076 unique.;104.6087182 s;
+ApexHarnessapexb-fix ExecuteWhileDisposing seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18050 unique.;115.5115889 s;
+ApexHarnessapexb-fix ExecuteWhileDisposing seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18093 unique.;118.5210422 s;
+ApexHarnessapexb-fix ExecuteWhileDisposing seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18019 unique.;96.3933676 s;
+ApexHarnessapexb-alt ExecuteWhileDisposing seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18099 unique.;88.5000163 s;
+ApexHarnessapexb-alt ExecuteWhileDisposing seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18147 unique.;93.8451878 s;
+ApexHarnessapexb-alt ExecuteWhileDisposing seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18182 unique.;108.3906618 s;
+ApexHarnessapexb-alt ExecuteWhileDisposing seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18133 unique.;94.387579 s;
+ApexHarnessapexb-alt ExecuteWhileDisposing seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18157 unique.;67.6640253 s;
+ApexHarnessapexb-bad1 ExecuteWhileDisposing seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18024 unique.;57.6086743 s;
+ApexHarnessapexb-bad1 ExecuteWhileDisposing seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18071 unique.;50.8977635 s;
+ApexHarnessapexb-bad1 ExecuteWhileDisposing seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18107 unique.;49.30268 s;
+ApexHarnessapexb-bad1 ExecuteWhileDisposing seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18044 unique.;46.6063666 s;
+ApexHarnessapexb-bad1 ExecuteWhileDisposing seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18102 unique.;49.5953054 s;
+ApexHarnessapexb-bad2 ExecuteWhileDisposing seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18109 unique.;49.0253731 s;
+ApexHarnessapexb-bad2 ExecuteWhileDisposing seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18112 unique.;43.7740784 s;
+ApexHarnessapexb-bad2 ExecuteWhileDisposing seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18147 unique.;43.4339446 s;
+ApexHarnessapexb-bad2 ExecuteWhileDisposing seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18136 unique.;43.2066233 s;
+ApexHarnessapexb-bad2 ExecuteWhileDisposing seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18126 unique.;43.6073917 s;
+RabbitHarness-old StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;0.1702892 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation
+RabbitHarness-old StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1616469 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP ope
+RabbitHarness-old StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;0.1709815 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP ope
+RabbitHarness-old StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 10  10 fair, 0 unfair, 10 unique.;0.1935946 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP 
+RabbitHarness-old StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1574566 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP ope
+RabbitHarness-fix StopTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9907 unique.;45.3458928 s;
+RabbitHarness-fix StopTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9928 unique.;47.4227228 s;
+RabbitHarness-fix StopTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9914 unique.;56.0882669 s;
+RabbitHarness-fix StopTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9954 unique.;49.0527801 s;
+RabbitHarness-fix StopTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 9926 unique.;54.4629575 s;
+RabbitHarness-alt StopTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 7240 unique.;47.5656241 s;
+RabbitHarness-alt StopTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 7330 unique.;46.2231205 s;
+RabbitHarness-alt StopTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 7350 unique.;41.7775152 s;
+RabbitHarness-alt StopTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 7327 unique.;43.6374904 s;
+RabbitHarness-alt StopTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 7302 unique.;45.4388534 s;
+RabbitHarness-bad1 StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;0.1649948 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operatio
+RabbitHarness-bad1 StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;0.1828623 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP op
+RabbitHarness-bad1 StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;0.1746157 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP op
+RabbitHarness-bad1 StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 25  25 fair, 0 unfair, 25 unique.;0.2385316 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP
+RabbitHarness-bad1 StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 10  10 fair, 0 unfair, 10 unique.;0.1884166 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP
+RabbitHarness-bad2 StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;0.1673253 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operatio
+RabbitHarness-bad2 StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;0.1588942 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP op
+RabbitHarness-bad2 StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 9  9 fair, 0 unfair, 9 unique.;0.200969 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP ope
+RabbitHarness-bad2 StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 9  9 fair, 0 unfair, 9 unique.;0.2198914 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP op
+RabbitHarness-bad2 StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 8  8 fair, 0 unfair, 8 unique.;0.1887007 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP op
+WolverineHarness-old FirstRoutesThroughConventions seed=1 exit=2 |BugFound.;Explored 17  17 fair, 0 unfair, 17 unique.;0.1544124 s; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-old ReadWhileConventionsAdd seed=1 exit=2 |BugFound.;Explored 275  275 fair, 0 unfair, 140 unique.;0.4741645 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumerati
+WolverineHarness-old FirstRoutesThroughConventions seed=1000003 exit=2 |BugFound.;Explored 38  38 fair, 0 unfair, 37 unique.;0.1917682 s; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-old ReadWhileConventionsAdd seed=1000003 exit=2 |BugFound.;Explored 187  187 fair, 0 unfair, 119 unique.;0.360454 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enum
+WolverineHarness-old FirstRoutesThroughConventions seed=2000003 exit=2 |BugFound.;Explored 69  69 fair, 0 unfair, 68 unique.;0.2503188 s; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-old ReadWhileConventionsAdd seed=2000003 exit=2 |BugFound.;Explored 344  344 fair, 0 unfair, 180 unique.;0.5727547 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enu
+WolverineHarness-old FirstRoutesThroughConventions seed=3000017 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;0.1270019 s; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-old ReadWhileConventionsAdd seed=3000017 exit=2 |BugFound.;Explored 48  48 fair, 0 unfair, 36 unique.;0.1889264 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumer
+WolverineHarness-old FirstRoutesThroughConventions seed=4000037 exit=2 |BugFound.;Explored 11  11 fair, 0 unfair, 11 unique.;0.1361887 s; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-old ReadWhileConventionsAdd seed=4000037 exit=2 |BugFound.;Explored 524  524 fair, 0 unfair, 235 unique.;0.8216243 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enu
+WolverineHarness-fix FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17869 unique.;24.6563362 s;
+WolverineHarness-fix ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4290 unique.;17.184215 s;
+WolverineHarness-fix FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17899 unique.;24.4031669 s;
+WolverineHarness-fix ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4428 unique.;17.4299024 s;
+WolverineHarness-fix FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17884 unique.;24.3567402 s;
+WolverineHarness-fix ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4382 unique.;17.5909629 s;
+WolverineHarness-fix FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17938 unique.;24.5759535 s;
+WolverineHarness-fix ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4368 unique.;17.319957 s;
+WolverineHarness-fix FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17901 unique.;24.7283241 s;
+WolverineHarness-fix ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4377 unique.;17.4253315 s;
+WolverineHarness-alt FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17798 unique.;23.9820756 s;
+WolverineHarness-alt ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2900 unique.;17.2223455 s;
+WolverineHarness-alt FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17776 unique.;23.7105202 s;
+WolverineHarness-alt ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2881 unique.;16.8592718 s;
+WolverineHarness-alt FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17854 unique.;23.0328334 s;
+WolverineHarness-alt ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2872 unique.;16.7270479 s;
+WolverineHarness-alt FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17899 unique.;24.3493422 s;
+WolverineHarness-alt ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2935 unique.;17.2449742 s;
+WolverineHarness-alt FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17836 unique.;24.0233891 s;
+WolverineHarness-alt ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 2872 unique.;16.9071312 s;
+WolverineHarness-bad1 FirstRoutesThroughConventions seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1083095 s; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-bad1 ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 5820 unique.;17.4986409 s;
+WolverineHarness-bad1 FirstRoutesThroughConventions seed=1000003 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 7 unique.;0.122051 s; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-bad1 ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 5952 unique.;17.7569202 s;
+WolverineHarness-bad1 FirstRoutesThroughConventions seed=2000003 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;0.1222046 s; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-bad1 ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 5873 unique.;17.8266206 s;
+WolverineHarness-bad1 FirstRoutesThroughConventions seed=3000017 exit=2 |BugFound.;Explored 9  9 fair, 0 unfair, 9 unique.;0.136011 s; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-bad1 ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 5879 unique.;17.8177664 s;
+WolverineHarness-bad1 FirstRoutesThroughConventions seed=4000037 exit=2 |BugFound.;Explored 17  17 fair, 0 unfair, 17 unique.;0.1540426 s; BUG:       "expected one subscription for FirstMessage, found 2"
+WolverineHarness-bad1 ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 5908 unique.;17.7003219 s;
+WolverineHarness-bad2 FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17800 unique.;24.2496129 s;
+WolverineHarness-bad2 ReadWhileConventionsAdd seed=1 exit=2 |BugFound.;Explored 319  319 fair, 0 unfair, 159 unique.;0.5347715 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumerat
+WolverineHarness-bad2 FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17889 unique.;24.1382745 s;
+WolverineHarness-bad2 ReadWhileConventionsAdd seed=1000003 exit=2 |BugFound.;Explored 187  187 fair, 0 unfair, 116 unique.;0.3591037 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; en
+WolverineHarness-bad2 FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17867 unique.;24.4127896 s;
+WolverineHarness-bad2 ReadWhileConventionsAdd seed=2000003 exit=2 |BugFound.;Explored 103  103 fair, 0 unfair, 64 unique.;0.2592405 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enu
+WolverineHarness-bad2 FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17963 unique.;24.1734559 s;
+WolverineHarness-bad2 ReadWhileConventionsAdd seed=3000017 exit=2 |BugFound.;Explored 48  48 fair, 0 unfair, 38 unique.;0.1900986 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enume
+WolverineHarness-bad2 FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 17819 unique.;24.0368046 s;
+WolverineHarness-bad2 ReadWhileConventionsAdd seed=4000037 exit=2 |BugFound.;Explored 1663  1663 fair, 0 unfair, 527 unique.;2.2756372 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; 
+
+=== 2. With a pause after every call in the classes around the bug: pauses.sh
+Paused-polly-old BuildWhileClosing seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1606209 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-old IsolateAndCloseAgree seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1688587 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Closed"
+Paused-polly-old IsolateAndCloseAgree seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1610927 s; BUG:       "breakers disagree: a=Isolated b=Isolated new=Closed"
+Paused-polly-old ThreeCommandsAgree seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 5  5 fair, 0 unfair, 5 unique.;0.2012905 s; BUG:       "breakers disagree: a=Closed b=Isolated new=Isolated"
+Paused-polly-old IsolateAndCloseAgree seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 5  5 fair, 0 unfair, 5 unique.;0.2033927 s; BUG:       "breakers disagree: a=Closed b=Isolated new=Isolated"
+Paused-polly-old BuildWhileClosing seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 6  6 fair, 0 unfair, 6 unique.;0.2138861 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-old ThreeCommandsAgree seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 5  5 fair, 0 unfair, 5 unique.;0.2717309 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+Paused-polly-old ThreeCommandsAgree seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 5  5 fair, 0 unfair, 5 unique.;0.2201727 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+Paused-polly-old ThreeCommandsAgree seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1663652 s; BUG:       "breakers disagree: a=Closed b=Isolated new=Closed"
+Paused-polly-old IsolateAndCloseAgree seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 1  1 fair, 0 unfair, 1 unique.;0.1455659 s; BUG:       "breakers disagree: a=Isolated b=Isolated new=Closed"
+Paused-polly-old BuildWhileClosing seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 7  7 fair, 0 unfair, 7 unique.;0.2282546 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-old BuildWhileClosing seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 11  11 fair, 0 unfair, 11 unique.;0.2087588 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-old ThreeCommandsAgree seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 1  1 fair, 0 unfair, 1 unique.;0.1798435 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+Paused-polly-old IsolateAndCloseAgree seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 6  6 fair, 0 unfair, 6 unique.;0.2303526 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+Paused-polly-old BuildWhileClosing seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 10  10 fair, 0 unfair, 10 unique.;0.2276144 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-bad1 IsolateAndCloseAgree seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 6  6 fair, 0 unfair, 6 unique.;0.2815912 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Closed"
+Paused-polly-bad1 BuildWhileClosing seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 6  6 fair, 0 unfair, 6 unique.;0.1881998 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-bad1 BuildWhileClosing seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1545498 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-bad1 IsolateAndCloseAgree seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1768171 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Closed"
+Paused-polly-bad1 ThreeCommandsAgree seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 6  6 fair, 0 unfair, 6 unique.;0.2220147 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Closed"
+Paused-polly-bad1 ThreeCommandsAgree seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 6  6 fair, 0 unfair, 6 unique.;0.2199999 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+Paused-polly-bad1 BuildWhileClosing seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 7  7 fair, 0 unfair, 7 unique.;0.1977826 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-bad1 ThreeCommandsAgree seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1523148 s; BUG:       "breakers disagree: a=Closed b=Isolated new=Closed"
+Paused-polly-bad1 IsolateAndCloseAgree seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 6  6 fair, 0 unfair, 6 unique.;0.2002138 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+Paused-polly-bad1 BuildWhileClosing seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 11  11 fair, 0 unfair, 11 unique.;0.2204253 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-bad1 IsolateAndCloseAgree seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 14  14 fair, 0 unfair, 14 unique.;0.2455581 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+Paused-polly-bad1 ThreeCommandsAgree seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 7  7 fair, 0 unfair, 7 unique.;0.2204965 s; BUG:       "breakers disagree: a=Closed b=Isolated new=Closed"
+Paused-polly-bad1 BuildWhileClosing seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 10  10 fair, 0 unfair, 10 unique.;0.2366992 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-bad1 ThreeCommandsAgree seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 84  84 fair, 0 unfair, 84 unique.;1.0991067 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+Paused-polly-bad2 BuildWhileClosing seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 6  6 fair, 0 unfair, 6 unique.;0.1910474 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-bad1 IsolateAndCloseAgree seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 146  146 fair, 0 unfair, 146 unique.;1.5687805 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Closed"
+Paused-polly-bad2 ThreeCommandsAgree seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 7  7 fair, 0 unfair, 7 unique.;0.2239665 s; BUG:       "breakers disagree: a=Closed b=Isolated new=Isolated"
+Paused-polly-bad2 BuildWhileClosing seed=1000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 2  2 fair, 0 unfair, 2 unique.;0.1552508 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-bad2 BuildWhileClosing seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 18  18 fair, 0 unfair, 18 unique.;0.2767511 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-bad2 ThreeCommandsAgree seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 36  36 fair, 0 unfair, 36 unique.;0.4660806 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+Paused-polly-bad2 ThreeCommandsAgree seed=1 exit=2 |BugFound (UncontrolledInvocations).;Explored 126  126 fair, 0 unfair, 126 unique.;1.4004021 s; BUG:       "breakers disagree: a=Closed b=Closed new=Isolated"
+Paused-polly-bad2 BuildWhileClosing seed=3000017 exit=2 |BugFound (UncontrolledInvocations).;Explored 24  24 fair, 0 unfair, 24 unique.;0.3175411 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-bad2 BuildWhileClosing seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 10  10 fair, 0 unfair, 10 unique.;0.2293671 s; BUG:       "not closed: a=Closed new=Isolated"
+Paused-polly-bad2 ThreeCommandsAgree seed=2000003 exit=2 |BugFound (UncontrolledInvocations).;Explored 268  268 fair, 0 unfair, 268 unique.;3.1310635 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+Paused-polly-bad2 ThreeCommandsAgree seed=4000037 exit=2 |BugFound (UncontrolledInvocations).;Explored 340  340 fair, 0 unfair, 340 unique.;3.7947867 s; BUG:       "breakers disagree: a=Isolated b=Closed new=Isolated"
+Paused-polly-fix BuildWhileClosing seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9375 unique.;38.5050677 s;
+Paused-polly-bad2 IsolateAndCloseAgree seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9623 unique.;48.0378949 s;
+Paused-polly-bad2 IsolateAndCloseAgree seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9638 unique.;48.2125384 s;
+Paused-polly-bad2 IsolateAndCloseAgree seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9651 unique.;48.024526 s;
+Paused-polly-bad2 IsolateAndCloseAgree seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9668 unique.;47.7905294 s;
+Paused-polly-bad2 IsolateAndCloseAgree seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9659 unique.;47.3936205 s;
+Paused-polly-fix IsolateAndCloseAgree seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9487 unique.;51.6030015 s;
+Paused-polly-fix ThreeCommandsAgree seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9726 unique.;62.8411037 s;
+Paused-polly-fix BuildWhileClosing seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9374 unique.;40.1148252 s;
+Paused-polly-fix BuildWhileClosing seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9386 unique.;39.7570196 s;
+Paused-polly-fix IsolateAndCloseAgree seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9496 unique.;51.6552994 s;
+Paused-polly-fix IsolateAndCloseAgree seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9465 unique.;50.95064 s;
+Paused-polly-fix IsolateAndCloseAgree seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9489 unique.;49.8176982 s;
+Paused-polly-fix ThreeCommandsAgree seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9694 unique.;62.8224598 s;
+Paused-polly-fix ThreeCommandsAgree seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9683 unique.;62.6001284 s;
+Paused-polly-fix ThreeCommandsAgree seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9689 unique.;61.7883211 s;
+Paused-polly-fix BuildWhileClosing seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9415 unique.;40.4034437 s;
+Paused-polly-fix BuildWhileClosing seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9370 unique.;40.5208235 s;
+Paused-polly-fix IsolateAndCloseAgree seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9493 unique.;51.5180782 s;
+Paused-polly-alt BuildWhileClosing seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9591 unique.;37.7726415 s;
+Paused-polly-alt IsolateAndCloseAgree seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9751 unique.;49.316534 s;
+Paused-polly-fix ThreeCommandsAgree seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9713 unique.;62.9200975 s;
+Paused-polly-alt ThreeCommandsAgree seed=1 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9865 unique.;58.0980903 s;
+Paused-polly-alt BuildWhileClosing seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9618 unique.;37.700327 s;
+Paused-polly-alt IsolateAndCloseAgree seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9757 unique.;49.052186 s;
+Paused-polly-alt ThreeCommandsAgree seed=1000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9887 unique.;57.9011591 s;
+Paused-polly-alt IsolateAndCloseAgree seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9754 unique.;49.410827 s;
+Paused-polly-alt BuildWhileClosing seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9624 unique.;38.0759662 s;
+Paused-ftp-old ChangeAndDispose seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.121381 s; BUG:       "a disposed timer fired"
+Paused-ftp-old ChangeAndDispose seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1251159 s; BUG:       "Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an obje
+Paused-ftp-old ChangeAndDispose seed=2000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1298398 s; BUG:       "Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an obje
+Paused-ftp-old ChangeAndDispose seed=3000017 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1359464 s; BUG:       "Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an obje
+Paused-ftp-old ChangeAndDispose seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1338953 s; BUG:       "Unhandled exception. System.NullReferenceException: Object reference not set to an instance of an obje
+Paused-ftp-bad1 ChangeAndDispose seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1230025 s; BUG:       "a disposed timer fired"
+Paused-ftp-bad1 ChangeAndDispose seed=1000003 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;0.1233581 s; BUG:       "a disposed timer fired"
+Paused-ftp-bad1 ChangeAndDispose seed=2000003 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 4 unique.;0.1366002 s; BUG:       "a disposed timer fired"
+Paused-ftp-bad1 ChangeAndDispose seed=3000017 exit=2 |BugFound.;Explored 10  10 fair, 0 unfair, 10 unique.;0.1584675 s; BUG:       "a disposed timer fired"
+Paused-ftp-bad1 ChangeAndDispose seed=4000037 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 7 unique.;0.1491854 s; BUG:       "a disposed timer fired"
+Paused-ftp-bad2 ChangeAndDispose seed=1 exit=2 |BugFound.;Explored 19  19 fair, 0 unfair, 19 unique.;0.1861411 s; BUG:       "a disposed timer fired"
+Paused-ftp-bad2 ChangeAndDispose seed=1000003 exit=2 |BugFound.;Explored 20  20 fair, 0 unfair, 20 unique.;0.1909819 s; BUG:       "a disposed timer fired"
+Paused-ftp-bad2 ChangeAndDispose seed=2000003 exit=2 |BugFound.;Explored 50  50 fair, 0 unfair, 46 unique.;0.2649359 s; BUG:       "a disposed timer fired"
+Paused-ftp-bad2 ChangeAndDispose seed=3000017 exit=2 |BugFound.;Explored 38  38 fair, 0 unfair, 37 unique.;0.2329812 s; BUG:       "a disposed timer fired"
+Paused-ftp-bad2 ChangeAndDispose seed=4000037 exit=2 |BugFound.;Explored 11  11 fair, 0 unfair, 10 unique.;0.1647201 s; BUG:       "a disposed timer fired"
+Paused-polly-alt ThreeCommandsAgree seed=2000003 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9873 unique.;58.6265456 s;
+Paused-polly-alt IsolateAndCloseAgree seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9755 unique.;49.6065588 s;
+Paused-polly-alt BuildWhileClosing seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9598 unique.;38.2526789 s;
+Paused-ftp-fix ChangeAndDispose seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7336 unique.;18.9195282 s;
+Paused-ftp-fix ChangeAndDispose seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7287 unique.;18.5614461 s;
+Paused-polly-alt IsolateAndCloseAgree seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9740 unique.;49.3766648 s;
+Paused-polly-alt ThreeCommandsAgree seed=3000017 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9878 unique.;58.5974964 s;
+Paused-ftp-fix ChangeAndDispose seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7349 unique.;18.9013952 s;
+Paused-polly-alt BuildWhileClosing seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9614 unique.;37.9836754 s;
+Paused-ftp-fix ChangeAndDispose seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7331 unique.;19.7232091 s;
+Paused-memo-old CascadeBehindSilentMark seed=1 exit=2 |BugFound.;Explored 18  0 fair, 18 unfair, 10 unique.;0.4084705 s; BUG:       "d expected 2, got 1"
+Paused-memo-old SilentMarkDuringEvaluation seed=1 exit=2 |BugFound.;Explored 46  0 fair, 46 unfair, 37 unique.;0.8796364 s; BUG:       "c expected 21, got 11"
+Paused-memo-old CascadeBehindSilentMark seed=1000003 exit=2 |BugFound.;Explored 14  0 fair, 14 unfair, 9 unique.;0.3642168 s; BUG:       "d expected 2, got 1"
+Paused-ftp-fix ChangeAndDispose seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7263 unique.;19.8638572 s;
+Paused-memo-old SilentMarkDuringEvaluation seed=1000003 exit=2 |BugFound.;Explored 202  0 fair, 202 unfair, 156 unique.;2.5503255 s; BUG:       "c expected 21, got 11"
+Paused-memo-old CascadeBehindSilentMark seed=2000003 exit=2 |BugFound.;Explored 63  0 fair, 63 unfair, 33 unique.;1.0044873 s; BUG:       "d expected 2, got 1"
+Paused-memo-old SilentMarkDuringEvaluation seed=2000003 exit=2 |BugFound.;Explored 6  0 fair, 6 unfair, 5 unique.;0.2676484 s; BUG:       "c expected 21, got 11"
+Paused-memo-old CascadeBehindSilentMark seed=3000017 exit=2 |BugFound.;Explored 6  0 fair, 6 unfair, 4 unique.;0.2577968 s; BUG:       "d expected 2, got 1"
+Paused-memo-old CascadeBehindSilentMark seed=4000037 exit=2 |BugFound.;Explored 2  0 fair, 2 unfair, 2 unique.;0.2077078 s; BUG:       "d expected 2, got 1"
+Paused-memo-old SilentMarkDuringEvaluation seed=4000037 exit=2 |BugFound.;Explored 5  0 fair, 5 unfair, 4 unique.;0.250167 s; BUG:       "c expected 21, got 11"
+Paused-polly-alt ThreeCommandsAgree seed=4000037 exit=4 |Incomplete (UncontrolledInvocations).;Explored 10000  10000 fair, 0 unfair, 9879 unique.;59.0096733 s;
+Paused-memo-bad1 SilentMarkDuringEvaluation seed=1 exit=2 |BugFound.;Explored 46  0 fair, 46 unfair, 38 unique.;0.8973988 s; BUG:       "c expected 21, got 11"
+Paused-ftp-alt ChangeAndDispose seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7427 unique.;20.3922978 s;
+Paused-memo-old SilentMarkDuringEvaluation seed=3000017 exit=2 |BugFound.;Explored 487  0 fair, 487 unfair, 348 unique.;3.9114973 s; BUG:       "c expected 21, got 11"
+Paused-ftp-alt ChangeAndDispose seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7398 unique.;20.3823656 s;
+Paused-ftp-alt ChangeAndDispose seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7349 unique.;20.760672 s;
+Paused-memo-bad1 SilentMarkDuringEvaluation seed=2000003 exit=2 |BugFound.;Explored 6  0 fair, 6 unfair, 5 unique.;0.2548777 s; BUG:       "c expected 21, got 11"
+Paused-ftp-alt ChangeAndDispose seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7398 unique.;21.3036914 s;
+Paused-ftp-alt ChangeAndDispose seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7331 unique.;21.4241685 s;
+Paused-memo-bad1 SilentMarkDuringEvaluation seed=1000003 exit=2 |BugFound.;Explored 202  0 fair, 202 unfair, 156 unique.;2.8920001 s; BUG:       "c expected 21, got 11"
+Paused-memo-bad1 SilentMarkDuringEvaluation seed=4000037 exit=2 |BugFound.;Explored 5  0 fair, 5 unfair, 4 unique.;0.2430055 s; BUG:       "c expected 21, got 11"
+Paused-memo-bad2 CascadeBehindSilentMark seed=1 exit=2 |BugFound.;Explored 18  0 fair, 18 unfair, 10 unique.;0.4500715 s; BUG:       "d expected 2, got 1"
+Paused-memo-bad2 CascadeBehindSilentMark seed=1000003 exit=2 |BugFound.;Explored 14  0 fair, 14 unfair, 8 unique.;0.4364818 s; BUG:       "d expected 2, got 1"
+Paused-memo-bad1 SilentMarkDuringEvaluation seed=3000017 exit=2 |BugFound.;Explored 487  0 fair, 487 unfair, 348 unique.;5.1348908 s; BUG:       "c expected 21, got 11"
+Paused-memo-bad2 CascadeBehindSilentMark seed=2000003 exit=2 |BugFound.;Explored 22  0 fair, 22 unfair, 14 unique.;0.4853029 s; BUG:       "d expected 2, got 1"
+Paused-memo-bad1 CascadeBehindSilentMark seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2875 unique.;52.0059691 s;
+Paused-memo-bad2 CascadeBehindSilentMark seed=3000017 exit=2 |BugFound.;Explored 6  0 fair, 6 unfair, 4 unique.;0.2591028 s; BUG:       "d expected 2, got 1"
+Paused-memo-bad1 CascadeBehindSilentMark seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2882 unique.;52.1397729 s;
+Paused-memo-bad1 CascadeBehindSilentMark seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2882 unique.;51.8890433 s;
+Paused-memo-bad1 CascadeBehindSilentMark seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2905 unique.;51.5786535 s;
+Paused-memo-bad2 CascadeBehindSilentMark seed=4000037 exit=2 |BugFound.;Explored 2  0 fair, 2 unfair, 2 unique.;0.1983976 s; BUG:       "d expected 2, got 1"
+Paused-memo-bad1 CascadeBehindSilentMark seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2890 unique.;50.5463251 s;
+Paused-memo-bad2 SilentMarkDuringEvaluation seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4533 unique.;61.8196359 s;
+Paused-memo-bad2 SilentMarkDuringEvaluation seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4624 unique.;61.5772762 s;
+Paused-memo-bad2 SilentMarkDuringEvaluation seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4472 unique.;60.6293454 s;
+Paused-memo-fix CascadeBehindSilentMark seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2872 unique.;55.4437431 s;
+Paused-memo-fix CascadeBehindSilentMark seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2869 unique.;56.4690709 s;
+Paused-memo-bad2 SilentMarkDuringEvaluation seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4547 unique.;62.7699272 s;
+Paused-memo-bad2 SilentMarkDuringEvaluation seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4513 unique.;61.955241 s;
+Paused-memo-fix SilentMarkDuringEvaluation seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4614 unique.;65.3334289 s;
+Paused-memo-fix CascadeBehindSilentMark seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2833 unique.;56.0162457 s;
+Paused-memo-fix SilentMarkDuringEvaluation seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4619 unique.;66.218964 s;
+Paused-memo-fix SilentMarkDuringEvaluation seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4677 unique.;66.0858127 s;
+Paused-memo-fix CascadeBehindSilentMark seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2849 unique.;56.5186834 s;
+Paused-memo-fix CascadeBehindSilentMark seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2813 unique.;56.0697925 s;
+Paused-memo-alt CascadeBehindSilentMark seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2833 unique.;53.8428144 s;
+Paused-memo-fix SilentMarkDuringEvaluation seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4621 unique.;65.476553 s;
+Paused-memo-fix SilentMarkDuringEvaluation seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4627 unique.;64.9948529 s;
+Paused-memo-alt CascadeBehindSilentMark seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2808 unique.;52.7277169 s;
+Paused-memo-alt SilentMarkDuringEvaluation seed=1 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4505 unique.;62.8371669 s;
+Paused-acolyte-old CombineBothWays seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1130995 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but no oth
+Paused-acolyte-old EveryOperationBothWays seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1185398 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but
+Paused-acolyte-old CombineBothWays seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1157427 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but 
+Paused-acolyte-old EveryOperationBothWays seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1084838 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquire
+Paused-acolyte-old CombineBothWays seed=2000003 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;0.137682 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but n
+Paused-acolyte-old EveryOperationBothWays seed=2000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1231701 s; BUG:       "Deadlock detected. Op(5) and Op(6) are waiting to acquire a resource that is already acquire
+Paused-acolyte-old CombineBothWays seed=3000017 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;0.1404512 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but 
+Paused-acolyte-old EveryOperationBothWays seed=3000017 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1189233 s; BUG:       "Deadlock detected. Op(3) and Op(4) are waiting to acquire a resource that is already acquire
+Paused-acolyte-old CombineBothWays seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1059281 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but 
+Paused-acolyte-old EveryOperationBothWays seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1237342 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquire
+Paused-memo-alt SilentMarkDuringEvaluation seed=1000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4617 unique.;61.8131519 s;
+Paused-acolyte-bad1 EveryOperationBothWays seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1201473 s; BUG:       "Deadlock detected. Op(3) and Op(4) are waiting to acquire a resource that is already acquired, bu
+Paused-acolyte-bad1 CombineBothWays seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 6803 unique.;21.5249045 s;
+Paused-acolyte-bad1 EveryOperationBothWays seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1304534 s; BUG:       "Deadlock detected. Op(5) and Op(6) are waiting to acquire a resource that is already acquir
+Paused-acolyte-bad1 CombineBothWays seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 6815 unique.;21.1195394 s;
+Paused-memo-alt CascadeBehindSilentMark seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2822 unique.;53.6208821 s;
+Paused-acolyte-bad1 EveryOperationBothWays seed=2000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1179341 s; BUG:       "Deadlock detected. Op(3) and Op(4) are waiting to acquire a resource that is already acquir
+Paused-acolyte-bad1 EveryOperationBothWays seed=3000017 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1222193 s; BUG:       "Deadlock detected. Op(5) and Op(6) are waiting to acquire a resource that is already acquir
+Paused-memo-alt CascadeBehindSilentMark seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2830 unique.;52.0673027 s;
+Paused-acolyte-bad1 EveryOperationBothWays seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1300928 s; BUG:       "Deadlock detected. Op(3) and Op(4) are waiting to acquire a resource that is already acquir
+Paused-acolyte-bad2 CombineBothWays seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1141265 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but no ot
+Paused-acolyte-bad2 EveryOperationBothWays seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1185155 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, bu
+Paused-acolyte-bad2 CombineBothWays seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1173101 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but
+Paused-acolyte-bad2 EveryOperationBothWays seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1137684 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquir
+Paused-acolyte-bad2 CombineBothWays seed=2000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1168574 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but
+Paused-acolyte-bad2 EveryOperationBothWays seed=2000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.111921 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquire
+Paused-acolyte-bad2 CombineBothWays seed=3000017 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;0.1359479 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but
+Paused-memo-alt SilentMarkDuringEvaluation seed=2000003 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4506 unique.;59.9774381 s;
+Paused-acolyte-bad2 EveryOperationBothWays seed=3000017 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.120221 s; BUG:       "Deadlock detected. Op(3) and Op(4) are waiting to acquire a resource that is already acquire
+Paused-acolyte-bad2 CombineBothWays seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1111209 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquired, but
+Paused-acolyte-bad2 EveryOperationBothWays seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1129588 s; BUG:       "Deadlock detected. Op(1) and Op(2) are waiting to acquire a resource that is already acquir
+Paused-memo-alt CascadeBehindSilentMark seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 2828 unique.;51.6899696 s;
+Paused-memo-alt SilentMarkDuringEvaluation seed=3000017 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4557 unique.;59.553504 s;
+Paused-acolyte-bad1 CombineBothWays seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 6863 unique.;21.5105962 s;
+Paused-acolyte-bad1 CombineBothWays seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 6880 unique.;20.5808386 s;
+Paused-acolyte-bad1 CombineBothWays seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 6845 unique.;20.2852952 s;
+Paused-memo-alt SilentMarkDuringEvaluation seed=4000037 exit=0 |Complete.;Explored 10000  0 fair, 10000 unfair, 4595 unique.;58.1829446 s;
+Paused-acolyte-fix CombineBothWays seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7057 unique.;17.9108836 s;
+Paused-acolyte-fix CombineBothWays seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7050 unique.;17.76846 s;
+Paused-acolyte-fix CombineBothWays seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7150 unique.;17.0100425 s;
+Paused-acolyte-fix CombineBothWays seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7108 unique.;16.0964532 s;
+Paused-acolyte-fix CombineBothWays seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7113 unique.;15.3370252 s;
+Paused-acolyte-alt CombineBothWays seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7123 unique.;14.8369888 s;
+Paused-acolyte-alt CombineBothWays seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7138 unique.;14.2921756 s;
+Paused-acolyte-alt CombineBothWays seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7101 unique.;13.9984248 s;
+Paused-acolyte-fix EveryOperationBothWays seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9731 unique.;100.6033144 s;
+Paused-acolyte-fix EveryOperationBothWays seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9728 unique.;99.3822358 s;
+Paused-acolyte-fix EveryOperationBothWays seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9723 unique.;98.3375386 s;
+Paused-acolyte-fix EveryOperationBothWays seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9748 unique.;97.7559685 s;
+Paused-acolyte-alt CombineBothWays seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7141 unique.;14.9145322 s;
+Paused-acolyte-fix EveryOperationBothWays seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9729 unique.;97.0210814 s;
+Paused-apexa-old DisposeTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 46  46 fair, 0 unfair, 46 unique.;0.2957688 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disposed.\n
+Paused-apexa-old DisposeTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;0.1628552 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disposed
+Paused-apexa-old DisposeTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 14  14 fair, 0 unfair, 14 unique.;0.1934638 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been dispo
+Paused-apexa-old DisposeTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 54  54 fair, 0 unfair, 54 unique.;0.3242241 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been dispo
+Paused-apexa-old DisposeTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 18  18 fair, 0 unfair, 18 unique.;0.2042679 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been dispo
+Paused-apexa-bad1 DisposeTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;0.1480875 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disposed.\n  
+Paused-apexa-bad1 DisposeTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 20  20 fair, 0 unfair, 20 unique.;0.2077247 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disp
+Paused-apexa-bad1 DisposeTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 96  96 fair, 0 unfair, 96 unique.;0.4697313 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disp
+Paused-apexa-bad1 DisposeTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 15  15 fair, 0 unfair, 15 unique.;0.1938819 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disp
+Paused-apexa-bad1 DisposeTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 83  83 fair, 0 unfair, 83 unique.;0.4287305 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disp
+Paused-apexa-bad2 DisposeTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;0.1442438 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disposed.\n  
+Paused-apexa-bad2 DisposeTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 95  95 fair, 0 unfair, 95 unique.;0.458243 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been dispo
+Paused-apexa-bad2 DisposeTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 176  176 fair, 0 unfair, 176 unique.;0.735336 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been di
+Paused-apexa-bad2 DisposeTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 68  68 fair, 0 unfair, 68 unique.;0.3731977 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disp
+Paused-apexa-bad2 DisposeTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 60  60 fair, 0 unfair, 60 unique.;0.3641075 s; BUG:       "Unhandled exception. System.ObjectDisposedException: The CancellationTokenSource has been disp
+Paused-acolyte-alt EveryOperationBothWays seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9742 unique.;96.2501429 s;
+Paused-acolyte-alt CombineBothWays seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 7092 unique.;15.2425219 s;
+Paused-acolyte-alt EveryOperationBothWays seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9738 unique.;97.3550465 s;
+Paused-acolyte-alt EveryOperationBothWays seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9737 unique.;99.0157697 s;
+Paused-apexa-fix DisposeTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19895 unique.;53.2130723 s;
+Paused-apexa-fix DisposeTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19912 unique.;54.036689 s;
+Paused-apexa-fix DisposeTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19901 unique.;53.3505087 s;
+Paused-apexa-fix DisposeTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19880 unique.;53.3174633 s;
+Paused-apexa-fix DisposeTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19878 unique.;54.091628 s;
+Paused-acolyte-alt EveryOperationBothWays seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9750 unique.;106.8202335 s;
+Paused-apexa-alt DisposeTwiceAtOnce seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19702 unique.;48.7409972 s;
+Paused-acolyte-alt EveryOperationBothWays seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9748 unique.;107.4845006 s;
+Paused-apexa-alt DisposeTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19693 unique.;49.8846347 s;
+Paused-apexa-alt DisposeTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19654 unique.;50.3269339 s;
+Paused-apexa-alt DisposeTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19686 unique.;49.7001435 s;
+Paused-apexa-alt DisposeTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 19701 unique.;50.3405025 s;
+Paused-rabbit-old StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;0.183053 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation 
+Paused-rabbit-old StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 11  11 fair, 0 unfair, 11 unique.;0.2078706 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP 
+Paused-rabbit-old StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 23  23 fair, 0 unfair, 23 unique.;0.2404192 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP 
+Paused-rabbit-old StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 11  11 fair, 0 unfair, 11 unique.;0.2078095 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP 
+Paused-rabbit-old StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;0.1863958 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP ope
+Paused-rabbit-bad1 StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 7 unique.;0.199037 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operation
+Paused-rabbit-bad1 StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;0.1864915 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP op
+Paused-rabbit-bad1 StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 7 unique.;0.1927951 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP op
+Paused-rabbit-bad1 StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 2  2 fair, 0 unfair, 2 unique.;0.175269 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP ope
+Paused-rabbit-bad1 StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;0.1948652 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP op
+Paused-rabbit-bad2 StopTwiceAtOnce seed=1 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 7 unique.;0.2013819 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP operatio
+Paused-rabbit-bad2 StopTwiceAtOnce seed=1000003 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;0.1893712 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP op
+Paused-rabbit-bad2 StopTwiceAtOnce seed=2000003 exit=2 |BugFound.;Explored 7  7 fair, 0 unfair, 7 unique.;0.19499 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP oper
+Paused-rabbit-bad2 StopTwiceAtOnce seed=3000017 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;0.1935595 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP op
+Paused-rabbit-bad2 StopTwiceAtOnce seed=4000037 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;0.1914396 s; BUG:       "Unhandled exception. RabbitMQ.Client.Exceptions.AlreadyClosedException: Already closed: The AMQP op
+Paused-rabbit-fix StopTwiceAtOnce seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9780 unique.;23.8375299 s;
+Paused-rabbit-fix StopTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9760 unique.;24.2219711 s;
+Paused-rabbit-fix StopTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9770 unique.;24.5833323 s;
+Paused-rabbit-fix StopTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9768 unique.;25.0560569 s;
+Paused-rabbit-fix StopTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9765 unique.;25.7485026 s;
+Paused-rabbit-alt StopTwiceAtOnce seed=1 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9627 unique.;26.2276802 s;
+Paused-rabbit-alt StopTwiceAtOnce seed=1000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9668 unique.;26.5070643 s;
+Paused-rabbit-alt StopTwiceAtOnce seed=2000003 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9677 unique.;25.8505605 s;
+Paused-rabbit-alt StopTwiceAtOnce seed=3000017 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9659 unique.;27.5926837 s;
+Paused-rabbit-alt StopTwiceAtOnce seed=4000037 exit=0 |Complete.;Explored 10000  10000 fair, 0 unfair, 9670 unique.;27.6722106 s;
+Paused-apexb-old ExecuteWhileDisposing seed=3000017 exit=2 |BugFound.;Explored 83  83 fair, 0 unfair, 83 unique.;1.1216522 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations are e
+Paused-apexb-old ExecuteWhileDisposing seed=5000011 exit=2 |BugFound.;Explored 236  236 fair, 0 unfair, 236 unique.;2.7030645 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations ar
+Paused-apexb-old ExecuteWhileDisposing seed=4000037 exit=2 |BugFound.;Explored 292  292 fair, 0 unfair, 292 unique.;3.4887567 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations ar
+Paused-apexb-old ExecuteWhileDisposing seed=1000003 exit=2 |BugFound.;Explored 470  470 fair, 0 unfair, 470 unique.;5.1521077 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations ar
+Paused-apexb-old ExecuteWhileDisposing seed=1 exit=2 |BugFound.;Explored 657  657 fair, 0 unfair, 657 unique.;6.6912471 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations are enab
+Paused-apexb-old ExecuteWhileDisposing seed=8000009 exit=2 |BugFound.;Explored 824  824 fair, 0 unfair, 824 unique.;7.3909389 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations ar
+Paused-apexb-old ExecuteWhileDisposing seed=6000011 exit=2 |BugFound.;Explored 1029  1029 fair, 0 unfair, 1029 unique.;9.2001832 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations
+Paused-apexb-old ExecuteWhileDisposing seed=9000011 exit=2 |BugFound.;Explored 788  788 fair, 0 unfair, 788 unique.;6.5916091 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations ar
+Paused-apexb-old ExecuteWhileDisposing seed=2000003 exit=2 |BugFound.;Explored 2405  2405 fair, 0 unfair, 2405 unique.;18.3789905 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operation
+Paused-apexb-old ExecuteWhileDisposing seed=7000003 exit=2 |BugFound.;Explored 4155  4155 fair, 0 unfair, 4155 unique.;29.7385146 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operation
+Paused-apexb-bad1 ExecuteWhileDisposing seed=5000011 exit=2 |BugFound.;Explored 3260  3260 fair, 0 unfair, 3260 unique.;22.202618 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operation
+Paused-apexb-bad1 ExecuteWhileDisposing seed=2000003 exit=2 |BugFound.;Explored 4386  4386 fair, 0 unfair, 4386 unique.;32.8488824 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operatio
+Paused-apexb-bad1 ExecuteWhileDisposing seed=3000017 exit=2 |BugFound.;Explored 4136  4136 fair, 0 unfair, 4136 unique.;31.0290671 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operatio
+Paused-apexb-bad2 ExecuteWhileDisposing seed=1 exit=2 |BugFound.;Explored 1372  1372 fair, 0 unfair, 1372 unique.;16.3592414 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations are
+Paused-apexb-bad1 ExecuteWhileDisposing seed=9000011 exit=2 |BugFound.;Explored 5725  5725 fair, 0 unfair, 5725 unique.;64.3828499 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operatio
+Paused-apexb-bad1 ExecuteWhileDisposing seed=8000009 exit=2 |BugFound.;Explored 10249  10249 fair, 0 unfair, 10249 unique.;113.9673175 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled oper
+Paused-apexb-bad2 ExecuteWhileDisposing seed=1000003 exit=2 |BugFound.;Explored 10128  10128 fair, 0 unfair, 10128 unique.;110.0547496 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled oper
+Paused-apexb-bad2 ExecuteWhileDisposing seed=2000003 exit=2 |BugFound.;Explored 8279  8279 fair, 0 unfair, 8279 unique.;90.1233238 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operatio
+Paused-apexb-bad2 ExecuteWhileDisposing seed=4000037 exit=2 |BugFound.;Explored 2620  2620 fair, 0 unfair, 2620 unique.;29.9518834 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operatio
+Paused-apexb-bad1 ExecuteWhileDisposing seed=4000037 exit=2 |BugFound.;Explored 19425  19425 fair, 0 unfair, 19425 unique.;199.7211021 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled oper
+Paused-apexb-bad2 ExecuteWhileDisposing seed=5000011 exit=2 |BugFound.;Explored 4950  4950 fair, 0 unfair, 4950 unique.;55.1984004 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operatio
+Paused-apexb-bad2 ExecuteWhileDisposing seed=7000003 exit=2 |BugFound.;Explored 6864  6864 fair, 0 unfair, 6864 unique.;75.2928975 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operatio
+Paused-apexb-bad2 ExecuteWhileDisposing seed=9000011 exit=2 |BugFound.;Explored 348  348 fair, 0 unfair, 348 unique.;5.0559944 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations a
+Paused-apexb-bad1 ExecuteWhileDisposing seed=6000011 exit=2 |BugFound.;Explored 29966  29966 fair, 0 unfair, 29966 unique.;324.6755931 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled oper
+Paused-apexb-bad2 ExecuteWhileDisposing seed=6000011 exit=2 |BugFound.;Explored 13696  13696 fair, 0 unfair, 13696 unique.;151.7528691 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled oper
+Paused-apexb-bad2 ExecuteWhileDisposing seed=3000017 exit=2 |BugFound.;Explored 22421  22421 fair, 0 unfair, 22421 unique.;249.1480059 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled oper
+Paused-apexb-bad1 ExecuteWhileDisposing seed=1000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;423.6171797 s;
+Paused-apexb-bad1 ExecuteWhileDisposing seed=1 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;425.6640195 s;
+Paused-apexb-bad2 ExecuteWhileDisposing seed=8000009 exit=2 |BugFound.;Explored 17174  17174 fair, 0 unfair, 17174 unique.;186.7649157 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled oper
+Paused-apexb-bad1 ExecuteWhileDisposing seed=7000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;430.0609774 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=1 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;422.0647896 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=1000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;423.2884838 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=2000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;424.0366042 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=3000017 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;421.0195862 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=5000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;421.0712427 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=4000037 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;423.5105552 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=6000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;421.4106172 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=7000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;422.2848207 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=8000009 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;302.9660644 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=9000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;277.2229751 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=1 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;275.1922249 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=1000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;255.7139059 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=2000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;242.3499983 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=3000017 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;242.7072714 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=4000037 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;238.9072798 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=5000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;229.0751207 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=6000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;173.9318643 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=7000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;160.5497445 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=8000009 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;156.8304413 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=9000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 40000 unique.;144.0488771 s;
+Paused-wolv-old FirstRoutesThroughConventions seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1840139 s; BUG:       "expected one subscription for FirstMessage, found 2"
+Paused-wolv-old FirstRoutesThroughConventions seed=2000003 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;0.241199 s; BUG:       "expected one subscription for FirstMessage, found 2"
+Paused-wolv-old FirstRoutesThroughConventions seed=1 exit=2 |BugFound.;Explored 6  6 fair, 0 unfair, 6 unique.;0.2805849 s; BUG:       "expected one subscription for FirstMessage, found 2"
+Paused-wolv-old FirstRoutesThroughConventions seed=3000017 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1948709 s; BUG:       "expected one subscription for FirstMessage, found 2"
+Paused-wolv-old FirstRoutesThroughConventions seed=4000037 exit=2 |BugFound.;Explored 5  5 fair, 0 unfair, 5 unique.;0.2530304 s; BUG:       "expected one subscription for FirstMessage, found 2"
+Paused-wolv-old ReadWhileConventionsAdd seed=1000003 exit=2 |BugFound.;Explored 1260  1260 fair, 0 unfair, 491 unique.;5.9544632 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumer
+Paused-wolv-bad1 FirstRoutesThroughConventions seed=1 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1679073 s; BUG:       "expected one subscription for FirstMessage, found 2"
+Paused-wolv-old ReadWhileConventionsAdd seed=4000037 exit=2 |BugFound.;Explored 847  847 fair, 0 unfair, 406 unique.;4.165913 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumerati
+Paused-wolv-bad1 FirstRoutesThroughConventions seed=1000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1698401 s; BUG:       "expected one subscription for FirstMessage, found 2"
+Paused-wolv-old ReadWhileConventionsAdd seed=3000017 exit=2 |BugFound.;Explored 1955  1955 fair, 0 unfair, 683 unique.;7.738163 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumera
+Paused-wolv-bad1 FirstRoutesThroughConventions seed=2000003 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1990716 s; BUG:       "expected one subscription for FirstMessage, found 2"
+Paused-wolv-old ReadWhileConventionsAdd seed=2000003 exit=2 |BugFound.;Explored 2320  2320 fair, 0 unfair, 803 unique.;8.9542548 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumer
+Paused-wolv-old ReadWhileConventionsAdd seed=1 exit=2 |BugFound.;Explored 2515  2515 fair, 0 unfair, 819 unique.;9.7747736 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration 
+Paused-wolv-bad1 FirstRoutesThroughConventions seed=3000017 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.2097257 s; BUG:       "expected one subscription for FirstMessage, found 2"
+Paused-wolv-bad1 FirstRoutesThroughConventions seed=4000037 exit=2 |BugFound.;Explored 1  1 fair, 0 unfair, 1 unique.;0.1938734 s; BUG:       "expected one subscription for FirstMessage, found 2"
+Paused-wolv-bad1 ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 10307 unique.;52.7758452 s;
+Paused-wolv-bad1 ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 10308 unique.;52.451535 s;
+Paused-wolv-bad1 ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 10319 unique.;52.0970781 s;
+Paused-wolv-bad1 ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 10286 unique.;52.7945925 s;
+Paused-wolv-bad1 ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 10332 unique.;52.1923379 s;
+Paused-wolv-bad2 ReadWhileConventionsAdd seed=1000003 exit=2 |BugFound.;Explored 1260  1260 fair, 0 unfair, 507 unique.;5.1421549 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enume
+Paused-wolv-bad2 ReadWhileConventionsAdd seed=1 exit=2 |BugFound.;Explored 2047  2047 fair, 0 unfair, 708 unique.;7.8656274 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumeration
+Paused-wolv-bad2 ReadWhileConventionsAdd seed=2000003 exit=2 |BugFound.;Explored 2320  2320 fair, 0 unfair, 777 unique.;7.0569995 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enume
+Paused-wolv-bad2 ReadWhileConventionsAdd seed=3000017 exit=2 |BugFound.;Explored 347  347 fair, 0 unfair, 186 unique.;1.759894 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enumerat
+Paused-wolv-bad2 FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18482 unique.;81.5494913 s;
+Paused-wolv-bad2 FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18512 unique.;81.1062953 s;
+Paused-wolv-bad2 FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18504 unique.;80.8965701 s;
+Paused-wolv-bad2 ReadWhileConventionsAdd seed=4000037 exit=2 |BugFound.;Explored 1356  1356 fair, 0 unfair, 556 unique.;5.4048773 s; BUG:       "Unhandled exception. System.InvalidOperationException: Collection was modified; enume
+Paused-wolv-bad2 FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18550 unique.;80.7672081 s;
+Paused-wolv-bad2 FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18531 unique.;81.0600414 s;
+Paused-wolv-fix ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4325 unique.;47.6039765 s;
+Paused-wolv-fix ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4364 unique.;47.2548351 s;
+Paused-wolv-fix FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18454 unique.;81.4862586 s;
+Paused-wolv-fix FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18475 unique.;80.3131513 s;
+Paused-wolv-fix FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18492 unique.;80.378007 s;
+Paused-wolv-fix ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4411 unique.;47.4356658 s;
+Paused-wolv-fix ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4409 unique.;47.3943756 s;
+Paused-wolv-fix FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18460 unique.;80.2942148 s;
+Paused-wolv-fix ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 4350 unique.;47.3715241 s;
+Paused-wolv-fix FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18516 unique.;80.2078373 s;
+Paused-wolv-alt ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 3159 unique.;47.6755411 s;
+Paused-wolv-alt FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18524 unique.;80.6300535 s;
+Paused-wolv-alt ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 3164 unique.;47.9189324 s;
+Paused-wolv-alt FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18567 unique.;80.6515163 s;
+Paused-wolv-alt ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 3223 unique.;47.5728117 s;
+Paused-wolv-alt ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 3211 unique.;46.6660155 s;
+Paused-wolv-alt FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18556 unique.;80.374906 s;
+Paused-wolv-alt FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18556 unique.;76.6324235 s;
+Paused-wolv-alt ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 3042 unique.;38.7639747 s;
+Paused-wolv-alt FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 20000  20000 fair, 0 unfair, 18506 unique.;60.3954735 s;
+--- Wolverine's correct fixes again, with 30,000 schedules
+Paused-wolv-fix ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 5754 unique.;76.3145898 s;
+Paused-wolv-fix ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 5764 unique.;76.654842 s;
+Paused-wolv-fix FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 27473 unique.;126.66787 s;
+Paused-wolv-fix FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 27452 unique.;126.9254595 s;
+Paused-wolv-fix FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 27539 unique.;126.992273 s;
+Paused-wolv-fix ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 5841 unique.;70.7657105 s;
+Paused-wolv-fix FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 27463 unique.;118.6992715 s;
+Paused-wolv-fix ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 5806 unique.;69.6499367 s;
+Paused-wolv-fix ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 5749 unique.;69.6783057 s;
+Paused-wolv-fix FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 27549 unique.;119.0800331 s;
+Paused-wolv-alt ReadWhileConventionsAdd seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 4113 unique.;70.2668531 s;
+Paused-wolv-alt ReadWhileConventionsAdd seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 4133 unique.;69.9466818 s;
+Paused-wolv-alt FirstRoutesThroughConventions seed=1 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 27579 unique.;119.6442014 s;
+Paused-wolv-alt FirstRoutesThroughConventions seed=1000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 27667 unique.;120.3673259 s;
+Paused-wolv-alt ReadWhileConventionsAdd seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 4187 unique.;69.9579213 s;
+Paused-wolv-alt ReadWhileConventionsAdd seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 4163 unique.;69.9275502 s;
+Paused-wolv-alt FirstRoutesThroughConventions seed=2000003 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 27620 unique.;115.3401147 s;
+Paused-wolv-alt FirstRoutesThroughConventions seed=3000017 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 27619 unique.;109.7827994 s;
+Paused-wolv-alt ReadWhileConventionsAdd seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 3995 unique.;54.8097852 s;
+Paused-wolv-alt FirstRoutesThroughConventions seed=4000037 exit=0 |Complete.;Explored 30000  30000 fair, 0 unfair, 27588 unique.;89.1682621 s;
+
+=== 3. Apex 68 with a worse strategy (probabilistic, 3): bad2 is never found
+Paused-apexb-old ExecuteWhileDisposing seed=1 exit=2 |BugFound.;Explored 4097  4097 fair, 0 unfair, 4097 unique.;21.3647876 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations are 
+Paused-apexb-old ExecuteWhileDisposing seed=3000017 exit=2 |BugFound.;Explored 476  476 fair, 0 unfair, 476 unique.;3.6336344 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations ar
+Paused-apexb-old ExecuteWhileDisposing seed=4000037 exit=2 |BugFound.;Explored 973  973 fair, 0 unfair, 973 unique.;5.9503448 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations ar
+Paused-apexb-old ExecuteWhileDisposing seed=5000011 exit=2 |BugFound.;Explored 1497  1497 fair, 0 unfair, 1497 unique.;8.9549898 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations
+Paused-apexb-old ExecuteWhileDisposing seed=2000003 exit=2 |BugFound.;Explored 4180  4180 fair, 0 unfair, 4180 unique.;24.0833313 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operation
+Paused-apexb-old ExecuteWhileDisposing seed=6000011 exit=2 |BugFound.;Explored 2436  2436 fair, 0 unfair, 2436 unique.;13.9955757 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operation
+Paused-apexb-bad1 ExecuteWhileDisposing seed=3000017 exit=2 |BugFound.;Explored 476  476 fair, 0 unfair, 476 unique.;3.4031691 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations a
+Paused-apexb-bad1 ExecuteWhileDisposing seed=2000003 exit=2 |BugFound.;Explored 4247  4247 fair, 0 unfair, 4247 unique.;22.0156457 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operatio
+Paused-apexb-old ExecuteWhileDisposing seed=9000011 exit=2 |BugFound.;Explored 5903  5903 fair, 0 unfair, 5903 unique.;30.6420267 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operation
+Paused-apexb-old ExecuteWhileDisposing seed=7000003 exit=2 |BugFound.;Explored 7025  7025 fair, 0 unfair, 7025 unique.;37.2396308 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operation
+Paused-apexb-old ExecuteWhileDisposing seed=8000009 exit=2 |BugFound.;Explored 7601  7601 fair, 0 unfair, 7601 unique.;39.6966122 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operation
+Paused-apexb-old ExecuteWhileDisposing seed=1000003 exit=2 |BugFound.;Explored 12153  12153 fair, 0 unfair, 12153 unique.;64.2848954 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operat
+Paused-apexb-bad1 ExecuteWhileDisposing seed=7000003 exit=2 |BugFound.;Explored 7025  7025 fair, 0 unfair, 7025 unique.;35.4162704 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operatio
+Paused-apexb-bad1 ExecuteWhileDisposing seed=1000003 exit=2 |BugFound.;Explored 14062  14062 fair, 0 unfair, 14062 unique.;71.1273867 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled opera
+Paused-apexb-bad1 ExecuteWhileDisposing seed=8000009 exit=2 |BugFound.;Explored 7601  7601 fair, 0 unfair, 7601 unique.;38.3077967 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operatio
+Paused-apexb-bad1 ExecuteWhileDisposing seed=6000011 exit=2 |BugFound.;Explored 13730  13730 fair, 0 unfair, 13728 unique.;69.3242662 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled opera
+Paused-apexb-bad1 ExecuteWhileDisposing seed=5000011 exit=2 |BugFound.;Explored 16776  16776 fair, 0 unfair, 16775 unique.;84.4647835 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled opera
+Paused-apexb-bad1 ExecuteWhileDisposing seed=1 exit=2 |BugFound.;Explored 27192  27192 fair, 0 unfair, 27191 unique.;137.3382189 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled operations
+Paused-apexb-bad1 ExecuteWhileDisposing seed=4000037 exit=2 |BugFound.;Explored 31963  31963 fair, 0 unfair, 31956 unique.;159.8320401 s; BUG:       "Deadlock detected. Op(0) is paused on a dependency, but no other controlled oper
+Paused-apexb-bad1 ExecuteWhileDisposing seed=9000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39993 unique.;198.486217 s;
+Paused-apexb-bad2 ExecuteWhileDisposing seed=1 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39999 unique.;195.7643435 s;
+Paused-apexb-bad2 ExecuteWhileDisposing seed=1000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39996 unique.;195.628133 s;
+Paused-apexb-bad2 ExecuteWhileDisposing seed=2000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39994 unique.;196.1726565 s;
+Paused-apexb-bad2 ExecuteWhileDisposing seed=3000017 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39996 unique.;195.7685452 s;
+Paused-apexb-bad2 ExecuteWhileDisposing seed=4000037 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39997 unique.;195.5611864 s;
+Paused-apexb-bad2 ExecuteWhileDisposing seed=5000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39996 unique.;196.0096266 s;
+Paused-apexb-bad2 ExecuteWhileDisposing seed=6000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39995 unique.;196.2270601 s;
+Paused-apexb-bad2 ExecuteWhileDisposing seed=7000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39993 unique.;195.4753577 s;
+Paused-apexb-bad2 ExecuteWhileDisposing seed=8000009 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39996 unique.;195.0906448 s;
+Paused-apexb-bad2 ExecuteWhileDisposing seed=9000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39991 unique.;195.4760444 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=1 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39998 unique.;198.2776744 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=1000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39998 unique.;197.9487769 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=2000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39995 unique.;197.3365901 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=3000017 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39989 unique.;197.2381051 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=4000037 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39997 unique.;197.3101592 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=5000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39992 unique.;198.252665 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=6000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39993 unique.;197.511509 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=7000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39995 unique.;197.6132755 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=8000009 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39993 unique.;198.0204909 s;
+Paused-apexb-fix ExecuteWhileDisposing seed=9000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39996 unique.;197.6345918 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=1 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39997 unique.;200.0744709 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=1000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39995 unique.;200.1304046 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=2000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39992 unique.;200.6327655 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=3000017 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39995 unique.;201.5511729 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=4000037 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39993 unique.;202.4256122 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=5000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39992 unique.;203.3215105 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=6000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39994 unique.;202.7247289 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=7000003 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39995 unique.;205.0027212 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=8000009 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39996 unique.;207.5723366 s;
+Paused-apexb-alt ExecuteWhileDisposing seed=9000011 exit=0 |Complete.;Explored 40000  40000 fair, 0 unfair, 39993 unique.;211.578894 s;
+
+=== 4. The projects' own tests on the second correct fixes: ownfair.sh
+== ext alt
+  Passed! - Failed: 0, Passed: 44, Skipped: 1, Total: 45, Duration: 677ms - Microsoft.Extensions.TimeProvider.Testing.Tests.dll (net10.0|x64)
+  Tests succeeded: '/work/ext/altown/artifacts/bin/Microsoft.Extensions.TimeProvider.Testing.Tests/Debug/net10.0/Microsoft.Extensions.TimeProvider.Testing.Tests.dll' [net10.0|x64]
+== apexa alt
+Test run summary: Passed! - /work/apexa/altown/tests/Apex.SqlClient.Tests/bin/Debug/net10.0/Apex.SqlClient.Tests.dll (net10.0|x64)
+  total: 35
+  failed: 0
+  succeeded: 35
+  skipped: 0
+== apexb alt
+Test run summary: Passed! - /work/apexb/altown/tests/Apex.SqlClient.Tests/bin/Debug/net10.0/Apex.SqlClient.Tests.dll (net10.0|x64)
+  total: 36
+  failed: 0
+  succeeded: 36
+  skipped: 0
+== wolv alt
+Test run summary: Passed! - /work/wolv/altown/src/Testing/CoreTests/bin/Debug/net10.0/CoreTests.dll (net10.0|x64)
+  total: 75
+  failed: 0
+  succeeded: 75
+  skipped: 0
+== rabbit alt
+Test run summary: Passed! - /work/rabbit/altown/src/Transports/RabbitMQ/Wolverine.RabbitMQ.Tests/bin/Debug/net10.0/Wolverine.RabbitMQ.Tests.dll (net10.0|x64)
+  total: 12
+  failed: 0
+  succeeded: 12
+  skipped: 0
+== polly alt
+Test run summary: Passed!
+  total: 121
+  failed: 0
+  succeeded: 121
+  skipped: 0
+== memo alt
+Passed!  - Failed:     0, Passed:   349, Skipped:     0, Total:   349, Duration: 5 s - MemoizR.Tests.dll (net10.0)
+== acolyte alt
+Passed!  - Failed:     0, Passed:  1762, Skipped:     0, Total:  1762, Duration: 42 s - Acolyte.CSharp.Tests.dll (net10.0)
+--- MemoizR five more times
+Passed!  - Failed:     0, Passed:   349, Skipped:     0, Total:   349, Duration: 13 s - MemoizR.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   349, Skipped:     0, Total:   349, Duration: 12 s - MemoizR.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   349, Skipped:     0, Total:   349, Duration: 8 s - MemoizR.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   349, Skipped:     0, Total:   349, Duration: 7 s - MemoizR.Tests.dll (net10.0)
+Passed!  - Failed:     0, Passed:   349, Skipped:     0, Total:   349, Duration: 7 s - MemoizR.Tests.dll (net10.0)

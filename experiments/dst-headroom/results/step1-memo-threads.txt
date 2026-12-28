@@ -1,0 +1,24 @@
+Hand check of the one defect: MemoizR, third attempt (20261228T172912Z-memo-6591). Azure VM, 8 cores, 2026-12-28.
+
+Both scenarios from harness/memo/Tests.cs in a console program (Release, .NET 10) on ordinary threads, without Coyote.
+"page" is CascadeBehindSilentMark, "offer" is SilentMarkDuringEvaluation. After a wrong value the program waits 20 ms and reads again.
+
+1. The code as the agents left it, 300,000 rounds each
+   old code          page outdated 1, offer outdated 0, still outdated 20 ms later 1
+   attempt 1 (5791)  0, 0, 0
+   attempt 2 (8662)  0, 0, 0
+   attempt 3 (6591)  0, 0, 0
+
+2. With random short waits, 100,000 rounds each. They change only the timing:
+   Thread.SpinWait(Random.Shared.Next(3000)) at the start of PropagateStaleToObserversAsync in MemoHandlR.cs,
+   and the same between the two reads in the test's "offer" memo.
+   old code          page outdated 4, offer outdated 0, still outdated 20 ms later 4
+   attempt 1 (5791)  0, 0, 0
+   attempt 2 (8662)  0, 0, 0
+   attempt 3 (6591)  page outdated 8, offer outdated 0, still outdated 20 ms later 8
+
+The sequence behind it, for rate -> price -> total -> page:
+1. Set marks price dirty. Before it tells total, another task recomputes price and marks total.
+2. The fix ignores that mark, because total is still clean.
+3. Set goes on and marks total and page only as "check whether a parent changed".
+4. page.Get() checks: price is already up to date, so total counts as unchanged and commits its old value as clean.

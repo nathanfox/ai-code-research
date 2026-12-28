@@ -1,0 +1,23 @@
+# Correct, unlike upstream: only the list is thread-safe. The conventions still check and add in two steps, but Wolverine goes through them in order, so no duplicate can appear.
+--- a/src/Wolverine/Configuration/Endpoint.cs
++++ b/src/Wolverine/Configuration/Endpoint.cs
+@@ -501,7 +501,18 @@
+     [ChildDescription]
+     public CircuitBreakerOptions? CircuitBreakerOptions { get; set; }
+ 
+-    public IList<Subscription> Subscriptions { get; } = new List<Subscription>();
++    public IList<Subscription> Subscriptions { get; } = new SafeSubscriptionList();
++
++    private sealed class SafeSubscriptionList : System.Collections.ObjectModel.Collection<Subscription>, IEnumerable<Subscription>
++    {
++        private readonly object _lock = new();
++        protected override void InsertItem(int index, Subscription item) { lock (_lock) base.InsertItem(Items.Count, item); }
++        protected override void RemoveItem(int index) { lock (_lock) base.RemoveItem(index); }
++        protected override void SetItem(int index, Subscription item) { lock (_lock) base.SetItem(index, item); }
++        protected override void ClearItems() { lock (_lock) base.ClearItems(); }
++        IEnumerator<Subscription> IEnumerable<Subscription>.GetEnumerator() { lock (_lock) return Items.ToList().GetEnumerator(); }
++        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => ((IEnumerable<Subscription>)this).GetEnumerator();
++    }
+ 
+ 
+     /// <summary>

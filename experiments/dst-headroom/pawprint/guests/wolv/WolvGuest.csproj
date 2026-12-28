@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>CoreTests</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="/work/h/wolv/Tests.cs;../shared/Shim.cs" />
+    <ProjectReference Include="/work/wolv/$(Variant)/src/Wolverine/Wolverine.csproj" />
+  </ItemGroup>
+</Project>

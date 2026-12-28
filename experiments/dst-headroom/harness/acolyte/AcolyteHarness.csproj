@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>AcolyteHarness</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Coyote" Version="1.8.0" />
+    <ProjectReference Include="/work/acolyte/$(Variant)/Acolyte.NET/Libraries/Acolyte.CSharp/Acolyte.CSharp.csproj" />
+  </ItemGroup>
+</Project>

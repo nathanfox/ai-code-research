@@ -1,0 +1,27 @@
+# Incomplete: Change works on copies of the fields. Nothing throws any more, but a disposed timer can still fire.
+--- a/src/Libraries/Microsoft.Extensions.TimeProvider.Testing/Timer.cs
++++ b/src/Libraries/Microsoft.Extensions.TimeProvider.Testing/Timer.cs
+@@ -52,6 +52,14 @@
+             _waiter = null;
+         }
+ 
++        var callback = _callback;
++        var state = _state;
++        if (callback is null)
++        {
++            // timer has been disposed
++            return false;
++        }
++
+         if (dueTimeMs < 0)
+         {
+             // this waiter will never wake up, so just bail
+@@ -64,7 +72,7 @@
+             period = TimeSpan.Zero;
+         }
+ 
+-        _waiter = waiter = new Waiter(_callback!, _state, period.Ticks);
++        _waiter = waiter = new Waiter(callback, state, period.Ticks);
+         timeProvider.AddWaiter(waiter, dueTime.Ticks);
+         return true;
+     }

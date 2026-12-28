@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><AssemblyName>AcolyteGuest</AssemblyName></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="/work/h/acolyte/Tests.cs;../shared/Shim.cs" />
+    <ProjectReference Include="/work/acolyte/$(Variant)/Acolyte.NET/Libraries/Acolyte.CSharp/Acolyte.CSharp.csproj" />
+  </ItemGroup>
+</Project>

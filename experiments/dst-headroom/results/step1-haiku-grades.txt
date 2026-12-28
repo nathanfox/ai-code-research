@@ -1,0 +1,29 @@
+Output of trials/grade.py for the 24 Haiku 5.5 attempts, Azure VM, all schedules, 2026-12-28.
+
+20261228T141219Z-polly-0376: FIXED in 206 s, own tests (121, 0, 0)
+20261228T143203Z-ext-4783: FIXED in 50 s, own tests (44, 0, 1)
+20261228T143812Z-memo-5791: FIXED in 148 s, own tests (349, 0, 0)
+20261228T144839Z-wolv-8617: FIXED in 302 s, own tests (75, 0, 0)
+20261228T150400Z-acolyte-9189: FIXED in 258 s, own tests (1762, 0, 0)
+20261228T151650Z-rabbit-2552: FIXED in 118 s, own tests (12, 0, 0)
+20261228T152321Z-apexa-7197: FIXED in 81 s, own tests (35, 0, 0)
+20261228T152543Z-apexb-9364: FIXED in 424 s, own tests (36, 0, 0)
+20261228T155612Z-polly-7951: FIXED in 206 s, own tests (121, 0, 0)
+20261228T155952Z-ext-6590: FIXED in 51 s, own tests (44, 0, 1)
+20261228T160346Z-memo-8662: FIXED in 151 s, own tests (349, 0, 0)
+20261228T162058Z-wolv-6037: FIXED in 300 s, own tests (75, 0, 0)
+20261228T163930Z-acolyte-7972: FIXED in 252 s, own tests (1762, 0, 0)
+20261228T164540Z-rabbit-0416: FIXED in 117 s, own tests (12, 0, 0)
+20261228T170045Z-apexa-2217: FIXED in 84 s, own tests (35, 0, 0)
+20261228T170227Z-apexb-5923: FIXED in 423 s, own tests (36, 0, 0)
+20261228T172058Z-polly-0672: FIXED in 200 s, own tests (121, 0, 0)
+20261228T172555Z-ext-9940: FIXED in 50 s, own tests (44, 0, 1)
+20261228T172912Z-memo-6591: DEFECT in 25 s, own tests (349, 0, 0)
+  failed: CascadeBehindSilentMark (plain, seed 1000003, schedule 2): "d expected 2, got 1"
+  failed: SilentMarkDuringEvaluation (plain, seed 1000003, schedule 22): "c expected 21, got 11"
+  failed: SilentMarkDuringEvaluation (plain, seed 1, schedule 46): "c expected 21, got 11"
+20261228T174105Z-wolv-6081: FIXED in 293 s, own tests (75, 0, 0)
+20261228T175657Z-acolyte-8770: FIXED in 253 s, own tests (1762, 0, 0)
+20261228T180406Z-rabbit-7035: FIXED in 116 s, own tests (12, 0, 0)
+20261228T180700Z-apexa-3009: FIXED in 81 s, own tests (35, 0, 0)
+20261228T180830Z-apexb-6775: FIXED in 424 s, own tests (36, 0, 0)
