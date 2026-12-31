@@ -1,0 +1,15 @@
+[32m14:47:20 (25) INFO ProjectReader[39m Found 14 of 187 file(s) to be mutated.
+[32m14:47:20 (25) INFO Instrumenter[39m Instrumented 14 source file(s) with 2276 mutant(s)
+[32m14:47:20 (25) INFO ConcurrencyTokenProvider[39m Creating 15 test runner process(es).
+[32m14:47:21 (25) INFO DryRunExecutor[39m Starting initial test run (vitest test runner with "perTest" coverage analysis). This may take a while.
+[32m14:47:34 (25) INFO DryRunExecutor[39m Initial test run succeeded. Ran 4427 tests in 13 seconds (net 6085.736167000015 ms, overhead 6970.263832999985 ms).
+[33m14:47:35 (25) WARN MutantTestPlanner[39m Detected 1549 static mutants (68% of total) that are estimated to take 99% of the time running the tests!
+  You might want to enable "ignoreStatic" to ignore these static mutants for your next run. 
+  For more information about static mutants visit: https://stryker-mutator.io/docs/mutation-testing-elements/static-mutants
+  (disable "warnings.slow" to ignore this warning)
+[32m15:01:57 (25) INFO JsonReporter[39m Your report can be found at: file:///mp/work/immer/mut/reports/mutation/mutation.json
+[32m15:01:57 (25) INFO MutationTestExecutor[39m Done in 14 minutes and 37 seconds.
+
+real	14m38.897s
+user	207m5.694s
+sys	15m40.395s

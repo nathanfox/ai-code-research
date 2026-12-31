@@ -1,0 +1,15 @@
+cron-parser 1940 mutants {'NoCoverage': 24, 'Killed': 1483, 'Survived': 213, 'Timeout': 220}
+no mutant: ('alive', 568)
+sample of killed mutants really dead: 80 of 80 []
+survivors looked at again: {('NoCoverage', 'alive'): 24, ('Survived', 'alive'): 213} 207 s
+upstream tests, no mutant: ('alive', 535) ['tests/CronExpression.test.ts', 'tests/CronExpressionParser.test.ts', 'tests/CronField.test.ts', 'tests/CronFieldCollection.test.ts', 'tests/CronFileParser.test.ts']
+killed by upstream tests but not matched to a bug: 2
+0c4fae938 fix: expand wildcard day overrides for the destination month ( linked to   0 survivors,   0 of them on lines of the fix
+4fd88090a fix: reject duplicate zero values in field validation (#445)   linked to   2 survivors,   0 of them on lines of the fix
+90e1c68b1 fix: ES6 iterator done flag handling                           linked to   7 survivors,   7 of them on lines of the fix
+b587efa85 fix: keep explicit range bounds when stringifying stepped fiel linked to   3 survivors,   0 of them on lines of the fix
+236b141fd fix: stop treating crontab entries that contain = as variables linked to   3 survivors,   2 of them on lines of the fix
+a7bf3c399 fix(parser): dedupe Sunday alias for full-range hashed day-of- linked to   8 survivors,   6 of them on lines of the fix
+6285eebc2 fix: only remove the quotes around a crontab variable value (# linked to   3 survivors,   3 of them on lines of the fix
+45aa87f29 fix: write Sunday once in stringify() when day of week has an  linked to   4 survivors,   0 of them on lines of the fix
+cron-parser: 237 real survivors of 1940, 7 of 8 returning bugs linked, 364 s

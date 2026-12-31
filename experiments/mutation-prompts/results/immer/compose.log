@@ -1,0 +1,20 @@
+immer: 14 usable, took 8 returning and 3 hidden (try 1)
+comment lines removed: 12 
+__tests__/patch.js: {"cut":8,"kept":35,"notes":["85 through its caller -> 820","85 through its caller -> 838","92 through its caller -> 820","92 through its caller -> 838","96 through its caller -> 820","96 through its caller -> 838","92 through its caller -> 1817","92 through its caller -> 1817","92 through its caller
+__tests__/base.js: {"cut":8,"kept":318,"notes":["emptied group at 3512"]}
+__tests__/not-strict-copy.ts: {"cut":1,"kept":2,"notes":[]}
+__tests__/curry.js: {"cut":2,"kept":6,"notes":[]}
+__tests__/map-set.js: {"cut":1,"kept":30,"notes":[]}
+__tests__/patch-symbol-paths.js: {"cut":1,"kept":0,"notes":["emptied group at 5"]}
+workspace: 4428 runs (all tests: 4714), failing: []
+returning 7f2fb744f fix: emit replace patches for indices dropped by shrinking l unnoticed today: True   upstream tests tell the two versions apart: True 
+returning 1d7a9ad7e fix: preserve enumerable symbols when cloning patch values ( unnoticed today: True   upstream tests tell the two versions apart: True 
+returning e3df956dc fix: key inserted array indices by name in the array-methods unnoticed today: True   upstream tests tell the two versions apart: True 
+returning e1409180e fix: immerjs#876 Ensure empty patch set for atomic set+delet unnoticed today: True   upstream tests tell the two versions apart: True 
+returning 4d37e4369 fix: draft relocated base objects at previously assigned ind unnoticed today: True   upstream tests tell the two versions apart: True 
+returning 182009bfe fix: honor class-only shallow copy in Immer constructor (#13 unnoticed today: True   upstream tests tell the two versions apart: True 
+returning eb909b145 fix: use the initial state of a curried produceWithPatches ( unnoticed today: True   upstream tests tell the two versions apart: True 
+returning 6cdb58528 fix: preserve live Map iteration during draft mutations (#13 unnoticed today: True   upstream tests tell the two versions apart: True 
+hidden    901f6a637 fix: finalize drafts nested in inserted values after the arr unnoticed today: True   upstream tests tell the two versions apart: True 
+hidden    f31c552e9 fix: keep the same Map when NaN is replaced by NaN (#1444)   unnoticed today: True   upstream tests tell the two versions apart: True 
+hidden    b4a70d1b3 fix: preserve symbol keys in intermediate patch paths (#1369 unnoticed today: True   upstream tests tell the two versions apart: True 

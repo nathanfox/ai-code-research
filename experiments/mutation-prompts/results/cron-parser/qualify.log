@@ -1,0 +1,29 @@
+cron-parser: 435 tests in the source, 604 runs, not usable: []
+18299343c fix: reject non-integer take limits instead of rounding or looping for | timeout
+d7cbba7e7 fix(parser): treat Sunday as day 7 at the end of a named range (#510) | caught by 1, of which written by the fix 1, lost 0
+0c4fae938 fix: expand wildcard day overrides for the destination month (#527) | caught by 1, of which written by the fix 1, lost 0
+67bb09897 fix: skip the later pass of a repeated DST hour in next() (#502) | caught by 2, of which written by the fix 2, lost 0
+1f9b80a03 fix: limit the default current date to endDate (#518) | caught by 1, of which written by the fix 1, lost 0
+302243edc fix(parser): reject non-digit weekday occurrence numbers (#515) | caught by 2, of which written by the fix 2, lost 0
+679a8e53d fix: reject an invalid timezone when no date is given (#514) | caught by 2, of which written by the fix 2, lost 0
+0ac90985d fix: do not skip the day before a DST change at 23:00 (#482) | caught by 2, of which written by the fix 2, lost 0
+a7bf3c399 fix(parser): dedupe Sunday alias for full-range hashed day-of-week ste | caught by 1, of which written by the fix 1, lost 0
+45aa87f29 fix: write Sunday once in stringify() when day of week has an L (#496) | caught by 3, of which written by the fix 3, lost 0
+4a2727da4 fix: resolve a predefined expression with surrounding whitespace (#494 | caught by 1, of which written by the fix 1, lost 0
+65f80a555 fix: treat an empty hashSeed as a seed (#500) | caught by 1, of which written by the fix 1, lost 0
+47acb2db4 fix: do not loop in prev() when the previous day has a late-evening DS | caught by 2, of which written by the fix 2, lost 0
+f23d255c4 fix: reject a wildcard that is part of a larger value (#475) | caught by 1, of which written by the fix 1, lost 0
+2f45cbc40 fix: do not skip a day when a DST change removes its midnight hour (#4 | caught by 2, of which written by the fix 2, lost 0
+6285eebc2 fix: only remove the quotes around a crontab variable value (#462) | caught by 1, of which written by the fix 1, lost 0
+7b10d410b fix: parse crontab entries that start with a nickname (#460) | caught by 1, of which written by the fix 1, lost 0
+236b141fd fix: stop treating crontab entries that contain = as variables (#459) | caught by 3, of which written by the fix 3, lost 0
+d669dd57f fix: skip non-scheduled months when day-of-month is unrestricted (#444 | caught by 2, of which written by the fix 2, lost 0
+4fd88090a fix: reject duplicate zero values in field validation (#445) | caught by 4, of which written by the fix 4, lost 0
+0bf36c850 fix: pad short expressions from the leading field slot (#443) | caught by 4, of which written by the fix 3, lost 0
+da1d21b14 fix: compensate DST transitions wider than one hour (#435) | caught by 6, of which written by the fix 0, lost 433
+b587efa85 fix: keep explicit range bounds when stringifying stepped fields (#279 | caught by 5, of which written by the fix 1, lost 0
+b48a355b1 fix: keep a day-of-week step from adding Sunday when it never reaches  | caught by 1, of which written by the fix 1, lost 0
+8410d3717 fix: round the current date to whole seconds so occurrences on the end | caught by 2, of which written by the fix 2, lost 0
+8b03a656b fix: keep day fields that cover their whole range out of the wildcard  | caught by 7, of which written by the fix 3, lost 0
+04e300aaf fix: stop hour-step loop early on spring-forward DST days to prevent d | caught by 9, of which written by the fix 1, lost 0
+90e1c68b1 fix: ES6 iterator done flag handling | caught by 2, of which written by the fix 1, lost 0

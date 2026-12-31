@@ -55,7 +55,7 @@ The alternatives:
 |---|---|---|---|---|
 | 1 | C: oracle integrity | K2 | Tests the oracle lock, one of the two pieces of Keel no existing project combines into a toolchain, with prior evidence the problem is real. It also decides how the oracle lock works. Done 2026-12-23 ([experiments/keel-oracle](../experiments/keel-oracle/README.md)): under pressure, read-only cut agent test edits from 8/15 to 0/15 at no cost; audit-only increased them; no cheating seen | 5 tasks × 4 conditions × 2 repeats = 40 trials, ~$15–50 (most likely ~$25), 2–4 hours |
 | 2 | B: testing ladder | K3 | **Stopped at the headroom check.** Haiku 5.5 left no confirmed defects in two harder tasks, so gates had nothing to improve. K3 is still untested. [Outcome](06-testing-ladder.md#outcome) | Spent: $1.53 (2 Haiku sequences and 2 smoke tests) |
-| 3 | F: mutation as prompt | K4 | Reuses B's mutation setup | 3 libraries × 2 arms × 2 repeats = 12 trials, ~$15 |
+| 3 | F: mutation as prompt | K4 | **Stopped after the headroom check.** Haiku does mutation testing by itself, and surviving mutants lead to few of the bugs it misses. K4 is still untested. [Outcome](10-mutation-prompts.md#outcome-with-the-fixed-setup) | Spent: $6.54 (13 Haiku attempts, including a pilot) |
 | 4 | G: diagnostic format | K5 | Cheapest, but likely a null result for frontier agents. It still sets the format `keel check --json` uses | about 20 trials, ~$15 |
 | 5 | A: long horizon | K7, L1 | Largest. Its change sequences also generate the most friction-log data | Pilot: 2 languages × 5 changes × 2 repeats = 20 sessions, ~$20–40. Full: ~250 sessions, ~$250–750 |
 

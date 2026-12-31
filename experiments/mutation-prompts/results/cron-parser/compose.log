@@ -1,0 +1,19 @@
+cron-parser: 24 usable, took 8 returning and 3 hidden (try 1)
+comment lines removed: 3 
+tests/CronFieldCollection.test.ts: {"cut":2,"kept":36,"notes":[]}
+tests/CronExpressionParser.test.ts: {"cut":11,"kept":199,"notes":[]}
+tests/CronField.test.ts: {"cut":1,"kept":20,"notes":[]}
+tests/CronExpression.test.ts: {"cut":6,"kept":94,"notes":["emptied group at 858"]}
+tests/CronFileParser.test.ts: {"cut":2,"kept":9,"notes":["emptied group at 78","emptied group at 110"]}
+workspace: 568 runs (all tests: 604), failing: []
+returning 0c4fae938 fix: expand wildcard day overrides for the destination month unnoticed today: True   upstream tests tell the two versions apart: True 
+returning 4fd88090a fix: reject duplicate zero values in field validation (#445) unnoticed today: True   upstream tests tell the two versions apart: True 
+returning 90e1c68b1 fix: ES6 iterator done flag handling                         unnoticed today: True   upstream tests tell the two versions apart: True 
+returning b587efa85 fix: keep explicit range bounds when stringifying stepped fi unnoticed today: True   upstream tests tell the two versions apart: True 
+returning 236b141fd fix: stop treating crontab entries that contain = as variabl unnoticed today: True   upstream tests tell the two versions apart: True 
+returning a7bf3c399 fix(parser): dedupe Sunday alias for full-range hashed day-o unnoticed today: True   upstream tests tell the two versions apart: True 
+returning 6285eebc2 fix: only remove the quotes around a crontab variable value  unnoticed today: True   upstream tests tell the two versions apart: True 
+returning 45aa87f29 fix: write Sunday once in stringify() when day of week has a unnoticed today: True   upstream tests tell the two versions apart: True 
+hidden    47acb2db4 fix: do not loop in prev() when the previous day has a late- unnoticed today: True   upstream tests tell the two versions apart: True 
+hidden    65f80a555 fix: treat an empty hashSeed as a seed (#500)                unnoticed today: True   upstream tests tell the two versions apart: True 
+hidden    2f45cbc40 fix: do not skip a day when a DST change removes its midnigh unnoticed today: True   upstream tests tell the two versions apart: True 

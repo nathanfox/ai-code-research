@@ -1,0 +1,50 @@
+138 Survived static src/core/finalize.ts 112 LogicalOperator alive
+202 Survived static src/core/finalize.ts 169 ConditionalExpression alive
+262 Survived static src/core/finalize.ts 242 UpdateOperator alive
+648 Survived  src/core/immerClass.ts 114 CallExpression ['__tests__/base.js:3211', '__tests__/base.js:3856', '__tests__/base.js:3904']
+1464 Survived  src/plugins/mapset.ts 304 BooleanLiteral alive
+1285 Survived static src/plugins/mapset.ts 34 ConditionalExpression alive
+1856 NoCoverage  src/plugins/patches.ts 390 CallExpression alive
+1545 Survived static src/plugins/patches.ts 38 StringLiteral alive
+1588 Survived static src/plugins/patches.ts 80 ConditionalExpression alive
+1616 Survived static src/plugins/patches.ts 118 CallExpression alive
+1629 Survived static src/plugins/patches.ts 132 ConditionalExpression alive
+1700 Survived static src/plugins/patches.ts 235 EqualityOperator alive
+1883 Survived static src/plugins/patches.ts 438 ConditionalExpression alive
+1887 Survived static src/plugins/patches.ts 445 ConditionalExpression alive
+2052 Survived  src/utils/common.ts 172 ConditionalExpression alive
+1925 Survived static src/utils/common.ts 47 ConditionalExpression alive
+1930 Survived static src/utils/common.ts 47 ConditionalExpression alive
+1965 Survived static src/utils/common.ts 67 ConditionalExpression alive
+1966 Survived static src/utils/common.ts 67 ConditionalExpression alive
+1982 Survived static src/utils/common.ts 78 ConditionalExpression alive
+2073 Survived static src/utils/common.ts 194 ConditionalExpression alive
+2075 Survived static src/utils/common.ts 194 LogicalOperator alive
+2095 Survived static src/utils/common.ts 220 ConditionalExpression alive
+2094 Survived static src/utils/common.ts 219 ArrowFunction alive
+2105 Survived static src/utils/common.ts 220 EqualityOperator alive
+2112 Survived static src/utils/common.ts 231 ConditionalExpression alive
+2155 Survived static src/utils/common.ts 256 EqualityOperator alive
+2154 Survived static src/utils/common.ts 256 ConditionalExpression alive
+2183 Survived static src/utils/common.ts 276 LogicalOperator alive
+2187 Survived static src/utils/common.ts 277 ConditionalExpression alive
+2232 Survived static src/utils/common.ts 339 ConditionalExpression alive
+2236 Survived static src/utils/common.ts 341 EqualityOperator alive
+2270 Survived static src/utils/common.ts 381 LogicalOperator alive
+2271 Survived static src/utils/common.ts 381 ConditionalExpression alive
+2278 Survived static src/utils/errors.ts 4 ConditionalExpression alive
+2281 Survived static src/utils/errors.ts 4 StringLiteral alive
+13 Survived  src/core/current.ts 32 BooleanLiteral alive
+21 Survived  src/core/current.ts 40 ConditionalExpression alive
+1105 Survived  src/plugins/arrayMethods.ts 159 BlockStatement alive
+1188 Survived  src/plugins/arrayMethods.ts 314 CallExpression alive
+1186 Survived  src/plugins/arrayMethods.ts 314 ConditionalExpression alive
+1210 Survived  src/plugins/arrayMethods.ts 337 ConditionalExpression alive
+1217 Survived  src/plugins/arrayMethods.ts 348 ConditionalExpression alive
+1244 Survived  src/plugins/arrayMethods.ts 371 ConditionalExpression alive
+1250 Survived  src/plugins/arrayMethods.ts 414 ConditionalExpression alive
+1075 Survived static src/plugins/arrayMethods.ts 104 StringLiteral alive
+1082 Survived static src/plugins/arrayMethods.ts 117 StringLiteral alive
+1093 Survived static src/plugins/arrayMethods.ts 129 StringLiteral alive
+2325 Survived  src/utils/plugins.ts 69 BlockStatement alive
+49 disagreements: {'alive': 48, '__tests__/base.js': 1}

@@ -1,0 +1,8 @@
+no mutant, alone: ('alive', ['spec:quadratic_inline_masking[2] should pass', 'spec:quadratic_inline_tag_closer[5] should pass', 'spec:quadratic_list_marker_lines_many[0] should pass'], 31.588433504104614)
+1657 src/Lexer.ts 908 ConditionalExpression test failed ['test/unit/bin.test.js:785', 'test/unit/bin.test.js:789'] 43 s
+5341 src/helpers.ts 93 ConditionalExpression alive ['spec:list_lazy_indented_line_deep_nesting[0] should pass', 'spec:quadratic_adjacent_links[0] should pass', 'spec:quadratic_blockquote_list_lazy[0] should pass'] 42 s
+4720 src/Tokenizer.ts 1531 ConditionalExpression test failed ['test/unit/bin.test.js:777'] 43 s
+1033 src/Lexer.ts 497 BooleanLiteral test failed ['test/unit/bin.test.js:781'] 43 s
+2824 src/Tokenizer.ts 245 OptionalChaining alive ['spec:list_lazy_indented_line_deep_nesting[0] should pass', 'spec:quadratic_adjacent_links[0] should pass', 'spec:quadratic_blockquote_list_lazy[0] should pass'] 42 s
+5498 src/helpers.ts 217 UnaryOperator alive ['spec:list_lazy_indented_line_deep_nesting[0] should pass', 'spec:quadratic_adjacent_links[0] should pass', 'spec:quadratic_blockquote_lazy[0] should pass'] 42 s
+4046 src/Tokenizer.ts 1007 ConditionalExpression alive ['spec:list_lazy_indented_line_deep_nesting[0] should pass', 'spec:quadratic_adjacent_links[0] should pass', 'spec:quadratic_blockquote_lazy[0] should pass'] 43 s

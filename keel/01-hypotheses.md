@@ -14,7 +14,7 @@ The claims fall into two groups. **Toolchain claims** (K) can be tested on exist
 | K1 | Deterministic, replayable tests help agents find and fix bugs | Determinism by default, `keel replay` | dst-kv, dst-raft | **Supported** |
 | K2 | A locked oracle stops agents from gaming tests, without hurting honest work | Oracle lock, hidden oracle | Experiment C | Partly supported: read-only stops agent test edits at no cost; no cheating seen to stop |
 | K3 | Gates beyond "tests pass" (coverage, mutation score, properties) raise correctness on held-out tests enough to pay for themselves | Assurance ladder, `keel assure` | Experiment B | Untested. The experiment stopped early: no defects for gates to fix ([06](06-testing-ladder.md#outcome)) |
-| K4 | "This mutant survives; kill it" is a better instruction than "improve the tests" | `keel harden` | Experiment F | Untested |
+| K4 | "This mutant survives; kill it" is a better instruction than "improve the tests" | `keel harden` | Experiment F | Untested. The experiment stopped before the comparison: Haiku does mutation testing without being told ([10](10-mutation-prompts.md#outcome-with-the-fixed-setup)) |
 | K5 | Structured diagnostics with a suggested fix cut repair loops | `keel check --json` | Experiment G | Untested |
 | K6 | Contracts and properties written next to the code produce fewer bugs than tests alone, and agents write contracts that aren't vacuous | `requires`/`ensures`, `property`, spec mutation | Experiment D. B covers properties, not contracts | Untested |
 | K7 | Declared effects make code easier for agents to test and change | Effect rows | Effect-lint arm in Experiment A or B | Untested |

@@ -1,0 +1,17 @@
+immer: 689 tests in the source, 4714 runs, not usable: []
+1d7a9ad7e fix: preserve enumerable symbols when cloning patch values (#1354) | caught by 5, of which written by the fix 2, lost 0
+7372e9ecf fix: keep drafting after current() throws (#1446) | caught by 1, of which written by the fix 1, lost 0
+7f2fb744f fix: emit replace patches for indices dropped by shrinking length (#13 | caught by 3, of which written by the fix 1, lost 0
+f31c552e9 fix: keep the same Map when NaN is replaced by NaN (#1444) | caught by 1, of which written by the fix 1, lost 0
+eb909b145 fix: use the initial state of a curried produceWithPatches (#1407) | caught by 2, of which written by the fix 2, lost 0
+896e6eda1 fix: track Map upserts and protect frozen Maps (#1348) | caught by 6, of which written by the fix 6, lost 0
+901f6a637 fix: finalize drafts nested in inserted values after the array methods | caught by 2, of which written by the fix 2, lost 0
+342a7ef24 fix: keep patches for a draft that is also referenced from a new objec | caught by 8, of which written by the fix 4, lost 0
+b4a70d1b3 fix: preserve symbol keys in intermediate patch paths (#1369) | caught by 2, of which written by the fix 2, lost 0
+182009bfe fix: honor class-only shallow copy in Immer constructor (#1357) | caught by 1, of which written by the fix 1, lost 0
+b671cdac2 fix: snapshot array length before optimized filter callbacks (#1341) | caught by 1, of which written by the fix 1, lost 0
+4d37e4369 fix: draft relocated base objects at previously assigned indices in ar | caught by 4, of which written by the fix 4, lost 0
+6cdb58528 fix: preserve live Map iteration during draft mutations (#1332) | caught by 2, of which written by the fix 2, lost 0
+e3df956dc fix: key inserted array indices by name in the array-methods plugin | caught by 1, of which written by the fix 1, lost 0
+e38ad71f2 fix: throw proper immer error when applyPatches path traverses null (# | caught by 1, of which written by the fix 1, lost 0
+e1409180e fix: immerjs#876 Ensure empty patch set for atomic set+delete on Map ( | caught by 1, of which written by the fix 1, lost 0

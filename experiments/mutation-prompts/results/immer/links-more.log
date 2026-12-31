@@ -1,0 +1,14 @@
+immer 2276 mutants {'NoCoverage': 42, 'Killed': 1743, 'Survived': 426, 'Timeout': 52, 'RuntimeError': 13}
+upstream unit tests, no mutant: ('alive', 4050) ['__tests__/base.js', '__tests__/curry.js', '__tests__/not-strict-copy.ts', '__tests__/patch.js'] 2.7 s
+0 mutants killed by a returning bug's tests; 0 killed but not matched to a bug 34 s
+whole suite, linked mutants: {} 34 s
+7f2fb744f fix: emit replace patches for indices dropped by shrinking len linked to   0 survivors,   0 of them on lines of the fix
+1d7a9ad7e fix: preserve enumerable symbols when cloning patch values (#1 linked to   0 survivors,   0 of them on lines of the fix
+e3df956dc fix: key inserted array indices by name in the array-methods p linked to   0 survivors,   0 of them on lines of the fix
+e1409180e fix: immerjs#876 Ensure empty patch set for atomic set+delete  linked to   0 survivors,   0 of them on lines of the fix
+4d37e4369 fix: draft relocated base objects at previously assigned indic linked to   0 survivors,   0 of them on lines of the fix
+182009bfe fix: honor class-only shallow copy in Immer constructor (#1357 linked to   0 survivors,   0 of them on lines of the fix
+eb909b145 fix: use the initial state of a curried produceWithPatches (#1 linked to   0 survivors,   0 of them on lines of the fix
+6cdb58528 fix: preserve live Map iteration during draft mutations (#1332 linked to   0 survivors,   0 of them on lines of the fix
+immer: 0 of 8 returning bugs linked
+whole suite, sample of the other survivors: {} 34 s

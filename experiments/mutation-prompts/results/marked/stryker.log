@@ -1,0 +1,44 @@
+    at async DisableTypeChecksPreprocessor.disableTypeChecks [as impl] (file:///mp/work/marked/mut/node_modules/@stryker-mutator/instrumenter/dist/src/disable-type-checks.js:28:17)
+    at async file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/sandbox/disable-type-checks-preprocessor.js:27:41
+    at async Promise.all (index 891)
+    at async DisableTypeChecksPreprocessor.preprocess (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/sandbox/disable-type-checks-preprocessor.js:24:9)
+    at async MultiPreprocessor.preprocess (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/sandbox/multi-preprocessor.js:8:13)
+    at async MutantInstrumenterExecutor.execute (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/process/2-mutant-instrumenter-executor.js:30:9)
+    at async Stryker.run (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/stryker.js:49:48)
+    at async Stryker.runMutationTest (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/stryker.js:27:20)
+    at async Command.<anonymous> (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/stryker-cli.js:51:13)
+[33m15:07:10 (25) WARN DisableTypeChecksPreprocessor[39m Unable to disable type checking for file "/mp/work/marked/mut/test/specs/new/unclosed_inline_a_tag.html". Shouldn't type checking be disabled for this file? Consider configuring a more restrictive "disableTypeChecks" settings (or turn it completely off with `false`) ParseError: Parse error in /mp/work/marked/mut/test/specs/new/unclosed_inline_a_tag.html (1:29) Unexpected closing tag "h2". It may happen when the tag has already been closed by another tag. For more info see https://www.w3.org/TR/html5/syntax.html#closing-elements-that-have-implied-end-tags
+    at ngHtmlParser (file:///mp/work/marked/mut/node_modules/@stryker-mutator/instrumenter/dist/src/parsers/html-parser.js:32:15)
+    at async parse (file:///mp/work/marked/mut/node_modules/@stryker-mutator/instrumenter/dist/src/parsers/html-parser.js:16:18)
+    at async DisableTypeChecksPreprocessor.disableTypeChecks [as impl] (file:///mp/work/marked/mut/node_modules/@stryker-mutator/instrumenter/dist/src/disable-type-checks.js:28:17)
+    at async file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/sandbox/disable-type-checks-preprocessor.js:27:41
+    at async Promise.all (index 889)
+    at async DisableTypeChecksPreprocessor.preprocess (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/sandbox/disable-type-checks-preprocessor.js:24:9)
+    at async MultiPreprocessor.preprocess (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/sandbox/multi-preprocessor.js:8:13)
+    at async MutantInstrumenterExecutor.execute (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/process/2-mutant-instrumenter-executor.js:30:9)
+    at async Stryker.run (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/stryker.js:49:48)
+    at async Stryker.runMutationTest (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/stryker.js:27:20)
+    at async Command.<anonymous> (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/stryker-cli.js:51:13)
+[33m15:07:10 (25) WARN DisableTypeChecksPreprocessor[39m Unable to disable type checking for file "/mp/work/marked/mut/test/specs/new/uri_autolink_unicode_whitespace_gfm.html". Shouldn't type checking be disabled for this file? Consider configuring a more restrictive "disableTypeChecks" settings (or turn it completely off with `false`) ParseError: Parse error in /mp/work/marked/mut/test/specs/new/uri_autolink_unicode_whitespace_gfm.html (16:14) Unexpected closing tag "p". It may happen when the tag has already been closed by another tag. For more info see https://www.w3.org/TR/html5/syntax.html#closing-elements-that-have-implied-end-tags
+    at ngHtmlParser (file:///mp/work/marked/mut/node_modules/@stryker-mutator/instrumenter/dist/src/parsers/html-parser.js:32:15)
+    at async parse (file:///mp/work/marked/mut/node_modules/@stryker-mutator/instrumenter/dist/src/parsers/html-parser.js:16:18)
+    at async DisableTypeChecksPreprocessor.disableTypeChecks [as impl] (file:///mp/work/marked/mut/node_modules/@stryker-mutator/instrumenter/dist/src/disable-type-checks.js:28:17)
+    at async file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/sandbox/disable-type-checks-preprocessor.js:27:41
+    at async Promise.all (index 899)
+    at async DisableTypeChecksPreprocessor.preprocess (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/sandbox/disable-type-checks-preprocessor.js:24:9)
+    at async MultiPreprocessor.preprocess (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/sandbox/multi-preprocessor.js:8:13)
+    at async MutantInstrumenterExecutor.execute (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/process/2-mutant-instrumenter-executor.js:30:9)
+    at async Stryker.run (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/stryker.js:49:48)
+    at async Stryker.runMutationTest (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/stryker.js:27:20)
+    at async Command.<anonymous> (file:///mp/work/marked/mut/node_modules/@stryker-mutator/core/dist/src/stryker-cli.js:51:13)
+[33m15:07:10 (25) WARN DisableTypeChecksPreprocessor[39m (disable "warnings.preprocessorErrors" to ignore this warning
+[32m15:07:10 (25) INFO ConcurrencyTokenProvider[39m Creating 15 test runner process(es).
+[32m15:07:10 (25) INFO Sandbox[39m Running build command "node esbuild.config.js" in "/mp/work/marked/mut/.stryker-tmp/sandbox-WDXscf".
+[32m15:07:11 (25) INFO DryRunExecutor[39m Starting initial test run (command test runner with "perTest" coverage analysis). This may take a while.
+[32m15:07:16 (25) INFO DryRunExecutor[39m Initial test run succeeded. Ran 1 tests in 5 seconds (net 5166 ms, overhead 0 ms).
+[32m16:29:36 (25) INFO JsonReporter[39m Your report can be found at: file:///mp/work/marked/mut/reports/mutation/mutation.json
+[32m16:29:36 (25) INFO MutationTestExecutor[39m Done in 82 minutes and 27 seconds.
+
+real	82m27.986s
+user	701m2.871s
+sys	32m8.874s

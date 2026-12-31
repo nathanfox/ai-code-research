@@ -1,0 +1,508 @@
+{
+ "cron-parser": [
+  {
+   "commit": "18299343c",
+   "date": "2026-12-28",
+   "title": "fix: reject non-integer take limits instead of rounding or looping forever (#531)",
+   "src": [
+    "src/CronExpression.ts"
+   ],
+   "lines": 3
+  },
+  {
+   "commit": "d7cbba7e7",
+   "date": "2026-12-27",
+   "title": "fix(parser): treat Sunday as day 7 at the end of a named range (#510)",
+   "src": [
+    "src/CronExpressionParser.ts"
+   ],
+   "lines": 11
+  },
+  {
+   "commit": "0c4fae938",
+   "date": "2026-12-27",
+   "title": "fix: expand wildcard day overrides for the destination month (#527)",
+   "src": [
+    "src/CronFieldCollection.ts"
+   ],
+   "lines": 2
+  },
+  {
+   "commit": "67bb09897",
+   "date": "2026-12-25",
+   "title": "fix: skip the later pass of a repeated DST hour in next() (#502)",
+   "src": [
+    "src/CronExpression.ts"
+   ],
+   "lines": 4
+  },
+  {
+   "commit": "1f9b80a03",
+   "date": "2026-12-25",
+   "title": "fix: limit the default current date to endDate (#518)",
+   "src": [
+    "src/CronExpression.ts"
+   ],
+   "lines": 16
+  },
+  {
+   "commit": "302243edc",
+   "date": "2026-12-25",
+   "title": "fix(parser): reject non-digit weekday occurrence numbers (#515)",
+   "src": [
+    "src/CronExpressionParser.ts",
+    "src/fields/CronDayOfWeek.ts"
+   ],
+   "lines": 8
+  },
+  {
+   "commit": "679a8e53d",
+   "date": "2026-12-24",
+   "title": "fix: reject an invalid timezone when no date is given (#514)",
+   "src": [
+    "src/CronDate.ts"
+   ],
+   "lines": 14
+  },
+  {
+   "commit": "0ac90985d",
+   "date": "2026-12-24",
+   "title": "fix: do not skip the day before a DST change at 23:00 (#482)",
+   "src": [
+    "src/CronDate.ts"
+   ],
+   "lines": 4
+  },
+  {
+   "commit": "a7bf3c399",
+   "date": "2026-12-20",
+   "title": "fix(parser): dedupe Sunday alias for full-range hashed day-of-week step (#491)",
+   "src": [
+    "src/CronExpressionParser.ts"
+   ],
+   "lines": 4
+  },
+  {
+   "commit": "45aa87f29",
+   "date": "2026-12-20",
+   "title": "fix: write Sunday once in stringify() when day of week has an L (#496)",
+   "src": [
+    "src/CronFieldCollection.ts"
+   ],
+   "lines": 4
+  },
+  {
+   "commit": "4a2727da4",
+   "date": "2026-12-20",
+   "title": "fix: resolve a predefined expression with surrounding whitespace (#494)",
+   "src": [
+    "src/CronExpressionParser.ts"
+   ],
+   "lines": 6
+  },
+  {
+   "commit": "65f80a555",
+   "date": "2026-12-20",
+   "title": "fix: treat an empty hashSeed as a seed (#500)",
+   "src": [
+    "src/utils/random.ts"
+   ],
+   "lines": 2
+  },
+  {
+   "commit": "47acb2db4",
+   "date": "2026-11-30",
+   "title": "fix: do not loop in prev() when the previous day has a late-evening DST gap (#485)",
+   "src": [
+    "src/CronDate.ts"
+   ],
+   "lines": 4
+  },
+  {
+   "commit": "f23d255c4",
+   "date": "2026-11-12",
+   "title": "fix: reject a wildcard that is part of a larger value (#475)",
+   "src": [
+    "src/CronExpressionParser.ts"
+   ],
+   "lines": 10
+  },
+  {
+   "commit": "2f45cbc40",
+   "date": "2026-11-08",
+   "title": "fix: do not skip a day when a DST change removes its midnight hour (#471)",
+   "src": [
+    "src/CronDate.ts"
+   ],
+   "lines": 10
+  },
+  {
+   "commit": "6285eebc2",
+   "date": "2026-11-04",
+   "title": "fix: only remove the quotes around a crontab variable value (#462)",
+   "src": [
+    "src/CronFileParser.ts"
+   ],
+   "lines": 2
+  },
+  {
+   "commit": "7b10d410b",
+   "date": "2026-10-31",
+   "title": "fix: parse crontab entries that start with a nickname (#460)",
+   "src": [
+    "src/CronFileParser.ts"
+   ],
+   "lines": 6
+  },
+  {
+   "commit": "236b141fd",
+   "date": "2026-10-31",
+   "title": "fix: stop treating crontab entries that contain = as variables (#459)",
+   "src": [
+    "src/CronFileParser.ts"
+   ],
+   "lines": 4
+  },
+  {
+   "commit": "d669dd57f",
+   "date": "2026-10-29",
+   "title": "fix: skip non-scheduled months when day-of-month is unrestricted (#444)",
+   "src": [
+    "src/CronExpression.ts"
+   ],
+   "lines": 8
+  },
+  {
+   "commit": "4fd88090a",
+   "date": "2026-08-18",
+   "title": "fix: reject duplicate zero values in field validation (#445)",
+   "src": [
+    "src/fields/CronField.ts"
+   ],
+   "lines": 2
+  },
+  {
+   "commit": "0bf36c850",
+   "date": "2026-08-14",
+   "title": "fix: pad short expressions from the leading field slot (#443)",
+   "src": [
+    "src/CronExpressionParser.ts"
+   ],
+   "lines": 4
+  },
+  {
+   "commit": "da1d21b14",
+   "date": "2026-08-12",
+   "title": "fix: compensate DST transitions wider than one hour (#435)",
+   "src": [
+    "src/CronDate.ts",
+    "src/CronExpression.ts"
+   ],
+   "lines": 52
+  },
+  {
+   "commit": "b587efa85",
+   "date": "2026-08-12",
+   "title": "fix: keep explicit range bounds when stringifying stepped fields (#279) (#440)",
+   "src": [
+    "src/CronFieldCollection.ts"
+   ],
+   "lines": 8
+  },
+  {
+   "commit": "b48a355b1",
+   "date": "2026-08-06",
+   "title": "fix: keep a day-of-week step from adding Sunday when it never reaches 7 (#438)",
+   "src": [
+    "src/CronExpressionParser.ts"
+   ],
+   "lines": 2
+  },
+  {
+   "commit": "8410d3717",
+   "date": "2026-08-03",
+   "title": "fix: round the current date to whole seconds so occurrences on the end date are returned (#436)",
+   "src": [
+    "src/CronExpression.ts"
+   ],
+   "lines": 23
+  },
+  {
+   "commit": "8b03a656b",
+   "date": "2026-08-02",
+   "title": "fix: keep day fields that cover their whole range out of the wildcard form (#434)",
+   "src": [
+    "src/CronFieldCollection.ts"
+   ],
+   "lines": 4
+  },
+  {
+   "commit": "04e300aaf",
+   "date": "2026-03-10",
+   "title": "fix: stop hour-step loop early on spring-forward DST days to prevent day skip (#400)",
+   "src": [
+    "src/CronExpression.ts"
+   ],
+   "lines": 3
+  },
+  {
+   "commit": "90e1c68b1",
+   "date": "2026-01-20",
+   "title": "fix: ES6 iterator done flag handling",
+   "src": [
+    "src/CronExpression.ts"
+   ],
+   "lines": 8
+  }
+ ],
+ "immer": [
+  {
+   "commit": "1d7a9ad7e",
+   "date": "2026-12-22",
+   "title": "fix: preserve enumerable symbols when cloning patch values (#1354)",
+   "src": [
+    "src/plugins/patches.ts"
+   ],
+   "lines": 36
+  },
+  {
+   "commit": "7372e9ecf",
+   "date": "2026-12-22",
+   "title": "fix: keep drafting after current() throws (#1446)",
+   "src": [
+    "src/core/current.ts"
+   ],
+   "lines": 5
+  },
+  {
+   "commit": "7f2fb744f",
+   "date": "2026-12-22",
+   "title": "fix: emit replace patches for indices dropped by shrinking length (#1356)",
+   "src": [
+    "src/core/proxy.ts"
+   ],
+   "lines": 25
+  },
+  {
+   "commit": "f31c552e9",
+   "date": "2026-12-22",
+   "title": "fix: keep the same Map when NaN is replaced by NaN (#1444)",
+   "src": [
+    "src/plugins/mapset.ts"
+   ],
+   "lines": 3
+  },
+  {
+   "commit": "eb909b145",
+   "date": "2026-12-22",
+   "title": "fix: use the initial state of a curried produceWithPatches (#1407)",
+   "src": [
+    "src/core/immerClass.ts"
+   ],
+   "lines": 11
+  },
+  {
+   "commit": "896e6eda1",
+   "date": "2026-12-22",
+   "title": "fix: track Map upserts and protect frozen Maps (#1348)",
+   "src": [
+    "src/plugins/mapset.ts",
+    "src/utils/common.ts"
+   ],
+   "lines": 27
+  },
+  {
+   "commit": "901f6a637",
+   "date": "2026-12-22",
+   "title": "fix: finalize drafts nested in inserted values after the array methods plugin moves them (#1442)",
+   "src": [
+    "src/core/finalize.ts"
+   ],
+   "lines": 33
+  },
+  {
+   "commit": "342a7ef24",
+   "date": "2026-12-22",
+   "title": "fix: keep patches for a draft that is also referenced from a new object (#1359)",
+   "src": [
+    "src/core/finalize.ts"
+   ],
+   "lines": 16
+  },
+  {
+   "commit": "b4a70d1b3",
+   "date": "2026-11-26",
+   "title": "fix: preserve symbol keys in intermediate patch paths (#1369)",
+   "src": [
+    "src/plugins/patches.ts"
+   ],
+   "lines": 6
+  },
+  {
+   "commit": "182009bfe",
+   "date": "2026-11-10",
+   "title": "fix: honor class-only shallow copy in Immer constructor (#1357)",
+   "src": [
+    "src/core/immerClass.ts"
+   ],
+   "lines": 5
+  },
+  {
+   "commit": "b671cdac2",
+   "date": "2026-10-21",
+   "title": "fix: snapshot array length before optimized filter callbacks (#1341)",
+   "src": [
+    "src/plugins/arrayMethods.ts"
+   ],
+   "lines": 3
+  },
+  {
+   "commit": "4d37e4369",
+   "date": "2026-10-21",
+   "title": "fix: draft relocated base objects at previously assigned indices in array-methods plugin (#1314)",
+   "src": [
+    "src/core/proxy.ts"
+   ],
+   "lines": 7
+  },
+  {
+   "commit": "6cdb58528",
+   "date": "2026-10-20",
+   "title": "fix: preserve live Map iteration during draft mutations (#1332)",
+   "src": [
+    "src/plugins/mapset.ts"
+   ],
+   "lines": 2
+  },
+  {
+   "commit": "e3df956dc",
+   "date": "2026-08-05",
+   "title": "fix: key inserted array indices by name in the array-methods plugin",
+   "src": [
+    "src/plugins/arrayMethods.ts"
+   ],
+   "lines": 7
+  },
+  {
+   "commit": "e38ad71f2",
+   "date": "2026-07-16",
+   "title": "fix: throw proper immer error when applyPatches path traverses null (#1251)",
+   "src": [
+    "src/plugins/patches.ts"
+   ],
+   "lines": 3
+  },
+  {
+   "commit": "e1409180e",
+   "date": "2022-01-11",
+   "title": "fix: immerjs#876 Ensure empty patch set for atomic set+delete on Map (#878)",
+   "src": [
+    "src/plugins/mapset.ts"
+   ],
+   "lines": 6
+  }
+ ],
+ "marked": [
+  {
+   "commit": "5dc40d73c",
+   "date": "2026-12-27",
+   "title": "fix: keep extensions additive when Marked.use() receives nullish values (#4459)",
+   "src": [
+    "src/Instance.ts"
+   ],
+   "lines": 13
+  },
+  {
+   "commit": "e3bdbeae4",
+   "date": "2026-12-27",
+   "title": "fix: link the full address when an email autolink has an escaped character (#4467)",
+   "src": [
+    "src/rules.ts"
+   ],
+   "lines": 11
+  },
+  {
+   "commit": "efc110ef2",
+   "date": "2026-12-27",
+   "title": "fix: keep the newline that ends an html block (#4436)",
+   "src": [
+    "src/Tokenizer.ts"
+   ],
+   "lines": 7
+  },
+  {
+   "commit": "e3d9fe3ce",
+   "date": "2026-12-27",
+   "title": "fix: restore tokenizer context after nested parses (#4429)",
+   "src": [
+    "src/Lexer.ts"
+   ],
+   "lines": 43
+  },
+  {
+   "commit": "d82a72142",
+   "date": "2026-12-27",
+   "title": "fix: strip only spaces and tabs around ATX heading content (#4426)",
+   "src": [
+    "src/Tokenizer.ts"
+   ],
+   "lines": 26
+  },
+  {
+   "commit": "147ec3870",
+   "date": "2026-12-27",
+   "title": "fix: keep raw HTML text unescaped after unresolved reference links (#4420)",
+   "src": [
+    "src/Lexer.ts",
+    "src/Tokenizer.ts"
+   ],
+   "lines": 21
+  },
+  {
+   "commit": "f6ebed974",
+   "date": "2026-12-27",
+   "title": "fix: restore renderer context after nested parses (#4413)",
+   "src": [
+    "src/Parser.ts"
+   ],
+   "lines": 30
+  },
+  {
+   "commit": "44f196961",
+   "date": "2026-12-14",
+   "title": "fix: isolate standard hooks during nested synchronous parses (#4371)",
+   "src": [
+    "src/Instance.ts"
+   ],
+   "lines": 15
+  },
+  {
+   "commit": "efaf4dbfd",
+   "date": "2026-11-30",
+   "title": "fix: preserve non-ASCII whitespace in code info metadata (#4245)",
+   "src": [
+    "src/Renderer.ts",
+    "src/Tokenizer.ts"
+   ],
+   "lines": 15
+  },
+  {
+   "commit": "8e298c1d2",
+   "date": "2026-11-25",
+   "title": "fix: preserve literal entities in image alt autolinks (#4275)",
+   "src": [
+    "src/Renderer.ts"
+   ],
+   "lines": 50
+  },
+  {
+   "commit": "0460f98b7",
+   "date": "2026-11-16",
+   "title": "fix: parse links generated by inline tokenizers (#4204)",
+   "src": [
+    "src/Lexer.ts"
+   ],
+   "lines": 10
+  }
+ ]
+}

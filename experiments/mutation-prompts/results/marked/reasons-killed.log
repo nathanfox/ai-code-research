@@ -1,0 +1,77 @@
+no mutant, alone: ('alive', ['spec:quadratic_inline_masking[2] should pass', 'spec:quadratic_inline_tag_closer[5] should pass', 'spec:quadratic_list_marker_lines_many[0] should pass'], 31.61949110031128)
+1575 src/Lexer.ts 855 ArithmeticOperator test failed ['spec:autolink_email_leading_underscores should pass', 'spec:autolink_email_underscore_closer_ahead should pass'] 63 s
+6364 src/rules.ts 104 Regex test failed ['test/unit/Lexer.test.js:503'] 62 s
+694 src/Lexer.ts 342 EqualityOperator test failed ['test/unit/marked.test.js:96'] 176 s
+2924 src/Tokenizer.ts 318 ArithmeticOperator test failed ['spec:Links should pass example 524', 'spec:Links should pass example 526', 'spec:Links should pass example 536'] 60 s
+1409 src/Lexer.ts 742 ConditionalExpression test failed ['spec:ATX headings should pass example 62', 'spec:ATX headings should pass example 63', 'spec:ATX headings should pass example 64'] 31 s
+5391 src/helpers.ts 140 ConditionalExpression test failed ['spec:list_lazy_after_empty_nested_item should pass', 'spec:list_lazy_after_indented_paragraph_setext_tab should pass', 'spec:list_unicode_whitespace should pass'] 59 s
+4962 src/Tokenizer.ts 1644 ArrayDeclaration test failed ['spec:ATX headings should pass example 66', 'spec:Backslash escapes should pass example 15', 'spec:Emphasis and strong emphasis should pass example 350'] 60 s
+5168 src/Tokenizer.ts 1808 ConditionalExpression test failed ['spec:[extension] Autolinks should pass example 630', 'spec:[extension] Autolinks should pass example 631', 'spec:[extension] Autolinks should pass example 632'] 70 s
+7243 src/rules.ts 578 Regex test failed ['spec:Images should pass example 580', 'spec:Links should pass example 486', 'spec:Links should pass example 489'] 65 s
+4204 src/Tokenizer.ts 1132 EqualityOperator test failed ['spec:[extension] Task list items should pass example 279', 'spec:[extension] Task list items should pass example 280', 'spec:list_loose_nested_tasks should pass'] 63 s
+2445 src/Renderer.ts 72 ConditionalExpression test failed ['spec:Backslash escapes should pass example 24', 'spec:Entity and numeric character references should pass example 34', 'spec:Fenced code blocks should pass example 142'] 58 s
+1066 src/Lexer.ts 509 BlockStatement test failed ['spec:Fenced code blocks should pass example 141', 'spec:Indented code blocks should pass example 115', 'spec:Link reference definitions should pass example 215'] 64 s
+5325 src/helpers.ts 83 StringLiteral test failed ['spec:[extension] Tables should pass example 198', 'spec:[extension] Tables should pass example 199', 'spec:[extension] Tables should pass example 200'] 68 s
+299 src/Instance.ts 294 BlockStatement test failed ['test/unit/Hooks.test.js:228', 'test/unit/Hooks.test.js:244', 'test/unit/Hooks.test.js:260'] 52 s
+4299 src/Tokenizer.ts 1198 BlockStatement test failed ['spec:def_unbalanced_paren should pass', 'spec:list_lazy_after_empty_nested_item should pass'] 57 s
+4790 src/Tokenizer.ts 1559 ArithmeticOperator timeout timeout 400 s
+6772 src/rules.ts 231 StringLiteral test failed ['spec:HTML blocks should pass example 182', 'spec:html_block_interrupts_paragraph should pass', 'spec:html_block_trailing_text should pass'] 61 s
+29 src/Instance.ts 24 BlockStatement test failed ['test/unit/marked.test.js:1521', 'test/unit/marked.test.js:1597', 'test/unit/marked.test.js:1606'] 50 s
+4901 src/Tokenizer.ts 1602 LogicalOperator alive [] 69 s
+3043 src/Tokenizer.ts 382 ConditionalExpression test failed ['spec:blockquote_list_def_lazy_line should pass'] 60 s
+2637 src/Tokenizer.ts 78 StringLiteral test failed ['test/unit/Lexer.test.js:2942', 'test/unit/Lexer.test.js:3142'] 58 s
+6593 src/rules.ts 173 StringLiteral test failed ['spec:HTML blocks should pass example 148', 'spec:HTML blocks should pass example 160', 'spec:double_link should pass'] 61 s
+1177 src/Lexer.ts 576 BlockStatement test failed ['spec:List items should pass example 254', 'spec:List items should pass example 286', 'spec:List items should pass example 287'] 180 s
+3587 src/Tokenizer.ts 811 StringLiteral test failed ['test/unit/Lexer.test.js:1010', 'test/unit/Lexer.test.js:1028', 'test/unit/Lexer.test.js:1048'] 131 s
+320 src/Instance.ts 323 ConditionalExpression test failed ['test/unit/Hooks.test.js:130', 'test/unit/Hooks.test.js:149', 'test/unit/marked.test.js:1075'] 51 s
+232 src/Instance.ts 239 BlockStatement test failed ['test/unit/Lexer.test.js:503', 'test/unit/Lexer.test.js:911', 'test/unit/bin.test.js:483'] 52 s
+275 src/Instance.ts 275 ConditionalExpression test failed ['test/unit/Hooks.test.js:172', 'test/unit/Hooks.test.js:25', 'test/unit/Hooks.test.js:33'] 52 s
+7226 src/rules.ts 573 StringLiteral test failed ['test/unit/Lexer.test.js:2400', 'test/unit/Lexer.test.js:2423', 'test/unit/Lexer.test.js:2446'] 56 s
+6047 src/helpers.ts 678 LogicalOperator test failed ['spec:atx_heading_list_trailing_space_replace_gfm should pass', 'spec:blockquote_empty_list_item_indented_line should pass', 'spec:blockquote_fenced_code_tab should pass'] 54 s
+92 src/Instance.ts 134 BlockStatement test failed ['test/unit/Lexer.test.js:1048', 'test/unit/Lexer.test.js:2977', 'test/unit/Lexer.test.js:422'] 48 s
+4226 src/Tokenizer.ts 1152 ConditionalExpression test failed ['test/unit/Lexer.test.js:1894', 'test/unit/Lexer.test.js:1933'] 58 s
+2503 src/Renderer.ts 166 BlockStatement test failed ['spec:[extension] Tables should pass example 198', 'spec:[extension] Tables should pass example 199', 'spec:[extension] Tables should pass example 200'] 59 s
+4665 src/Tokenizer.ts 1490 BlockStatement test failed ['test/unit/Lexer.test.js:1048', 'test/unit/Lexer.test.js:1894', 'test/unit/Lexer.test.js:1933'] 146 s
+303 src/Instance.ts 296 BooleanLiteral test failed ['test/unit/Hooks.test.js:40'] 49 s
+5879 src/helpers.ts 571 EqualityOperator test failed ['spec:Links should pass example 494', 'spec:link_destination_angle_brackets should pass', 'spec:uri_autolink_unicode_whitespace_gfm should pass'] 69 s
+2553 src/Renderer.ts 242 StringLiteral test failed ['spec:raw_html_closerless_emphasis_run should pass', 'spec:unclosed_inline_raw_tag should pass'] 60 s
+4834 src/Tokenizer.ts 1576 EqualityOperator timeout timeout 400 s
+5395 src/helpers.ts 140 ConditionalExpression test failed ['spec:list_lazy_after_indented_paragraph_setext_tab should pass', 'spec:list_unicode_whitespace should pass', 'test/unit/Lexer.test.js:2157'] 61 s
+6185 src/rules.ts 47 Regex test failed ['spec:[extension] Tables should pass example 198', 'spec:[extension] Tables should pass example 199', 'spec:[extension] Tables should pass example 200'] 56 s
+2674 src/Tokenizer.ts 128 ObjectLiteral test failed ['spec:Backslash escapes should pass example 22', 'spec:Backslash escapes should pass example 23', 'spec:Emphasis and strong emphasis should pass example 404'] 45 s
+3838 src/Tokenizer.ts 908 BlockStatement test failed ['spec:list_item_fence_close_whitespace should pass', 'spec:list_item_fence_lazy should pass', 'spec:list_item_fence_lazy_nested should pass'] 55 s
+2658 src/Tokenizer.ts 99 BlockStatement test failed ['spec:Backslash escapes should pass example 22', 'spec:Backslash escapes should pass example 23', 'spec:Emphasis and strong emphasis should pass example 404'] 45 s
+2526 src/Renderer.ts 215 StringLiteral test failed ['spec:Backslash escapes should pass example 22', 'spec:Backslash escapes should pass example 23', 'spec:Images should pass example 593'] 59 s
+5045 src/Tokenizer.ts 1718 ConditionalExpression test failed ['spec:del_after_em_delimiter should pass'] 58 s
+3305 src/Tokenizer.ts 608 EqualityOperator test failed ['spec:Block quotes should pass example 229', 'spec:Block quotes should pass example 251', 'spec:Block quotes should pass example 252'] 60 s
+224 src/Instance.ts 225 StringLiteral test failed ['test/unit/marked.test.js:857'] 53 s
+4594 src/Tokenizer.ts 1432 EqualityOperator test failed ['test/unit/Lexer.test.js:2400', 'test/unit/Lexer.test.js:2423', 'test/unit/Lexer.test.js:2446'] 54 s
+6216 src/rules.ts 62 Regex test failed ['spec:ATX headings should pass example 71', 'spec:ATX headings should pass example 72', 'spec:ATX headings should pass example 73'] 59 s
+7151 src/rules.ts 534 StringLiteral test failed ['spec:Raw HTML should pass example 625', 'spec:Raw HTML should pass example 626', 'spec:del_html_containing_lt should pass'] 60 s
+1140 src/Lexer.ts 563 BlockStatement test failed ['spec:Block quotes should pass example 235', 'spec:Entity and numeric character references should pass example 38', 'spec:HTML blocks should pass example 175'] 47 s
+2174 src/Parser.ts 77 EqualityOperator test failed ['test/unit/marked.test.js:1075', 'test/unit/marked.test.js:1082', 'test/unit/marked.test.js:1091'] 56 s
+6986 src/rules.ts 387 Regex test failed ['spec:strong_punctuation should pass'] 62 s
+3373 src/Tokenizer.ts 637 ConditionalExpression test failed ['spec:atx_heading_ascii_whitespace_contexts_gfm should pass', 'spec:blockquote_empty_list_item_lazy_line should pass', 'spec:blockquote_empty_nested_following_text should pass'] 60 s
+1437 src/Lexer.ts 763 EqualityOperator test failed ['spec:ATX headings should pass example 62', 'spec:ATX headings should pass example 63', 'spec:ATX headings should pass example 64'] 19 s
+3728 src/Tokenizer.ts 860 BlockStatement test failed ['spec:list_lazy_after_indented_paragraph should pass', 'spec:list_lazy_after_indented_paragraph_setext_tab should pass', 'spec:list_lazy_indented_line_nested_block should pass'] 58 s
+5449 src/helpers.ts 192 ArrowFunction test failed ['spec:reflink_dotless_i should pass'] 60 s
+5532 src/helpers.ts 237 ConditionalExpression test failed ['spec:[extension] Autolinks should pass example 625', 'spec:[extension] Autolinks should pass example 629', 'spec:autolink_brackets should pass'] 58 s
+7488 src/rules.ts 767 ObjectLiteral test failed ['spec:ATX headings should pass example 62', 'spec:ATX headings should pass example 63', 'spec:ATX headings should pass example 64'] 5 s
+2212 src/Parser.ts 117 StringLiteral test failed ['spec:Backslash escapes should pass example 21', 'spec:Entity and numeric character references should pass example 31', 'spec:HTML blocks should pass example 148'] 61 s
+3448 src/Tokenizer.ts 680 ObjectLiteral test failed ['spec:Block quotes should pass example 228', 'spec:Block quotes should pass example 229', 'spec:Block quotes should pass example 230'] 56 s
+3224 src/Tokenizer.ts 562 ConditionalExpression test failed ['test/unit/Lexer.test.js:1094', 'test/unit/Lexer.test.js:1100', 'test/unit/Lexer.test.js:1162'] 134 s
+6562 src/rules.ts 163 Regex test failed ['spec:Thematic breaks should pass example 43', 'spec:Thematic breaks should pass example 50', 'spec:horizontal_rules should pass'] 56 s
+5434 src/helpers.ts 169 EqualityOperator test failed ['spec:code_consistent_newline should pass', 'spec:html_block_processing_instruction_close should pass', 'spec:html_block_type1_end_tag should pass'] 64 s
+5496 src/helpers.ts 216 EqualityOperator test failed ['spec:Link reference definitions should pass example 194', 'spec:Links should pass example 495', 'spec:Links should pass example 496'] 61 s
+4341 src/Tokenizer.ts 1236 StringLiteral test failed ['spec:[extension] Tables should pass example 198', 'spec:[extension] Tables should pass example 199', 'spec:[extension] Tables should pass example 200'] 65 s
+6583 src/rules.ts 167 Regex test failed ['spec:ATX headings should pass example 78', 'spec:atx_heading_ascii_whitespace_contexts_commonmark should pass', 'spec:atx_heading_ascii_whitespace_contexts_gfm should pass'] 66 s
+356 src/Instance.ts 371 LogicalOperator test failed ['test/unit/instance.test.js:76'] 56 s
+5246 src/helpers.ts 34 BlockStatement test failed ['test/unit/Hooks.test.js:102', 'test/unit/Hooks.test.js:114', 'test/unit/Hooks.test.js:130'] 37 s
+2779 src/Tokenizer.ts 210 OptionalChaining test failed ['spec:codespan_newline should pass'] 67 s
+4449 src/Tokenizer.ts 1323 ConditionalExpression test failed ['spec:list_lazy_indented_line_after_def should pass', 'spec:list_lazy_table_row_indented_line should pass', 'spec:table_delimiter_tabs should pass'] 68 s
+4569 src/Tokenizer.ts 1411 LogicalOperator test failed ['test/unit/Lexer.test.js:2400', 'test/unit/Lexer.test.js:2423', 'test/unit/Lexer.test.js:2446'] 58 s
+7374 src/rules.ts 691 Regex test failed ['spec:autolink_domain_underscore should pass'] 95 s
+2031 src/Lexer.ts 1119 BlockStatement test failed ['spec:Links should pass example 533', 'spec:emphasis_in_link_text_with_link should pass'] 64 s
+4085 src/Tokenizer.ts 1041 LogicalOperator test failed ['spec:list_lazy_after_empty_nested_item should pass', 'spec:list_lazy_table_row_indented_line should pass', 'spec:table_delimiter_tabs should pass'] 60 s
+6145 src/rules.ts 21 BlockStatement alive [] 0 s
+4148 src/Tokenizer.ts 1097 CallExpression test failed ['spec:list_content_tabs_fence_first_line_commonmark should pass', 'spec:list_content_tabs_fence_followed_by_block_commonmark should pass', 'spec:list_content_tabs_fence_indented_1_commonmark should pass'] 58 s

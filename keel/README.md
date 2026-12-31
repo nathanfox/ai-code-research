@@ -1,12 +1,13 @@
 # Keel: Planning
 
 - **What:** a plan for finding out whether *Keel*, the agent-native language sketched in [docs/06](../docs/06-design-sketch-agent-native-language.md), is worth building
-- **Status (2026-12-28):** stage 1 under way
+- **Status (2026-12-31):** stage 1 under way
   - **Tested:** deterministic simulation (supported), the oracle lock (partly supported), and MoonBit as a cold-start stand-in (pilots only; uninformative about a new language)
   - **Stopped early:** the testing ladder. Agents left no defects in two harder tasks, so gates had nothing to improve ([outcome](06-testing-ladder.md#outcome))
   - **Vague specs:** also stopped at the headroom check, since Haiku left no graded defects with a one-paragraph brief either, [07-vague-specs.md](07-vague-specs.md#outcome)
   - **Proposed next:** deterministic simulation as the main line, as a toolkit for existing platforms, [08-dst-direction.md](08-dst-direction.md)
   - **Headroom check for that:** stopped after its first model. Haiku 5.5 fixed real .NET concurrency bugs in 23 of 24 attempts without help, so the case for the toolkit now rests on cost, speed, and disk and network faults, [09-dst-headroom.md](09-dst-headroom.md#outcome-stopped-after-haiku)
+  - **Mutants as prompts:** stopped before the comparison. Asked only for better tests, Haiku does mutation testing by itself, and caught 11 of 16 past bugs in two attempts. Surviving mutants lead to only one of the five it missed, [10-mutation-prompts.md](10-mutation-prompts.md)
   - **Written, not built:** the Keel-lite spec
 - **Started:** 2026-12-22
 
@@ -62,6 +63,7 @@ Two points from that work matter for Keel:
 | [07-vague-specs.md](07-vague-specs.md) | Do agents leave defects when a spec leaves things out, and what catches them? Stopped after step 1: no graded defects |
 | [08-dst-direction.md](08-dst-direction.md) | Proposal: a DST toolkit for existing platforms, language ideas not explored yet, and what Spaghetti Bench can and can't be used for |
 | [09-dst-headroom.md](09-dst-headroom.md) | Do agents still fail to fix real .NET concurrency bugs? Eight qualified bugs, a second tool (PawPrint), and the result. Stopped after Haiku 5.5: 23 of 24 attempts correct |
+| [10-mutation-prompts.md](10-mutation-prompts.md) | Experiment F, stopped after the headroom check, no comparison: surviving mutants as prompts against "improve the tests", at equal cost, on past bugs of three TypeScript libraries |
 | [spec/](spec/keel-lite-v0.md) | The Keel-lite v0 spec (both editions), its [design decisions](spec/decisions.md) and [reference examples](spec/examples/README.md) |
 
 ## Decisions for you

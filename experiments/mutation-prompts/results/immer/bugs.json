@@ -1,0 +1,101 @@
+[
+ {
+  "kind": "returning",
+  "commit": "7f2fb744f",
+  "title": "fix: emit replace patches for indices dropped by shrinking length (#1356)",
+  "files": [
+   "__tests__/patch.js"
+  ],
+  "catchers": 4
+ },
+ {
+  "kind": "returning",
+  "commit": "1d7a9ad7e",
+  "title": "fix: preserve enumerable symbols when cloning patch values (#1354)",
+  "files": [
+   "__tests__/patch.js"
+  ],
+  "catchers": 4
+ },
+ {
+  "kind": "returning",
+  "commit": "e3df956dc",
+  "title": "fix: key inserted array indices by name in the array-methods plugin",
+  "files": [
+   "__tests__/base.js"
+  ],
+  "catchers": 1
+ },
+ {
+  "kind": "returning",
+  "commit": "e1409180e",
+  "title": "fix: immerjs#876 Ensure empty patch set for atomic set+delete on Map (#878)",
+  "files": [
+   "__tests__/patch.js"
+  ],
+  "catchers": 1
+ },
+ {
+  "kind": "returning",
+  "commit": "4d37e4369",
+  "title": "fix: draft relocated base objects at previously assigned indices in array-methods plugin (#1314)",
+  "files": [
+   "__tests__/base.js"
+  ],
+  "catchers": 4
+ },
+ {
+  "kind": "returning",
+  "commit": "182009bfe",
+  "title": "fix: honor class-only shallow copy in Immer constructor (#1357)",
+  "files": [
+   "__tests__/not-strict-copy.ts"
+  ],
+  "catchers": 1
+ },
+ {
+  "kind": "returning",
+  "commit": "eb909b145",
+  "title": "fix: use the initial state of a curried produceWithPatches (#1407)",
+  "files": [
+   "__tests__/curry.js"
+  ],
+  "catchers": 2
+ },
+ {
+  "kind": "returning",
+  "commit": "6cdb58528",
+  "title": "fix: preserve live Map iteration during draft mutations (#1332)",
+  "files": [
+   "__tests__/base.js"
+  ],
+  "catchers": 2
+ },
+ {
+  "kind": "hidden",
+  "commit": "901f6a637",
+  "title": "fix: finalize drafts nested in inserted values after the array methods plugin moves them (#1442)",
+  "files": [
+   "__tests__/base.js"
+  ],
+  "catchers": 2
+ },
+ {
+  "kind": "hidden",
+  "commit": "f31c552e9",
+  "title": "fix: keep the same Map when NaN is replaced by NaN (#1444)",
+  "files": [
+   "__tests__/map-set.js"
+  ],
+  "catchers": 1
+ },
+ {
+  "kind": "hidden",
+  "commit": "b4a70d1b3",
+  "title": "fix: preserve symbol keys in intermediate patch paths (#1369)",
+  "files": [
+   "__tests__/patch-symbol-paths.js"
+  ],
+  "catchers": 2
+ }
+]

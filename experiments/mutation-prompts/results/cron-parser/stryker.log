@@ -1,0 +1,11 @@
+[32m15:02:16 (25) INFO ProjectReader[39m Found 14 of 58 file(s) to be mutated.
+[32m15:02:17 (25) INFO Instrumenter[39m Instrumented 14 source file(s) with 1940 mutant(s)
+[32m15:02:17 (25) INFO ConcurrencyTokenProvider[39m Creating 15 test runner process(es).
+[32m15:02:17 (25) INFO DryRunExecutor[39m Starting initial test run (jest test runner with "perTest" coverage analysis). This may take a while.
+[32m15:02:20 (25) INFO DryRunExecutor[39m Initial test run succeeded. Ran 568 tests in 2 seconds (net 1384 ms, overhead 1236 ms).
+[32m15:06:46 (25) INFO JsonReporter[39m Your report can be found at: file:///mp/work/cron-parser/mut/reports/mutation/mutation.json
+[32m15:06:46 (25) INFO MutationTestExecutor[39m Done in 4 minutes and 30 seconds.
+
+real	4m31.181s
+user	67m33.808s
+sys	1m46.643s
