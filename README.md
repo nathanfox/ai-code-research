@@ -6,7 +6,7 @@
 - **Size:** seven experiments and about 300 recorded agent runs, for about $120 at API prices
 - **Models:** Claude Opus 5.5 and Claude Haiku 5.5, both run in Claude Code
 - **Status:** finished. The language [won't be built](keel/11-conclusion.md), and neither will a [simulation toolkit](keel/12-toolkit-evaluation.md)
-- **Who did it:** Nathan Fox set the direction and made the decisions. Claude wrote most of the code and text, and ran the experiments
+- **Who did it:** Nathan Fox set the direction and made the decisions. Claude wrote all of the code and most of the text, and ran the experiments
 
 ## The starting idea
 
