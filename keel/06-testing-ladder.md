@@ -1,7 +1,7 @@
 # 06: Testing Ladder (Stage 1, Experiment B)
 
 - **Purpose:** find out whether gates beyond "tests pass" (coverage, mutation score, properties, end-to-end tests) make agent code more correct, and whether they pay for themselves. This is claim K3, and the starting hypothesis of this repo
-- **Status (2026-12-25):** the `sheet` and `kvlog` tasks, the five-session runner and the `tests` arm's check are built and tested, and `sheet` has been dropped as too easy ([progress](#decisions-for-you)) ([experiments/keel-ladder](../experiments/keel-ladder/README.md)). `kvlog`, the one hardening attempt, was too easy as well, so **the experiment stops at step 1** ([outcome](#outcome)). No Opus trials were run, and the extra gates weren't built
+- **Status (2026-12-25):** the `sheet` and `kvlog` tasks, the five-session runner and the `tests` arm's check are built and tested, and `sheet` has been dropped as too easy ([progress](#decisions)) ([experiments/keel-ladder](../experiments/keel-ladder/README.md)). `kvlog`, the one hardening attempt, was too easy as well, so **the experiment stops at step 1** ([outcome](#outcome)). No Opus trials were run, and the extra gates weren't built
 - **Position:** second in stage 1, ahead of the diagnostic-format experiment (G). See [02-roadmap.md](02-roadmap.md#experiments-in-order)
 - **Needs from you:** what to do next, since K3 is still open ([outcome](#outcome))
 
@@ -244,7 +244,7 @@ This is well above the roadmap's original $40–60, which assumed 50 single-sess
 | fast-check 5 dropped its default import, which older code uses | Same tools in every arm. The error is immediate and cheap to fix |
 | One model, one language, two tasks | As in every experiment here. State it with the result |
 
-## Decisions for you
+## Decisions
 
 | # | Decision | Recommendation |
 |---|---|---|

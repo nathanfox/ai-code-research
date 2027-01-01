@@ -35,7 +35,7 @@ seL4 matters because it's a **formally verified** kernel: proofs cover functiona
 
 Adjacent work:
 
-- **CaMeL**: a capability layer that separates trusted control flow from untrusted data in LLM agents ([operationalizing CaMeL](https://arxiv.org/html/2505.22852v1)).
+- **CaMeL**: a capability layer that separates trusted control flow from untrusted data in LLM agents ([paper](https://arxiv.org/abs/2503.18813), [a critique and extension](https://arxiv.org/html/2505.22852v1)).
 - **AgentBound**: execution boundaries for agents ([arXiv 2510.21236](https://arxiv.org/pdf/2510.21236)).
 - **Sandlock**: a Linux sandbox on Landlock + seccomp.
 - **LACUNA**: agents as "recursive program holes" ([arXiv 2605.28617](https://arxiv.org/pdf/2605.28617)).

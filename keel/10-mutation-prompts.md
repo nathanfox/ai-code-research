@@ -254,7 +254,7 @@ How often the first three hold, in a simulation with 24 returning bugs:
 | No clear difference | K4 isn't supported. The simple prompt is enough, and `keel harden` isn't built |
 | It wins, but locks in more bugs | Use mutants only on code that is already trusted |
 
-**A win doesn't settle gate 1 by itself.** [The gate](02-roadmap.md#gate-1) asks for lower cost or more correct code, and this measures better tests. Whether that counts is [decision 3](#decisions-for-nathan). It also says nothing about K3, whether a mutation gate makes new code more correct.
+**A win doesn't settle gate 1 by itself.** [The gate](02-roadmap.md#gate-1) asks for lower cost or more correct code, and this measures better tests. Whether that counts is [decision 3](#decisions). It also says nothing about K3, whether a mutation gate makes new code more correct.
 
 ## Setup
 
@@ -288,7 +288,7 @@ At API prices. The runs come out of the Max plan.
 - **One small model.** A stronger one might catch more without help, which would shrink the gain.
 - **Not measured:** whether a person would accept the tests, which docs/07 also asks. A blind review by you of about 20 tests per arm could be added.
 
-## Decisions for Nathan
+## Decisions
 
 | # | Decision | My recommendation |
 |---|---|---|

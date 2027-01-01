@@ -32,7 +32,7 @@ I searched about 45 local repositories for concurrency and durable file writes, 
 
 ### A private .NET web service: a good fit, but not for a new toolkit
 
-It collects events from clients over HTTP, stores them in Postgres, and sends alerts from an outbox. Retries, duplicates, crashes between two steps and several workers at once are its daily business.
+It takes requests over HTTP and keeps its data in Postgres. Retries, duplicates, crashes between two steps and several workers at once are its daily business.
 
 - **It is ready for simulation.** Time is injected everywhere I looked: no direct reads of the system clock in `src/`. Storage is partly behind interfaces.
 - **Much of the risk is already handled.** Duplicates are prevented by conditional writes inside database transactions, and tests run against a real Postgres.
@@ -88,8 +88,8 @@ From project pages on 2027-01-01. Only Coyote and PawPrint have been run here ([
 
 **Instead, try simulation on the web service with Causalia,** as a small experiment:
 
-1. **Model one path:** a client sends a batch, the server stores it, an alert goes out. Requests get lost, repeated and delayed, and either side can crash.
-2. **Check a few rules:** no accepted event is lost, no change is recorded twice, and every alert is sent at least once.
+1. **Model one path** from the client to the stored result. Requests get lost, repeated and delayed, and either side can crash.
+2. **Check a few rules:** no accepted request is lost, and no change is recorded twice.
 3. **First prove that the setup works:** break the code on purpose, for example by removing the duplicate check, and see whether the simulation notices.
 4. **Then run it on the real code.** Bugs, or a clean result over many seeds, are both useful.
 

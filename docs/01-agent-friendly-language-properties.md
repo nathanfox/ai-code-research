@@ -9,28 +9,25 @@
 
 ### 1.1 Popularity beats type safety on small tasks
 
-**Yusuke Endoh's 13-language Claude Code benchmark (2026).** Claude Code (Opus 4.6) implemented a simplified Git in 13 languages, 20 runs each (600 runs), in two phases: build from scratch, then extend.
+**Yusuke Endoh's 13-language Claude Code benchmark (2026).** Claude Code (Opus 4.6) implemented a simplified Git in 13 languages, plus type-checked variants of Python and Ruby, so 15 configurations. Each ran 20 times in two phases (600 runs): build from scratch, then extend.
 
 - Ruby, Python, and JavaScript were the **fastest, cheapest, and most stable**.
-- Statically typed languages took **1.4–2.6× longer and cost more**. Go was the best static option.
+- Statically typed languages took **1.4–2.6× longer and cost more**. Go was the fastest static language in the table.
 - Adding `mypy --strict` to Python made generation ~1.6–1.7× slower.
 - **Correctness was almost a non-issue:** only 3 of 600 runs failed (2 Rust, 1 Haskell).
 - The author limits the conclusion to *prototyping-scale* work.
 
 Sources: [Endoh on DEV](https://dev.to/mame/which-programming-language-is-best-for-claude-code-508a), [InfoQ coverage](https://infoq.com/news/2026/04/ai-coding-language-benchmark)
 
-**Multi-LCB (2025)** extends LiveCodeBench to 12 languages and reports *weaker* results in statically typed or less common languages. ([arXiv 2502.01853](https://arxiv.org/html/2502.01853v2))
+**Multi-LCB (2026)** extends LiveCodeBench to 12 languages and finds "weaker results in statically typed or less prevalent languages". ([arXiv 2606.20517](https://arxiv.org/abs/2606.20517))
 
-**Counterpoint on token efficiency.** A widely shared claim that dynamic languages (e.g., Clojure) are much more token-efficient did not hold up well under scrutiny. The underlying eval found "little sign of inter-language differences in solve rates" and suggested models have learned *generalized* programming skill rather than syntax-matching. Ada, which has little training data, used only ~25% more tokens than average. ([Dan Luu's analysis, via mirror](https://zeli.app/story/49245936.md), [Haskell discourse thread](https://discourse.haskell.org/t/a-first-look-at-token-efficiency/13981))
+**Counterpoint on token efficiency.** Dan Luu tested the widely shared claim that dynamically typed languages cost fewer tokens, and ended with "a little more confidence that the claim isn't true". ([pl-tokens](https://danluu.com/pl-tokens/)) The **MirrorCode** benchmark found "little sign of inter-language differences in solve rates". Successful Ada solutions, a language with little training data, used more tokens than average, but the authors call the difference small. ([arXiv 2606.30182](https://arxiv.org/abs/2606.30182)) Luu reads their data differently and sees a correlation between a language's popularity and the quality of the result.
 
-> **Interpretation:** On short tasks the cost of types (more tokens, more compile iterations) shows up right away, while the benefit (fewer regressions as code grows) shows up later, if at all. Nobody has benchmarked the long-horizon benefit for agents. That gap is the single most important experiment to run (see [07](07-research-paths-and-experiments.md), Experiment A).
+> **Interpretation:** On short tasks the cost of types (more tokens, more compile iterations) shows up right away, while the benefit (fewer regressions as code grows) shows up later, if at all. I found no benchmark of the long-horizon benefit for agents. That gap looked like the most important experiment to run (see [07](07-research-paths-and-experiments.md), Experiment A).
 
 ### 1.2 Types help most *inside* the generation loop
 
-**Type-Constrained Code Generation** (Mündler, He, Wang, Sen, Song, Vechev; PLDI 2025) uses prefix automata plus type inference to make sure every partial program the model emits can still be completed into a well-typed one. On TypeScript it:
-
-- reduced compilation errors by **~70% on average** (more than half across all models), and
-- increased functional correctness by **~16%** (abstract figures, v2).
+**Type-Constrained Code Generation** (Mündler, He, Wang, Sen, Song, Vechev; PLDI 2025) uses prefix automata plus type inference to make sure every partial program the model emits can still be completed into a well-typed one. Their implementation extends to TypeScript. According to the abstract, it "reduces compilation errors by more than half and significantly increases functional correctness".
 
 Sources: [arXiv 2504.09246](https://arxiv.org/abs/2504.09246), [code](https://github.com/eth-sri/type-constrained-code-generation). A follow-up, **TyFlow**, internalizes type reasoning instead of masking tokens ([arXiv 2510.10216](https://www.arxiv.org/pdf/2510.10216)).
 
@@ -38,13 +35,13 @@ Sources: [arXiv 2504.09246](https://arxiv.org/abs/2504.09246), [code](https://gi
 
 ### 1.3 Compiler feedback works, if errors are actionable
 
-**RustAssistant** (Microsoft Research; ICSE 2025) loops an LLM against `rustc`. GPT-4 fixed ~93% of micro-benchmark errors and ~72% of real-world errors, and fixed Clippy lints ~2.4× better than Clippy's own autofix. ([arXiv 2308.05177](https://arxiv.org/abs/2308.05177))
+**RustAssistant** (Microsoft Research, 2023) loops an LLM against `rustc`. In the paper's best setting, GPT-4 fixed 93% of small synthetic cases, 72% of Stack Overflow programs and 74% of real GitHub commits. It also fixed Clippy lints at almost 2.4× the rate of Clippy's own autofix. ([arXiv 2308.05177](https://arxiv.org/html/2308.05177v1))
 
 Takeaway: strict compilers are *not* a problem for agents as long as the errors are precise, local, and suggest a fix. Rust's (and Elm's) error-message culture is an asset.
 
 ### 1.4 Low-resource languages can be bootstrapped
 
-**MultiPL-T** (Cassano et al., OOPSLA 2024) translates Python training data into Julia, Lua, OCaml, R, and Racket, keeping only translations that pass generated tests. Fine-tuned Lua performance matched the base model's Python performance. ([arXiv 2308.09895](https://arxiv.org/abs/2308.09895))
+**MultiPL-T** (Cassano et al., OOPSLA 2024) translates Python training data into Julia, Lua, OCaml, R, and Racket, keeping only translations that pass generated tests. Fine-tuned StarCoderBase-15B did about as well on Lua (31.0%) as the base model did on Python (30.6%). ([arXiv 2308.09895](https://arxiv.org/abs/2308.09895))
 
 This matters for any **new** language. The cold-start problem ("the model has never seen it") can be addressed with test-validated synthetic translation from existing languages. A new language should be designed to make that translation *easy* (familiar semantics, a clear mapping from Python/TS idioms).
 
@@ -61,7 +58,7 @@ Armin Ronacher, ["A Language For Agents" (Feb 2026)](https://lucumr.pocoo.org/20
 
 ### 1.6 Supply-chain hallucination is a language-ecosystem problem
 
-USENIX Security 2025 ("We Have a Package for You!"): across 16 models, **~5.2% of package suggestions from commercial models and ~21.7% from open models didn't exist**, and 43% of hallucinated names recurred on every re-run, which makes "slopsquatting" (registering those names) practical. A 2026 follow-up on 5 frontier models found 4.6–6.1% hallucination rates. ([The Register](https://www.theregister.com/2025/04/12/ai_code_suggestions_sabotage_supply_chain/), [Socket follow-up](https://socket.dev/blog/slopsquatting-targets-across-frontier-llms))
+"We Have a Package for You!" (USENIX Security 2025) tested 16 models. **At least 5.2% of the packages that commercial models suggested, and 21.7% for open models, didn't exist.** When 500 prompts that had produced such a name were run 10 more times, 43% of the made-up names came back every time. That makes "slopsquatting" (registering those names) practical. ([arXiv 2406.10279](https://arxiv.org/abs/2406.10279)) A 2026 follow-up, not peer-reviewed, found rates of 4.6–6.1% for 5 frontier models. ([Socket](https://socket.dev/blog/slopsquatting-targets-across-frontier-llms))
 
 **Design implication:** a large standard library, content-addressed dependencies, and a resolver that refuses unknown or unverified packages all remove a whole class of agent errors.
 

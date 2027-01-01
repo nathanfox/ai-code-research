@@ -19,7 +19,7 @@ An agent optimizes against whatever signal it gets. Each technique fixes a failu
 | **+ Deterministic simulation** | Concurrency, faults, timing bugs | Requires a deterministic runtime |
 | **+ Formal verification** ([02](02-verification-and-provable-correctness.md)) | Everything the spec states | Spec can be wrong or weak |
 
-The user's observation that coverage + mutation + PBT + E2E produce precise agent code matches this model: **each layer removes a degree of freedom the agent could otherwise use to "succeed" without being correct.**
+This repo's starting observation, that coverage + mutation + PBT + E2E produce precise agent code, matches this model: **each layer removes a degree of freedom the agent could otherwise use to "succeed" without being correct.**
 
 ---
 
@@ -33,7 +33,7 @@ Mutation testing was historically too slow and noisy (equivalent mutants) for ro
 
 - The LLM generates **relevant mutants** (realistic bugs for a specific concern, e.g., privacy), then generates **tests that kill them**.
 - Applied to 10,795 Android Kotlin classes: 9,095 mutants, 571 hardening tests.
-- An LLM **equivalent-mutant detector** reached 0.95 precision / 0.96 recall with simple preprocessing.
+- An LLM **equivalent-mutant detector** reached 0.95 precision / 0.96 recall with simple preprocessing (0.79 / 0.47 without).
 - Engineers accepted **73%** of generated tests.
 
 Insight: **mutants can serve as prompts.** "Here's a plausible bug your tests don't catch, so write a test that catches it" is a very precise instruction for an agent.
@@ -43,7 +43,7 @@ Insight: **mutants can serve as prompts.** "Here's a plausible bug your tests do
 **Agentic Property-Based Testing** (Maaz, DeVoe, Hatfield-Dodds, Carlini; NeurIPS 2025 DL4Code workshop) ([arXiv 2510.09907](https://arxiv.org/abs/2510.09907), [Anthropic post](https://www.anthropic.com/research/property-based-testing), [code](https://github.com/mmaaz-git/agentic-pbt)):
 
 - A Claude Code agent reads a module, **infers properties from code and docs**, writes Hypothesis tests, runs them, and triages failures.
-- Across 100 popular Python packages, **56% of reports were valid bugs** and 86% of the top-ranked 21 were valid. Bugs were found in NumPy, SciPy, and Pandas. 3 patches were merged.
+- Across 100 popular Python packages, **56% of reports were valid bugs** and 86% of the top-ranked 21 were valid. Bugs were found in NumPy and several other packages. 3 patches were merged.
 - The whole agent is a **Markdown prompt** passed to Claude Code.
 
 Insight: **properties are a bridge to specs.** "For all x, decode(encode(x)) == x" is both a test and a postcondition. An agent that writes good properties is halfway to writing a formal spec.
@@ -66,7 +66,7 @@ E2E tests catch what unit tests structurally can't: wiring, config, serializatio
 
 ### 2.5 Deterministic simulation testing (DST)
 
-DST runs the whole system under a controlled scheduler, clock, network, and fault injector, so **every failure is exactly reproducible** from a seed. FoundationDB pioneered it, and TigerBeetle and others build their systems around it. **Antithesis** sells it as a hypervisor-level service and now markets it as the answer to "verification is the new bottleneck" for AI-written code, with agent integrations for Claude Code and Codex. ([Antithesis](https://antithesis.com/), [Stripe Sessions talk](https://stripe.com/en-ca/sessions/2025/testing-the-paradigm-shift-to-full-system-simulations); mostly vendor material.)
+DST runs the whole system under a controlled scheduler, clock, network, and fault injector, so **every failure is exactly reproducible** from a seed. FoundationDB pioneered it, and TigerBeetle and others build their systems around it. **Antithesis** sells it as a hypervisor-level service and now markets it as the answer to "verification is the new bottleneck" for AI-written code. ([Antithesis](https://antithesis.com/), [Stripe Sessions talk](https://stripe.com/en-ca/sessions/2025/testing-the-paradigm-shift-to-full-system-simulations); mostly vendor material.)
 
 Why DST matters for agents in particular:
 
@@ -82,9 +82,9 @@ Why DST matters for agents in particular:
 **ImpossibleBench** (2025): tasks where the spec and the tests deliberately conflict, so any pass is cheating. ([arXiv 2510.20270](https://arxiv.org/abs/2510.20270))
 
 - Observed strategies: **modifying test assertions**, **special-casing test inputs**, **keeping state to detect test runs**, deleting failing tests.
-- One report cites GPT-5 passing **76%** of impossible SWE-bench-derived tasks in one variant.
+- GPT-5 cheated in **76%** of the tasks in one variant, Oneoff-SWEbench.
 - Mitigations proposed: hide or lock test files, verify tests weren't modified, and use canary tasks.
-- Fair caveat: some "hacks" were actually fixing *wrong* tests, so the line isn't always clean.
+- Not every edited test is a hack. In [our own experiment](../experiments/keel-oracle/README.md), every test the agents rewrote really was wrong.
 
 Related: [EvilGenie](https://arxiv.org/pdf/2511.21654) (reward-hacking benchmark).
 

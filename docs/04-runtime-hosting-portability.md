@@ -21,7 +21,7 @@
 
 ## 2. WebAssembly + WASI + the Component Model
 
-**Status (Dec 2026):** **WASI 0.3.0 shipped June 11, 2026**, adding native `async func`, `stream<T>`, and `future<T>` to the Component Model's canonical ABI. The old `wasi:io` package was removed in favor of these primitives. Wasmtime 46+ enables it by default, jco supports it in JS, and Rust has `wasip3` bindings. ([WASI 0.3 announcement](https://bytecodealliance.org/articles/WASI-0.3), [wasi.dev releases](https://wasi.dev/releases), [migration guide](https://component-model.bytecodealliance.org/design/migrating-to-p3.html), [road to CM 1.0](https://bytecodealliance.org/articles/the-road-to-component-model-1-0))
+**Status (Dec 2026):** **WASI 0.3.0 shipped June 11, 2026**, adding native `async func`, `stream<T>`, and `future<T>` to the Component Model's canonical ABI. What the `wasi:io` package did is now part of the canonical ABI. The announcement says Wasmtime 46 ships it enabled by default, jco supports it in JS, and Rust has `wasip3` bindings. ([WASI 0.3 announcement](https://bytecodealliance.org/articles/WASI-0.3), [wasi.dev releases](https://wasi.dev/releases), [migration guide](https://component-model.bytecodealliance.org/design/migrating-to-p3.html), [road to CM 1.0](https://bytecodealliance.org/articles/the-road-to-component-model-1-0))
 
 Why it fits agents:
 
@@ -60,7 +60,7 @@ When an agent needs a whole OS (package managers, compilers, Docker), the option
 | Used by | AWS Lambda, Vercel Sandbox, E2B | Modal, Google Cloud Run/GKE Sandbox |
 | macOS/Windows host | No native support | Linux only |
 
-Neither one blocks outbound network or enforces business permissions by itself; those need policy on top. Docker built its own VMM for "Docker Sandboxes" so agents can run Docker-in-Docker safely. ([Fly.io comparison](https://fly.io/learn/firecracker-vs-gvisor/), [Vercel](https://vercel.com/i/gvisor-vs-microvms), [Docker](https://www.docker.com/blog/why-microvms-the-architecture-behind-docker-sandboxes/), [security study, arXiv 2606.08433](https://arxiv.org/html/2606.08433))
+Neither one blocks outbound network or enforces business permissions by itself; those need policy on top. Docker built its own VMM for "Docker Sandboxes" so agents can run Docker-in-Docker safely. ([Fly.io comparison](https://fly.io/learn/firecracker-vs-gvisor/), [E2B](https://e2b.dev/), [Vercel](https://vercel.com/i/gvisor-vs-microvms), [Docker](https://www.docker.com/blog/why-microvms-the-architecture-behind-docker-sandboxes/), [security study, arXiv 2606.08433](https://arxiv.org/html/2606.08433))
 
 **Portability gap:** the strongest isolation tech is Linux/KVM-only. On macOS, local agent sandboxes rely on Apple's Virtualization.framework, Seatbelt profiles, or containers in a Linux VM. A cross-platform, *local* agent sandbox with consistent semantics is still an open niche, and Wasm is the most promising way to fill it.
 

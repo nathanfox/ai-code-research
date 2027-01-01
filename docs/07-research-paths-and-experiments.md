@@ -9,7 +9,7 @@
 
 ### Experiment A: Do types pay off over a long horizon?
 
-- **Gap:** Endoh's benchmark shows dynamic languages are cheaper on *prototypes* ([01 §1.1](01-agent-friendly-language-properties.md)). Nobody has measured the *maintenance* phase.
+- **Gap:** Endoh's benchmark shows dynamic languages are cheaper on *prototypes* ([01 §1.1](01-agent-friendly-language-properties.md)). I found nobody who has measured the *maintenance* phase.
 - **Design:** Take one spec (e.g., the mini-Git from [mame/ai-coding-lang-bench](https://dev.to/mame/which-programming-language-is-best-for-claude-code-508a), or a small key-value store). Implement it in Python, Python+mypy-strict, TypeScript-strict, Go, and Rust. Then run **10 sequential change requests** (features, refactors, bug fixes), each building on the last. Repeat N≥5 times per language.
 - **Metrics:** tokens and wall-clock per change, hidden-test pass rate after each change, **regressions introduced** (hidden tests that used to pass and now fail), mutation score of the final suite.
 - **Hypothesis:** the gap closes or reverses after several changes in favor of typed languages, and regressions are lower.
@@ -73,7 +73,7 @@
 | Direction | Key question | Starting points |
 |---|---|---|
 | **Prefix-checkable language design** | Can a general-purpose language guarantee decidable "completable prefix" checks for types *and* effects? | [Type-constrained decoding](https://arxiv.org/abs/2504.09246), [TyFlow](https://www.arxiv.org/pdf/2510.10216) |
-| **Spec synthesis and spec quality** | How do we measure whether a spec is strong enough? Spec mutation, trace conformance | [Specula](https://www.alphaxiv.org/abs/2607.25333), [Cedar differential testing](https://lean-lang.org/use-cases/cedar/) |
+| **Spec synthesis and spec quality** | How do we measure whether a spec is strong enough? Spec mutation, trace conformance | [Specular](https://arxiv.org/abs/2607.25333), [Cedar differential testing](https://lean-lang.org/use-cases/cedar/) |
 | **Predictable verification** | Making SMT-backed verification deterministic and non-brittle for agents | Dafny/Verus resource limits, proof caching |
 | **Cold-start for new languages** | Can MultiPL-T-style synthetic translation make a new language agent-viable within weeks? | [MultiPL-T](https://arxiv.org/abs/2308.09895) |
 | **Agent process runtime** | Identity, budget, capabilities, taint, and journal as runtime primitives | [05 §5](05-new-os-for-agents.md), [AIOS](https://arxiv.org/abs/2403.16971), [CaMeL](https://arxiv.org/html/2505.22852v1), [seL4 agents](https://arxiv.org/pdf/2611.38113) |

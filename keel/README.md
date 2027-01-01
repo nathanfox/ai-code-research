@@ -70,7 +70,7 @@ Two points from that work matter for Keel:
 | [12-toolkit-evaluation.md](12-toolkit-evaluation.md) | Is a simulation toolkit worth building? Who would use it, and what already exists. Decided: no |
 | [spec/](spec/keel-lite-v0.md) | The Keel-lite v0 spec (both editions), its [design decisions](spec/decisions.md) and [reference examples](spec/examples/README.md) |
 
-## Decisions for you
+## Decisions
 
 **None open.** Points 2 to 4 no longer matter, since the language question is [closed](11-conclusion.md). A simulation toolkit was considered separately and [dropped](12-toolkit-evaluation.md).
 

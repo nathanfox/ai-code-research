@@ -11,7 +11,7 @@
 
 1. **Use real .NET bugs, not Spaghetti Bench.** Its "with Fray" results come from a tool that returned stale output, few of its bugs are usable, and all merged fixes are older than the models' training cutoff.
 2. **Only bugs whose fix became public after October 2026 count.** That is the training cutoff of Opus 5.6. I found 12 candidates and need 8 to qualify.
-3. **Qualify the bugs first, without agents:** Coyote must fail on the old code and pass on the fix. Eight of the 12 candidates do, exactly the minimum, and for all eight the grader accepts a second correct fix and rejects two incomplete ones. Coyote can't test the other four, but PawPrint can ([decision 9](#decisions-for-nathan)).
+3. **Qualify the bugs first, without agents:** Coyote must fail on the old code and pass on the fix. Eight of the 12 candidates do, exactly the minimum, and for all eight the grader accepts a second correct fix and rejects two incomplete ones. Coyote can't test the other four, but PawPrint can ([decision 9](#decisions)).
 4. **Then the headroom check:** 3 attempts per bug, no tool. Go on only if at least 3 bugs defeat Opus 5.6 in 2 of 3 attempts.
 5. **Then three arms:** no tool, Coyote, and Coyote with better traces.
 
@@ -147,7 +147,7 @@ No agents. A bug qualifies if all of these hold:
 | 5. Fair grader | 8 of 8, after two rounds of changes. At first, 5 of the 16 incomplete fixes got through. Later I found two tests that could reject a correct fix, changed them and ran them again |
 | 6. Own tests pass offline | 11 of 12. The RabbitMQ listener's own tests (9) need RabbitMQ and PostgreSQL. 12 other tests of that project pass |
 
-**So the minimum is met with nothing to spare.** Number 9 counts although its own tests can't run ([decision 10](#decisions-for-nathan)). If a bug drops out, a PawPrint bug replaces it.
+**So the minimum is met with nothing to spare.** Number 9 counts although its own tests can't run ([decision 10](#decisions)). If a bug drops out, a PawPrint bug replaces it.
 
 ## Fair grading
 
@@ -161,7 +161,7 @@ No agents. A bug qualifies if all of these hold:
 - **Every failure is confirmed.** I replay the failing schedule, or rerun its seed where replay doesn't work (Polly), and check that it is a real defect in the agent's code. If a fix uses something Coyote doesn't control, I grade it by hand with a stress test and say so.
 - **No result isn't a failure.** API and harness errors are repeated up to twice and reported separately. If an agent runs out of time or budget, whatever it left is graded.
 
-**What the agent gets:** the repository and a short ticket that describes the symptom as a user would see it. The ticket doesn't name the cause, the word "race" or any test, and it uses only public names. Apex 67 is the exception ([decision 11](#decisions-for-nathan)).
+**What the agent gets:** the repository and a short ticket that describes the symptom as a user would see it. The ticket doesn't name the cause, the word "race" or any test, and it uses only public names. Apex 67 is the exception ([decision 11](#decisions)).
 
 ## Step 1: the headroom check
 
@@ -230,7 +230,7 @@ Only after a "go", and only on the hard bugs.
 | `coyote` | One command that rewrites the project, runs a Coyote test, and replays a failure. One example test for an unrelated component |
 | `coyote-trace` | The same command, but a failure prints a short trace: which task ran which source line, only where tasks touch the same data |
 
-- **No arm gets the test that shows the bug,** or any output from it. Agents with the tool write their own. This matches real use, but it tests writing the test and fixing the bug together ([decision 4](#decisions-for-nathan)).
+- **No arm gets the test that shows the bug,** or any output from it. Agents with the tool write their own. This matches real use, but it tests writing the test and fixing the bug together ([decision 4](#decisions)).
 - **Attempts:** 24 per arm, so 8 on each of 3 bugs or 6 on each of 4. That detects a rise from 50% to 90% fixed in about 83% of cases, but one from 50% to 80% in only 49%.
 - **Also measured:** cost, time, and whether the agent reproduced the bug before editing.
 
@@ -322,7 +322,7 @@ At API prices. The runs come out of the Max plan.
 - **Agents with plain Coyote have the same blind spot.** For the two Apex bugs, it would confirm an incomplete fix as correct. Whether step 2 also gives them the added pauses has to be decided before that step.
 - **One language, one vendor's models.**
 
-## Decisions for Nathan
+## Decisions
 
 | # | Decision | My recommendation |
 |---|---|---|

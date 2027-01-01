@@ -54,7 +54,7 @@ Skeptics ([HN thread](https://news.ycombinator.com/item?id=46294574)) note that 
 - Adding natural-language descriptions **did not significantly help**. The formal spec carries the information.
 - Verus's ghost-vs-exec type split was a notable source of failure.
 
-**AlgoVeri** (Feb 2026; 77 classical algorithms in all three languages): *"Dafny allows models to focus on logical correctness, while Verus and Lean trap models in persistent syntactic and semantic barriers."* ([arXiv 2602.09464](https://arxiv.org/html/2602.09464v1))
+**AlgoVeri** (Feb 2026; 77 classical algorithms in all three languages): *"while Dafny allows models to focus on logical correctness, Verus and Lean trap models in persistent syntactic and semantic barriers."* ([arXiv 2602.09464](https://arxiv.org/html/2602.09464v1))
 
 Other benchmarks: [Verina](https://arxiv.org/html/2505.23135v2) (Lean; proof generation is the bottleneck), [VerifyThisBench](https://arxiv.org/html/2505.19271v2) (code + spec + proof from natural language, all at once).
 
@@ -62,7 +62,7 @@ Other benchmarks: [Verina](https://arxiv.org/html/2505.23135v2) (Lean; proof gen
 
 - **AutoVerus** (MSR, OOPSLA): a multi-agent pipeline mimicking expert phases (draft → refine → debug) proved >90% of 150 Verus tasks with GPT-4o. ([arXiv 2409.13082](https://arxiv.org/abs/2409.13082))
 - **VeruSAGE-Bench**: 849 proof tasks from 8 real Verus-verified Rust systems. The best agent/model combo completed >80%. ([MSR](https://www.microsoft.com/en-us/research/publication/verusage-a-study-of-agent-based-verification-for-rust-systems/))
-- **Harmonic's Aristotle** reached IMO-2025 gold-equivalent with complete Lean 4 proofs. **Math, Inc.'s Gauss** autoformalized the 24-dimensional sphere-packing proof in about two weeks (reported size varies: 120k–200k lines). ([Aristotle report](https://arxiv.org/html/2510.01346v1), [IEEE Spectrum](https://spectrum.ieee.org/amp/ai-proof-verification-2675516673), [Scientific American](https://www.scientificamerican.com/article/what-happens-when-ai-starts-checking-mathematicians-work))
+- **Harmonic's Aristotle** reached a gold-medal equivalent at IMO 2025, solving five of six problems with formal solutions. Geometry used a separate solver outside Lean. **Math, Inc.'s Gauss** autoformalized the 24-dimensional sphere-packing proof in about two weeks (reported size varies: about 120,000 lines in Scientific American, over 200,000 in IEEE Spectrum). ([Aristotle report](https://arxiv.org/html/2510.01346v1), [IEEE Spectrum](https://spectrum.ieee.org/amp/ai-proof-verification-2675516673), [Scientific American](https://www.scientificamerican.com/article/what-happens-when-ai-starts-checking-mathematicians-work))
 - **Rust → Lean pipeline** (Runtime Verification, May 2026): production Rust crypto code translated to Lean, proved with Aristotle and Aleph as AI provers, and checked by the Lean kernel, *"so AI output cannot compromise soundness."* ([arXiv 2605.30106](https://arxiv.org/html/2605.30106))
 
 ### 3.3 Industrial precedent (pre-LLM, now LLM-adjacent)
@@ -75,8 +75,8 @@ That last pattern deserves attention: **the verification-aware language doesn't 
 
 ### 3.4 Design-level verification (TLA+/Quint)
 
-- LLMs produce *syntactically* valid TLA+ easily but struggle with **conformance** (does the spec model the real system?) and choosing the **right invariants**. The best correctness rate on TLA+-Bench was 41%. ([arXiv 2606.05792](https://arxiv.org/pdf/2606.05792), [TLA+-Bench](https://arxiv.org/pdf/2607.23425), [CMU SysMoBench](https://www.cs.cmu.edu/~15712/papers/can-llms-model-real-world-systems-in-tla.pdf))
-- **Specula** checks generated TLA+ models against **traces from real code** to limit hallucination and reward hacking. ([alphaXiv 2607.25333](https://www.alphaxiv.org/abs/2607.25333))
+- **Valid TLA+ isn't correct TLA+.** On TLA+-Bench, 69% of the specifications passed the model checker in the best of eight settings, but only 41% also behaved like the reference. ([arXiv 2607.23425](https://arxiv.org/abs/2607.23425)) Another study of 30 LLMs measured 8.6% semantic correctness. ([arXiv 2606.05792](https://arxiv.org/abs/2606.05792)) SysMoBench found that models handle small systems such as a spinlock well, but show "limited ability in comprehending and abstracting large, complex systems such as a Raft implementation". ([arXiv 2509.23130](https://arxiv.org/abs/2509.23130))
+- **Specular** builds TLA+ models of real systems and checks them against **execution traces from the real code**. For every bug it finds, it produces a test that replays the bug there. ([arXiv 2607.25333](https://arxiv.org/abs/2607.25333))
 - A Quint pipeline for CosmWasm contracts *mechanically* transpiles code into Quint stubs and lets the LLM fill them in. The authors credit that split between mechanical and statistical synthesis for their results. ([arXiv 2501.12972](https://arxiv.org/html/2501.12972v1))
 
 Most of these are 2026 preprints. Treat the numbers as directional.
@@ -119,7 +119,7 @@ Ideas for closing the gap:
 | **Spec mutation** | Mutate the spec. If the code still verifies, the spec is under-constrained. Mutation testing for specifications. |
 | **Spec review by humans, code by agents** | Specs are typically far shorter than code (Cedar's are ~10× smaller), so human attention goes where it counts. |
 | **Spec/code separation of duties** | One agent writes the spec from requirements, another writes code against it, and neither can edit the other's artifact. |
-| **Trace conformance** | Like Specula: check that the spec accepts real execution traces. |
+| **Trace conformance** | Like Specular: check that the spec accepts real execution traces. |
 
 ---
 

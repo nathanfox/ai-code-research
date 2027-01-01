@@ -121,7 +121,7 @@ The claims fall into two groups. **Toolchain claims** (K) can be tested on exist
 - **Predicts:** given a spec of about 10 pages in the workspace, agents solve tasks in Keel-lite at no more than about 1.5× the cost of the TypeScript profile, with no loss in correctness.
 - **Counts against it:** high cost, many compile loops, or **invented syntax** (constructs that aren't in the spec but look like TypeScript or Rust). Invented syntax is the most direct measure of the penalty.
 - **Evidence from MoonBit** ([moonbit-probe](../experiments/moonbit-probe/README.md#pilot-results), 30 trials, Opus 5.5, 2026-12-23): every task solved in every arm. MoonBit cost 1.2–1.3× TypeScript from scratch and 1.0–1.1× on bug fixes, with no invented syntax. Agents without a guide did as well as agents with one, so this measures what the model already knew, not the value of a spec in context. L2 still needs a language no model has seen.
-- **Earlier evidence:** docs/01 §1.1 reports popularity winning on short tasks, but Ada (little training data) using only about 25% more tokens than average. MultiPL-T (docs/01 §1.4) shows fine-tuning can close the gap for low-resource languages, but that needs training access.
+- **Earlier evidence:** docs/01 §1.1 reports popularity winning on short tasks, but Ada (little training data) using only somewhat more tokens than average. MultiPL-T (docs/01 §1.4) shows fine-tuning can close the gap for low-resource languages, but that needs training access.
 
 ### L3: A new language enables things that matter
 
