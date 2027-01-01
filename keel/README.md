@@ -5,7 +5,7 @@
   - **Tested:** deterministic simulation (supported), the oracle lock (partly supported), and MoonBit as a cold-start stand-in (pilots only; uninformative about a new language)
   - **Stopped early:** the testing ladder. Agents left no defects in two harder tasks, so gates had nothing to improve ([outcome](06-testing-ladder.md#outcome))
   - **Vague specs:** also stopped at the headroom check, since Haiku left no graded defects with a one-paragraph brief either, [07-vague-specs.md](07-vague-specs.md#outcome)
-  - **Next:** evaluate what a deterministic simulation toolkit for existing platforms would take, [08-dst-direction.md](08-dst-direction.md)
+  - **Dropped:** a deterministic simulation toolkit for existing platforms, [proposal](08-dst-direction.md). Nobody here needs the part that existing tools lack ([evaluation](12-toolkit-evaluation.md))
   - **Headroom check for that:** stopped after its first model. Haiku 5.5 fixed real .NET concurrency bugs in 23 of 24 attempts without help, so the case for the toolkit now rests on cost, speed, and disk and network faults, [09-dst-headroom.md](09-dst-headroom.md#outcome-stopped-after-haiku)
   - **Mutants as prompts:** stopped before the comparison. Asked only for better tests, Haiku does mutation testing by itself, and caught 11 of 16 past bugs in two attempts. Surviving mutants lead to only one of the five it missed, [10-mutation-prompts.md](10-mutation-prompts.md)
   - **Written, won't be built:** the Keel-lite spec
@@ -67,11 +67,12 @@ Two points from that work matter for Keel:
 | [09-dst-headroom.md](09-dst-headroom.md) | Do agents still fail to fix real .NET concurrency bugs? Eight qualified bugs, a second tool (PawPrint), and the result. Stopped after Haiku 5.5: 23 of 24 attempts correct |
 | [10-mutation-prompts.md](10-mutation-prompts.md) | Experiment F, stopped after the headroom check, no comparison: surviving mutants as prompts against "improve the tests", at equal cost, on past bugs of three TypeScript libraries |
 | [11-conclusion.md](11-conclusion.md) | **The answer:** what was found, why the language question is closed, how far the evidence goes, and what would reopen it |
+| [12-toolkit-evaluation.md](12-toolkit-evaluation.md) | Is a simulation toolkit worth building? Who would use it, and what already exists. Decided: no |
 | [spec/](spec/keel-lite-v0.md) | The Keel-lite v0 spec (both editions), its [design decisions](spec/decisions.md) and [reference examples](spec/examples/README.md) |
 
 ## Decisions for you
 
-**None open.** Points 2 to 4 no longer matter, since the language question is [closed](11-conclusion.md). Whether to build a simulation toolkit is a separate decision, [08](08-dst-direction.md).
+**None open.** Points 2 to 4 no longer matter, since the language question is [closed](11-conclusion.md). A simulation toolkit was considered separately and [dropped](12-toolkit-evaluation.md).
 
 1. **Host language for the profile.** Decided 2026-12-23: TypeScript. See [02-roadmap.md](02-roadmap.md#host-language).
 2. **Whether to run the language probe early** as a side track, or strictly after stage 2. In practice, early: 3a's pilots are done and the Keel-lite spec is written. The compiler waits for gate 1. See [02-roadmap.md](02-roadmap.md#stage-3-language-probe).

@@ -2,7 +2,7 @@
 
 - **Question:** is *Keel*, the agent-native language sketched in [docs/06](../docs/06-design-sketch-agent-native-language.md), worth building?
 - **Decided on 2027-01-01:** **no. The language question is closed**
-- **Still open:** whether to build a deterministic simulation toolkit for existing platforms, [08](08-dst-direction.md). It doesn't need a new language
+- **Also dropped:** a deterministic simulation toolkit for existing platforms, [12](12-toolkit-evaluation.md)
 - **Evidence from:** seven experiments, 2026-12-21 to 2026-12-31, with Claude Opus 5.5 and Haiku 5.5
 
 ---
@@ -75,4 +75,4 @@ What a tool can still do is make that loop cheaper and faster. That is where the
 | Keel-lite [spec](spec/keel-lite-v0.md) and [probe](03-language-probe.md) | Kept as a record. The compiler won't be built |
 | The TypeScript profile (`keel-ts`), `keel assure`, `keel harden`, `keel check` | Not built, no plan to |
 | Experiments A, D and G | Not planned |
-| Simulation toolkit | To be evaluated next in this repo. If it's worth building, it gets its own repo |
+| Simulation toolkit | [Evaluated and dropped](12-toolkit-evaluation.md) |

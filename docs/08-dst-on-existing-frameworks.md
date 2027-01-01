@@ -82,7 +82,7 @@ Most real setups mix layers: A for the system's own components, plus B or C to c
 
 ### 4.3 Causalia (newer, full DST library)
 
-- A NuGet package (v2.3.0) for DST of concurrent and distributed .NET code, with adapters for storage, Dapr, and Reqnroll. ([NuGet](https://www.nuget.org/packages/Causalia))
+- A NuGet package (v2.3.0) for DST of concurrent and distributed .NET code, with adapters for HTTP, gRPC, storage, EF Core, Kafka, RabbitMQ, Azure Service Bus, Dapr, and Reqnroll. It simulates network faults and failed commits, but not lost `fsync` or torn writes, as far as its docs show ([comparison](../keel/12-toolkit-evaluation.md#net)). ([NuGet](https://www.nuget.org/packages/Causalia))
 - Recommends keeping production code independent of the library by using standard seams (`TimeProvider`, `CancellationToken`, narrow storage/messaging/HTTP interfaces), with simulated adapters in the test project.
 - Ships **Roslyn analyzers** that enforce determinism inside simulation boundaries, e.g. CAU1001 (use virtual time), CAU1003 (no uncontrolled `Task.Run`), CAU1006 (keep awaits on the deterministic scheduler).
 - Caveat: the only sources are its own docs, with no independent reviews found. Evaluate before relying on it.

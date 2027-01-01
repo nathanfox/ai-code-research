@@ -1,6 +1,6 @@
 # 08: DST as the Main Line (proposal)
 
-- **Status (2027-01-01):** the [language question is closed](11-conclusion.md), and evaluating this toolkit is the next step. These are discussion notes from 2026-12-26. The headroom check they ask for has been done, with real .NET bugs instead of Spaghetti Bench, and [stopped after Haiku 5.5](09-dst-headroom.md#outcome-stopped-after-haiku), which fixed the bug in 23 of 24 attempts. Whether to build the toolkit is still open. The evaluation stays in this repo, and a toolkit would get its own
+- **Status (2027-01-01):** the [language question is closed](11-conclusion.md), and this toolkit was [evaluated and dropped](12-toolkit-evaluation.md). The evaluation corrects some of what follows about .NET tools. These are discussion notes from 2026-12-26. The headroom check they ask for has been done, with real .NET bugs instead of Spaghetti Bench, and [stopped after Haiku 5.5](09-dst-headroom.md#outcome-stopped-after-haiku), which fixed the bug in 23 of 24 attempts. 
 - **Why now:** the [testing ladder](06-testing-ladder.md#outcome) and [vague specs](07-vague-specs.md#outcome) both stopped because agents left too few defects. Deterministic simulation testing (DST) is the one idea here with a clear measured gain ([K1](01-hypotheses.md#k1-deterministic-replayable-tests-help-agents-supported))
 - **Background:** [docs/08](../docs/08-dst-on-existing-frameworks.md) explains DST, its three layers, and the Go and .NET tools
 
