@@ -1,5 +1,6 @@
 # 03: Language Probe (Keel-lite)
 
+- **Status (2027-01-01):** won't be built. The language question is [closed](11-conclusion.md)
 - **Purpose:** The smallest language that can answer two questions. How much does it cost agents to write a language they have never seen (L2)? Do Keel's constructs beat their profile equivalents (L3)? It also settles one design question: whether function bodies may use local mutation
 - **Not the goal:** a usable language. Keel-lite is a measuring instrument and will be thrown away
 

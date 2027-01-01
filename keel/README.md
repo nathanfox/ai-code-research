@@ -1,14 +1,14 @@
 # Keel: Planning
 
 - **What:** a plan for finding out whether *Keel*, the agent-native language sketched in [docs/06](../docs/06-design-sketch-agent-native-language.md), is worth building
-- **Status (2026-12-31):** stage 1 under way
+- **Status (2027-01-01):** **the language question is closed: Keel won't be built as a language.** One of its ideas, deterministic simulation, clearly helped agents, and it didn't need a new language. [11-conclusion.md](11-conclusion.md) has the reasons and the limits of the evidence
   - **Tested:** deterministic simulation (supported), the oracle lock (partly supported), and MoonBit as a cold-start stand-in (pilots only; uninformative about a new language)
   - **Stopped early:** the testing ladder. Agents left no defects in two harder tasks, so gates had nothing to improve ([outcome](06-testing-ladder.md#outcome))
   - **Vague specs:** also stopped at the headroom check, since Haiku left no graded defects with a one-paragraph brief either, [07-vague-specs.md](07-vague-specs.md#outcome)
-  - **Proposed next:** deterministic simulation as the main line, as a toolkit for existing platforms, [08-dst-direction.md](08-dst-direction.md)
+  - **Next:** evaluate what a deterministic simulation toolkit for existing platforms would take, [08-dst-direction.md](08-dst-direction.md)
   - **Headroom check for that:** stopped after its first model. Haiku 5.5 fixed real .NET concurrency bugs in 23 of 24 attempts without help, so the case for the toolkit now rests on cost, speed, and disk and network faults, [09-dst-headroom.md](09-dst-headroom.md#outcome-stopped-after-haiku)
   - **Mutants as prompts:** stopped before the comparison. Asked only for better tests, Haiku does mutation testing by itself, and caught 11 of 16 past bugs in two attempts. Surviving mutants lead to only one of the five it missed, [10-mutation-prompts.md](10-mutation-prompts.md)
-  - **Written, not built:** the Keel-lite spec
+  - **Written, won't be built:** the Keel-lite spec
 - **Started:** 2026-12-22
 
 ---
@@ -26,6 +26,8 @@
 Keel *the language* makes sense only if all three are yes. Keel *the toolchain* makes sense if question 1 is yes. That ordering follows docs/06 §4's own recommendation: prototype the profile first.
 
 ## Stages at a glance
+
+**Ended during stage 1 on 2027-01-01** ([conclusion](11-conclusion.md)). Stage 2 and Keel-lite (3b) weren't done. This is the plan as it stood.
 
 Details, effort and gates are in [02-roadmap.md](02-roadmap.md).
 
@@ -64,11 +66,12 @@ Two points from that work matter for Keel:
 | [08-dst-direction.md](08-dst-direction.md) | Proposal: a DST toolkit for existing platforms, language ideas not explored yet, and what Spaghetti Bench can and can't be used for |
 | [09-dst-headroom.md](09-dst-headroom.md) | Do agents still fail to fix real .NET concurrency bugs? Eight qualified bugs, a second tool (PawPrint), and the result. Stopped after Haiku 5.5: 23 of 24 attempts correct |
 | [10-mutation-prompts.md](10-mutation-prompts.md) | Experiment F, stopped after the headroom check, no comparison: surviving mutants as prompts against "improve the tests", at equal cost, on past bugs of three TypeScript libraries |
+| [11-conclusion.md](11-conclusion.md) | **The answer:** what was found, why the language question is closed, how far the evidence goes, and what would reopen it |
 | [spec/](spec/keel-lite-v0.md) | The Keel-lite v0 spec (both editions), its [design decisions](spec/decisions.md) and [reference examples](spec/examples/README.md) |
 
 ## Decisions for you
 
-**Open now:** the budget per stage (4 below).
+**None open.** Points 2 to 4 no longer matter, since the language question is [closed](11-conclusion.md). Whether to build a simulation toolkit is a separate decision, [08](08-dst-direction.md).
 
 1. **Host language for the profile.** Decided 2026-12-23: TypeScript. See [02-roadmap.md](02-roadmap.md#host-language).
 2. **Whether to run the language probe early** as a side track, or strictly after stage 2. In practice, early: 3a's pilots are done and the Keel-lite spec is written. The compiler waits for gate 1. See [02-roadmap.md](02-roadmap.md#stage-3-language-probe).

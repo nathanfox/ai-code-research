@@ -1,5 +1,6 @@
 # 02: Roadmap
 
+- **Status (2027-01-01):** ended during stage 1. The language question is [closed](11-conclusion.md), and the remaining stages and experiments aren't planned. Kept as a record
 - **Purpose:** The stages for deciding whether Keel is worth building, with what each produces, roughly what it costs, and the result needed to go on
 - **Principle:** cheapest question first (see [README](README.md)). Every stage ends in a written result, so stopping early still leaves something useful
 

@@ -7,6 +7,8 @@ The claims fall into two groups. **Toolchain claims** (K) can be tested on exist
 
 ---
 
+**The work on these claims ended on 2027-01-01** ([conclusion](11-conclusion.md)). "Untested" below now means it stays untested.
+
 ## Toolchain claims
 
 | # | Claim | Keel feature | Test | Status |

@@ -2,7 +2,7 @@
 
 - **Purpose:** Combine docs 01–05 into a concrete strawman to critique, prototype, and benchmark.
 - **Working name:** *Keel* (placeholder; it keeps the boat upright).
-- **Status:** Brainstorm. Nothing here is validated.
+- **Status:** Brainstorm, tested in part. Since 2027-01-01 there is no plan to build the language ([why](../keel/11-conclusion.md)).
 
 ---
 

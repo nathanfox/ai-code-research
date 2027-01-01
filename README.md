@@ -5,7 +5,7 @@ A brainstorming and research repo on one question:
 > **Can we build programming languages, frameworks, runtimes (and maybe operating systems) that work *best* for AI agents, so the code they write is less error-prone, easier to verify, and easy to host anywhere?**
 
 - **Started:** 2026-12-20
-- **Status:** Initial literature sweep plus design brainstorm
+- **Status (2027-01-01):** literature sweep, design sketch and seven experiments done. The sketched language, Keel, [won't be built](keel/11-conclusion.md). Next: what a deterministic simulation toolkit would take
 - **Format:** Markdown. Each document cites its sources inline.
 
 ## The starting hypothesis
@@ -55,7 +55,9 @@ If that's true, the "best language for agents" isn't mainly about syntax. It's a
 
 ## Keel planning
 
-[keel/](keel/README.md) plans how to find out whether Keel, the language sketched in 06, is worth building. It splits the question into three: do its ideas help agents, do existing languages get in the way, and can a new language beat its cold-start penalty. Then it lays out staged experiments with a gate after each. The dst experiments are its stage 0, keel-oracle is part of stage 1, and moonbit-probe is stage 3a. The [testing ladder](keel/06-testing-ladder.md#outcome) and [vague specs](keel/07-vague-specs.md#outcome) experiments stopped early because agents left too few defects. The [mutation-prompt](keel/10-mutation-prompts.md#outcome-with-the-fixed-setup) experiment stopped because the agent already tests with mutants unprompted. Proposed next: [DST as the main line](keel/08-dst-direction.md).
+**Conclusion: [Keel won't be built as a language](keel/11-conclusion.md).** One of its ideas, deterministic simulation, clearly helped agents, and it worked without a new language.
+
+[keel/](keel/README.md) is the plan behind that answer. It splits the question into three: do Keel's ideas help agents, do existing languages get in the way, and can a new language beat its cold-start penalty. Then it lays out staged experiments with a gate after each. The dst experiments are its stage 0, keel-oracle is part of stage 1, and moonbit-probe is stage 3a. The [testing ladder](keel/06-testing-ladder.md#outcome) and [vague specs](keel/07-vague-specs.md#outcome) experiments stopped early because agents left too few defects. The [mutation-prompt](keel/10-mutation-prompts.md#outcome-with-the-fixed-setup) experiment stopped because the agent already tests with mutants unprompted. Next: evaluate [DST as a toolkit for existing platforms](keel/08-dst-direction.md).
 
 ## How to use this repo
 
